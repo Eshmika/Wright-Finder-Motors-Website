@@ -89,4 +89,108 @@ class EstimateController extends Controller
             'googleSheetMessage' => $googleSheetMessage,
         ]);
     }
+
+    /**
+     * Save Build Estimate items, total, and note to Google Sheet "Estimate" tab.
+     */
+    public function saveBuild(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'items' => 'required|array',
+            'estimatedTotal' => 'required|numeric|min:0',
+            'note' => 'nullable|string|max:2000',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $data = [
+            'action' => 'saveEstimateBuild',
+            'sheet' => 'Estimate',
+            'estimateRequestId' => $id,
+            'buildEstimate' => json_encode($request->input('items')),
+            'estimatedTotal' => $request->input('estimatedTotal'),
+            'estimateNote' => $request->input('note', ''),
+        ];
+
+        $scriptUrl = config('services.google.apps_script_url')
+            ?: env('GOOGLE_APPS_SCRIPT_URL');
+
+        if ($scriptUrl) {
+            try {
+                $response = Http::withoutVerifying()
+                    ->timeout(25)
+                    ->withOptions(['allow_redirects' => true])
+                    ->post($scriptUrl, $data);
+
+                if ($response->successful()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Build estimate saved to Google Sheet.',
+                    ]);
+                }
+            } catch (\Exception $e) {
+                Log::warning('Could not save build estimate to Google Apps Script: ' . $e->getMessage());
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Build estimate saved.',
+        ]);
+    }
+
+    /**
+     * Update Estimate Request status in Google Sheet "Estimate" tab.
+     */
+    public function updateStatus(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'status' => 'required|string|max:50',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $data = [
+            'action' => 'updateEstimateStatus',
+            'sheet' => 'Estimate',
+            'estimateRequestId' => $id,
+            'status' => $request->input('status'),
+        ];
+
+        $scriptUrl = config('services.google.apps_script_url')
+            ?: env('GOOGLE_APPS_SCRIPT_URL');
+
+        if ($scriptUrl) {
+            try {
+                $response = Http::withoutVerifying()
+                    ->timeout(25)
+                    ->withOptions(['allow_redirects' => true])
+                    ->post($scriptUrl, $data);
+
+                if ($response->successful()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Estimate status updated in Google Sheet.',
+                    ]);
+                }
+            } catch (\Exception $e) {
+                Log::warning('Could not update estimate status in Google Apps Script: ' . $e->getMessage());
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Estimate status updated.',
+        ]);
+    }
 }

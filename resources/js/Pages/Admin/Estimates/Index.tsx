@@ -543,13 +543,11 @@ export default function Index() {
                                             </td>
                                             <td className="py-3.5 px-4">
                                                 <div className="flex items-center justify-center gap-2">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setEditEstimate({
-                                                                ...est,
-                                                            })
-                                                        }
+                                                    <Link
+                                                        href={route(
+                                                            "admin.estimates.edit",
+                                                            est.id,
+                                                        )}
                                                         className="p-1.5 rounded-lg bg-slate-100 hover:bg-purple hover:text-white text-slate-600 transition cursor-pointer"
                                                         title="Edit"
                                                     >
@@ -566,7 +564,7 @@ export default function Index() {
                                                                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                                                             />
                                                         </svg>
-                                                    </button>
+                                                    </Link>
                                                     <button
                                                         type="button"
                                                         onClick={() =>
