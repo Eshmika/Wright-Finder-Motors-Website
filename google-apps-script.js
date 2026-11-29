@@ -166,7 +166,7 @@ function doPost(e) {
         }
 
         // Action: ADD ESTIMATE (Save to "Estimate" tab)
-        if (data.action === "addEstimate" || data.sheet === "Estimate") {
+        if (data.action === "addEstimate") {
             var estSheet = ss.getSheetByName("Estimate");
             if (!estSheet) {
                 estSheet = ss.insertSheet("Estimate");

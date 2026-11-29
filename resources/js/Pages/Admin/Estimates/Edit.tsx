@@ -72,6 +72,19 @@ export default function Edit({ id }: { id: string }) {
                 if (found) {
                     setEstimate(found);
                     setStatus(found.status || "New");
+                    if (found.estimateNote) {
+                        setNote(found.estimateNote);
+                    }
+                    if (found.buildEstimate) {
+                        try {
+                            const parsed = JSON.parse(found.buildEstimate);
+                            if (Array.isArray(parsed)) {
+                                setItems(parsed);
+                            }
+                        } catch {
+                            // Ignore malformed JSON
+                        }
+                    }
                 }
                 setServices(srvList);
                 setCategories(catList);
