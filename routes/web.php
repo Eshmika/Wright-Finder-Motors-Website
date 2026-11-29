@@ -139,6 +139,12 @@ Route::middleware('auth')->group(function () {
         ]);
     })->name('admin.estimates.edit');
 
+    Route::get('/admin/estimates/{id}', function ($id) {
+        return Inertia::render('Admin/Estimates/Show', [
+            'id' => $id,
+        ]);
+    })->name('admin.estimates.show');
+
     Route::post('/admin/estimates/{id}/build', [\App\Http\Controllers\EstimateController::class, 'saveBuild'])->name('admin.estimates.saveBuild');
     Route::post('/admin/estimates/{id}/status', [\App\Http\Controllers\EstimateController::class, 'updateStatus'])->name('admin.estimates.updateStatus');
 
