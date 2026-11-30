@@ -86,7 +86,9 @@ class EstimateController extends Controller
 
         $userEmailSent = false;
         $adminEmailSent = false;
-        $adminEmail = config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', 'contact@wrightfindermotors.com');
+        $adminEmail = env('MAIL_ADMIN_ADDRESS')
+            ?: config('mail.from.address')
+            ?: env('MAIL_FROM_ADDRESS', 'contact@wrightfindermotors.com');
 
         try {
             Mail::send('emails.estimate-user', ['data' => $data], function ($message) use ($data) {
