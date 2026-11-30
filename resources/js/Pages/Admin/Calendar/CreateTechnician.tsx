@@ -49,19 +49,79 @@ export default function CreateTechnician() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleImageChange = async (
+        e: React.ChangeEvent<HTMLInputElement>,
+    ) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        setImageName(file.name);
-        setImageMimeType(file.type || "image/jpeg");
 
-        const reader = new FileReader();
-        reader.onload = () => {
-            const result = reader.result as string;
-            setImagePreview(result);
-            setImageBase64(result.split(",")[1] || "");
-        };
-        reader.readAsDataURL(file);
+        const maxSizeBytes = 100 * 1024;
+        try {
+            const imgBitmap = await createImageBitmap(file);
+            let width = imgBitmap.width;
+            let height = imgBitmap.height;
+            const maxDim = 1200;
+            if (width > maxDim || height > maxDim) {
+                if (width > height) {
+                    height = Math.round((height * maxDim) / width);
+                    width = maxDim;
+                } else {
+                    width = Math.round((width * maxDim) / height);
+                    height = maxDim;
+                }
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+            ctx.drawImage(imgBitmap, 0, 0, width, height);
+
+            let quality = 0.85;
+            const getCanvasBlob = (q: number) =>
+                new Promise<Blob | null>((res) =>
+                    canvas.toBlob((b) => res(b), "image/webp", q),
+                );
+
+            let blob = await getCanvasBlob(quality);
+            let attempts = 0;
+            while (blob && blob.size > maxSizeBytes && attempts < 10) {
+                attempts++;
+                if (quality > 0.4) {
+                    quality -= 0.12;
+                    blob = await getCanvasBlob(quality);
+                } else {
+                    width = Math.round(width * 0.85);
+                    height = Math.round(height * 0.85);
+                    canvas.width = Math.max(240, width);
+                    canvas.height = Math.max(240, height);
+                    ctx.drawImage(imgBitmap, 0, 0, canvas.width, canvas.height);
+                    blob = await getCanvasBlob(quality);
+                }
+            }
+
+            if (!blob) {
+                blob = await new Promise<Blob>((resolve) =>
+                    canvas.toBlob((b) => resolve(b || file)),
+                );
+            }
+
+            const baseName =
+                file.name.substring(0, file.name.lastIndexOf(".")) || file.name;
+            setImageName(`${baseName}.webp`);
+            setImageMimeType("image/webp");
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const result = reader.result as string;
+                setImagePreview(result);
+                setImageBase64(result.split(",")[1] || "");
+            };
+            reader.readAsDataURL(blob);
+        } catch (err) {
+            console.error("Failed to compress image to WebP:", err);
+        }
     };
 
     const toggleDay = (day: string) => {
