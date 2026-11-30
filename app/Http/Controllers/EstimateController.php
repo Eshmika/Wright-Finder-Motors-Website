@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
+use Inertia\Inertia;
 
 class EstimateController extends Controller
 {
@@ -82,11 +84,66 @@ class EstimateController extends Controller
             $googleSheetMessage = 'Webhook URL not configured.';
         }
 
+        $userEmailSent = false;
+        $adminEmailSent = false;
+        $adminEmail = config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', 'contact@wrightfindermotors.com');
+
+        try {
+            Mail::send('emails.estimate-user', ['data' => $data], function ($message) use ($data) {
+                $message->to($data['email'], $data['fullName'])
+                    ->subject('We Received Your Estimate Request (' . $data['estimateRequestId'] . ') – Wright Finder Motors');
+            });
+            $userEmailSent = true;
+        } catch (\Exception $e) {
+            Log::warning('Could not send estimate user email: ' . $e->getMessage());
+        }
+
+        try {
+            Mail::send('emails.estimate-admin', ['data' => $data], function ($message) use ($data, $adminEmail) {
+                $message->to($adminEmail)
+                    ->subject('New Repair Estimate Request (' . $data['estimateRequestId'] . ') – ' . $data['fullName']);
+            });
+            $adminEmailSent = true;
+        } catch (\Exception $e) {
+            Log::warning('Could not send estimate admin email: ' . $e->getMessage());
+        }
+
         return response()->json([
             'success' => true,
             'estimateRequestId' => $data['estimateRequestId'],
             'googleSheetSaved' => $googleSheetSaved,
             'googleSheetMessage' => $googleSheetMessage,
+            'userEmailSent' => $userEmailSent,
+            'adminEmailSent' => $adminEmailSent,
+        ]);
+    }
+
+    /**
+     * Cancel an estimate request from the email link and update Google Sheet status to Canceled.
+     */
+    public function cancel($estimateRequestId)
+    {
+        $scriptUrl = config('services.google.apps_script_url')
+            ?: env('GOOGLE_APPS_SCRIPT_URL');
+
+        if ($scriptUrl) {
+            try {
+                Http::withoutVerifying()
+                    ->timeout(25)
+                    ->withOptions(['allow_redirects' => true])
+                    ->post($scriptUrl, [
+                        'action' => 'updateEstimateStatus',
+                        'sheet' => 'Estimate',
+                        'estimateRequestId' => $estimateRequestId,
+                        'status' => 'Canceled',
+                    ]);
+            } catch (\Exception $e) {
+                Log::warning('Could not cancel estimate in Google Apps Script: ' . $e->getMessage());
+            }
+        }
+
+        return Inertia::render('Repair/EstimateCancelled', [
+            'estimateRequestId' => $estimateRequestId,
         ]);
     }
 

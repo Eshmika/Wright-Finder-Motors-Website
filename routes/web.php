@@ -45,6 +45,12 @@ Route::get('/rent/reserve/{id}', function ($id) {
 
 Route::post('/rent/reserve', [\App\Http\Controllers\ReservationController::class, 'store'])->name('rent.reserve.store');
 Route::post('/repair/estimate', [\App\Http\Controllers\EstimateController::class, 'store'])->name('repair.estimate.store');
+Route::get('/repair/estimate/{estimateRequestId}', function ($estimateRequestId) {
+    return Inertia::render('Repair/EstimateStatus', [
+        'estimateRequestId' => $estimateRequestId,
+    ]);
+})->name('repair.estimate.show');
+Route::get('/repair/estimate/{estimateRequestId}/cancel', [\App\Http\Controllers\EstimateController::class, 'cancel'])->name('repair.estimate.cancel');
 Route::post('/rent/reservations/send-approval-email', [\App\Http\Controllers\ReservationController::class, 'sendApprovalEmail'])->name('rent.reserve.sendApprovalEmail');
 Route::post('/rent/reservations/send-alternative-offer-email', [\App\Http\Controllers\ReservationController::class, 'sendAlternativeOfferEmail'])->name('rent.reserve.sendAlternativeOfferEmail');
 Route::post('/rent/reservations/send-cancellation-email', [\App\Http\Controllers\ReservationController::class, 'sendCancellationEmail'])->name('rent.reserve.sendCancellationEmail');
