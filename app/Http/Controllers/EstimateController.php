@@ -150,6 +150,151 @@ class EstimateController extends Controller
     }
 
     /**
+     * Send built estimate to customer, update status to "Estimate Sent", and email customer.
+     */
+    public function sendToCustomer(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'fullName' => 'required|string',
+            'year' => 'nullable|string',
+            'make' => 'nullable|string',
+            'model' => 'nullable|string',
+            'mileage' => 'nullable|string',
+            'serviceLocation' => 'nullable|string',
+            'items' => 'required|array|min:1',
+            'estimatedTotal' => 'required|numeric|min:0',
+            'note' => 'nullable|string|max:2000',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $scriptUrl = config('services.google.apps_script_url')
+            ?: env('GOOGLE_APPS_SCRIPT_URL');
+
+        if ($scriptUrl) {
+            try {
+                Http::withoutVerifying()
+                    ->timeout(25)
+                    ->withOptions(['allow_redirects' => true])
+                    ->post($scriptUrl, [
+                        'action' => 'saveEstimateBuild',
+                        'sheet' => 'Estimate',
+                        'estimateRequestId' => $id,
+                        'buildEstimate' => json_encode($request->input('items')),
+                        'estimatedTotal' => $request->input('estimatedTotal'),
+                        'estimateNote' => $request->input('note', ''),
+                    ]);
+
+                Http::withoutVerifying()
+                    ->timeout(25)
+                    ->withOptions(['allow_redirects' => true])
+                    ->post($scriptUrl, [
+                        'action' => 'updateEstimateStatus',
+                        'sheet' => 'Estimate',
+                        'estimateRequestId' => $id,
+                        'status' => 'Estimate Sent',
+                    ]);
+            } catch (\Exception $e) {
+                Log::warning('Could not update Google Sheet on sendToCustomer: ' . $e->getMessage());
+            }
+        }
+
+        $data = [
+            'estimateRequestId' => $id,
+            'fullName' => $request->input('fullName'),
+            'email' => $request->input('email'),
+            'year' => $request->input('year', ''),
+            'make' => $request->input('make', ''),
+            'model' => $request->input('model', ''),
+            'mileage' => $request->input('mileage', ''),
+            'serviceLocation' => $request->input('serviceLocation', ''),
+            'items' => $request->input('items'),
+            'estimatedTotal' => $request->input('estimatedTotal'),
+            'note' => $request->input('note', ''),
+        ];
+
+        $emailSent = false;
+        try {
+            Mail::send('emails.estimate-sent-user', ['data' => $data], function ($message) use ($data) {
+                $message->to($data['email'], $data['fullName'])
+                    ->subject('Your Repair Estimate (' . $data['estimateRequestId'] . ') – Wright Finder Motors');
+            });
+            $emailSent = true;
+        } catch (\Exception $e) {
+            Log::warning('Could not send estimate-sent email to customer: ' . $e->getMessage());
+        }
+
+        return response()->json([
+            'success' => true,
+            'emailSent' => $emailSent,
+            'message' => $emailSent
+                ? 'Estimate sent to customer and status updated to Estimate Sent.'
+                : 'Status updated to Estimate Sent, but email could not be sent.',
+        ]);
+    }
+
+    public function accept($estimateRequestId)
+    {
+        return $this->handleCustomerResponse($estimateRequestId, 'Accepted');
+    }
+
+    public function decline($estimateRequestId)
+    {
+        return $this->handleCustomerResponse($estimateRequestId, 'Declined');
+    }
+
+    private function handleCustomerResponse($estimateRequestId, string $status)
+    {
+        $scriptUrl = config('services.google.apps_script_url')
+            ?: env('GOOGLE_APPS_SCRIPT_URL');
+
+        if ($scriptUrl) {
+            try {
+                Http::withoutVerifying()
+                    ->timeout(25)
+                    ->withOptions(['allow_redirects' => true])
+                    ->post($scriptUrl, [
+                        'action' => 'updateEstimateStatus',
+                        'sheet' => 'Estimate',
+                        'estimateRequestId' => $estimateRequestId,
+                        'status' => $status,
+                    ]);
+            } catch (\Exception $e) {
+                Log::warning('Could not update status on customer response: ' . $e->getMessage());
+            }
+        }
+
+        $adminEmail = env('MAIL_ADMIN_ADDRESS')
+            ?: config('mail.from.address')
+            ?: env('MAIL_FROM_ADDRESS', 'contact@wrightfindermotors.com');
+
+        try {
+            Mail::send('emails.estimate-response-admin', [
+                'data' => [
+                    'estimateRequestId' => $estimateRequestId,
+                    'status' => $status,
+                ],
+            ], function ($message) use ($adminEmail, $estimateRequestId, $status) {
+                $message->to($adminEmail)
+                    ->subject("Estimate {$status} ({$estimateRequestId}) – Wright Finder Motors");
+            });
+        } catch (\Exception $e) {
+            Log::warning('Could not send estimate response admin email: ' . $e->getMessage());
+        }
+
+        return Inertia::render('Repair/EstimateResponse', [
+            'estimateRequestId' => $estimateRequestId,
+            'status' => $status,
+        ]);
+    }
+
+    /**
      * Save Build Estimate items, total, and note to Google Sheet "Estimate" tab.
      */
     public function saveBuild(Request $request, $id)

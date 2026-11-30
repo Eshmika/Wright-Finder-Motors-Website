@@ -43,6 +43,7 @@ export default function Edit({ id }: { id: string }) {
     // Request Status state
     const [status, setStatus] = useState("New");
     const [updatingStatus, setUpdatingStatus] = useState(false);
+    const [sendingToCustomer, setSendingToCustomer] = useState(false);
 
     // Modals
     const [showServiceModal, setShowServiceModal] = useState(false);
@@ -252,6 +253,61 @@ export default function Edit({ id }: { id: string }) {
             });
         } finally {
             setUpdatingStatus(false);
+        }
+    };
+
+    const handleSendToCustomer = async () => {
+        if (!estimate) return;
+        if (items.length === 0) {
+            setFeedback({
+                type: "error",
+                message:
+                    "Please add at least one service to the Build Estimate before sending.",
+            });
+            return;
+        }
+        setSendingToCustomer(true);
+        setFeedback(null);
+        try {
+            const res = await axios.post(
+                route("admin.estimates.sendToCustomer", estimate.id),
+                {
+                    email: estimate.email,
+                    fullName: estimate.fullName,
+                    year: estimate.year,
+                    make: estimate.make,
+                    model: estimate.model,
+                    mileage: estimate.mileage,
+                    serviceLocation: estimate.serviceLocation,
+                    items,
+                    estimatedTotal: Number(estimatedTotal.toFixed(2)),
+                    note,
+                },
+            );
+            if (res.data?.success) {
+                setStatus("Estimate Sent");
+                setEstimate({ ...estimate, status: "Estimate Sent" });
+                setFeedback({
+                    type: "success",
+                    message:
+                        res.data?.message ||
+                        "Estimate sent to customer and status updated to Estimate Sent.",
+                });
+            } else {
+                setFeedback({
+                    type: "error",
+                    message: res.data?.message || "Failed to send estimate.",
+                });
+            }
+        } catch (err: any) {
+            setFeedback({
+                type: "error",
+                message:
+                    err?.response?.data?.message ||
+                    "Error sending estimate to customer.",
+            });
+        } finally {
+            setSendingToCustomer(false);
         }
     };
 
@@ -706,13 +762,17 @@ export default function Edit({ id }: { id: string }) {
                             </div>
                         </div>
 
-                        {/* Bottom 3 Action Buttons (UI only) */}
+                        {/* Bottom 3 Action Buttons */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <button
                                 type="button"
-                                className="py-3 px-4 rounded-xl bg-dark-purple hover:bg-purple text-white text-xs font-bold shadow-md shadow-dark-purple/20 transition cursor-pointer"
+                                onClick={handleSendToCustomer}
+                                disabled={sendingToCustomer}
+                                className="py-3 px-4 rounded-xl bg-dark-purple hover:bg-purple text-white text-xs font-bold shadow-md shadow-dark-purple/20 transition disabled:opacity-50 cursor-pointer"
                             >
-                                Send Estimate to Customer
+                                {sendingToCustomer
+                                    ? "Sending..."
+                                    : "Send Estimate to Customer"}
                             </button>
                             <button
                                 type="button"
