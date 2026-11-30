@@ -30,6 +30,21 @@ export const SERVICE_SHEET_CSV_URL =
 export const ESTIMATE_SHEET_CSV_URL =
     "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Estimate";
 
+export const TECHNICIAN_SHEET_CSV_URL =
+    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Technician";
+
+export interface Technician {
+    id: string;
+    photo: string;
+    name: string;
+    phone: string;
+    email: string;
+    scheduleHours: string;
+    workingDays: string;
+    status: "Active" | "Inactive";
+    timestamp?: string;
+}
+
 export interface EstimateRequest {
     id: string;
     year: string;
@@ -352,6 +367,66 @@ export async function fetchAllEstimates(): Promise<EstimateRequest[]> {
                 estimatedTotal:
                     totalIdx !== -1 ? row[totalIdx]?.trim() || "" : "",
                 estimateNote: noteIdx !== -1 ? row[noteIdx]?.trim() || "" : "",
+            });
+        }
+        return list.reverse();
+    } catch {
+        return [];
+    }
+}
+
+export async function fetchAllTechnicians(): Promise<Technician[]> {
+    try {
+        const res = await fetch(TECHNICIAN_SHEET_CSV_URL);
+        if (!res.ok) return [];
+        const text = await res.text();
+        if (
+            text.includes("<!DOCTYPE html") ||
+            text.includes("<html") ||
+            text.trim().length === 0
+        ) {
+            return [];
+        }
+        const rows = parseCsv(text);
+        if (rows.length < 2) return [];
+
+        const headers = rows[0].map((h) => h.trim().toLowerCase());
+        const getIdx = (name: string) =>
+            headers.findIndex((h) => h.includes(name));
+
+        const idIdx = getIdx("id");
+        const photoIdx = getIdx("photo");
+        const nameIdx = getIdx("name");
+        const phoneIdx = getIdx("phone");
+        const emailIdx = getIdx("email");
+        const scheduleIdx = getIdx("schedule");
+        const daysIdx = getIdx("working");
+        const statusIdx = getIdx("status");
+        const tsIdx = getIdx("timestamp");
+
+        const list: Technician[] = [];
+        for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row || row.length === 0) continue;
+            const name = nameIdx !== -1 ? row[nameIdx]?.trim() || "" : "";
+            if (!name) continue;
+
+            const rawStatus =
+                statusIdx !== -1 ? row[statusIdx]?.trim() || "Active" : "Active";
+            const status: "Active" | "Inactive" =
+                rawStatus.toLowerCase() === "inactive" ? "Inactive" : "Active";
+
+            list.push({
+                id: idIdx !== -1 ? row[idIdx]?.trim() || `TECH-${i}` : `TECH-${i}`,
+                photo: photoIdx !== -1 ? row[photoIdx]?.trim() || "" : "",
+                name,
+                phone: phoneIdx !== -1 ? row[phoneIdx]?.trim() || "" : "",
+                email: emailIdx !== -1 ? row[emailIdx]?.trim() || "" : "",
+                scheduleHours:
+                    scheduleIdx !== -1 ? row[scheduleIdx]?.trim() || "" : "",
+                workingDays: daysIdx !== -1 ? row[daysIdx]?.trim() || "" : "",
+                status,
+                timestamp: tsIdx !== -1 ? row[tsIdx]?.trim() || "" : "",
             });
         }
         return list.reverse();

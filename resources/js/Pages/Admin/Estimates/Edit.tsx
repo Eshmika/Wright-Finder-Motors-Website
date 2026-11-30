@@ -43,6 +43,7 @@ export default function Edit({ id }: { id: string }) {
     // Request Status state
     const [status, setStatus] = useState("New");
     const [updatingStatus, setUpdatingStatus] = useState(false);
+    const [sendingToCustomer, setSendingToCustomer] = useState(false);
 
     // Modals
     const [showServiceModal, setShowServiceModal] = useState(false);
@@ -51,6 +52,8 @@ export default function Edit({ id }: { id: string }) {
     const [modalSearch, setModalSearch] = useState("");
     const [showNoteModal, setShowNoteModal] = useState(false);
     const [tempNote, setTempNote] = useState("");
+    const [showCancelModal, setShowCancelModal] = useState(false);
+    const [canceling, setCanceling] = useState(false);
 
     const [feedback, setFeedback] = useState<{
         type: "success" | "error";
@@ -253,6 +256,196 @@ export default function Edit({ id }: { id: string }) {
         } finally {
             setUpdatingStatus(false);
         }
+    };
+
+    const handleSendToCustomer = async () => {
+        if (!estimate) return;
+        if (items.length === 0) {
+            setFeedback({
+                type: "error",
+                message:
+                    "Please add at least one service to the Build Estimate before sending.",
+            });
+            return;
+        }
+        setSendingToCustomer(true);
+        setFeedback(null);
+        try {
+            const res = await axios.post(
+                route("admin.estimates.sendToCustomer", estimate.id),
+                {
+                    email: estimate.email,
+                    fullName: estimate.fullName,
+                    year: estimate.year,
+                    make: estimate.make,
+                    model: estimate.model,
+                    mileage: estimate.mileage,
+                    serviceLocation: estimate.serviceLocation,
+                    items,
+                    estimatedTotal: Number(estimatedTotal.toFixed(2)),
+                    note,
+                },
+            );
+            if (res.data?.success) {
+                setStatus("Estimate Sent");
+                setEstimate({ ...estimate, status: "Estimate Sent" });
+                setFeedback({
+                    type: "success",
+                    message:
+                        res.data?.message ||
+                        "Estimate sent to customer and status updated to Estimate Sent.",
+                });
+            } else {
+                setFeedback({
+                    type: "error",
+                    message: res.data?.message || "Failed to send estimate.",
+                });
+            }
+        } catch (err: any) {
+            setFeedback({
+                type: "error",
+                message:
+                    err?.response?.data?.message ||
+                    "Error sending estimate to customer.",
+            });
+        } finally {
+            setSendingToCustomer(false);
+        }
+    };
+
+    const handleCancelEstimate = async () => {
+        if (!estimate) return;
+        setCanceling(true);
+        setFeedback(null);
+        try {
+            const res = await axios.post(
+                route("admin.estimates.updateStatus", estimate.id),
+                { status: "Canceled" },
+            );
+            if (res.data?.success) {
+                setStatus("Canceled");
+                setEstimate({ ...estimate, status: "Canceled" });
+                setShowCancelModal(false);
+                setFeedback({
+                    type: "success",
+                    message: `Estimate request ${estimate.id} has been Canceled.`,
+                });
+            } else {
+                setFeedback({
+                    type: "error",
+                    message: res.data?.message || "Failed to cancel estimate.",
+                });
+            }
+        } catch (err: any) {
+            setFeedback({
+                type: "error",
+                message:
+                    err?.response?.data?.message || "Error canceling estimate.",
+            });
+        } finally {
+            setCanceling(false);
+        }
+    };
+
+    const handlePrintEstimate = () => {
+        if (!estimate) return;
+        const win = window.open("", "_blank", "width=900,height=1100");
+        if (!win) return;
+
+        const rowsHtml =
+            items.length === 0
+                ? `<tr><td colspan="4" style="padding:16px;text-align:center;color:#64748b;">No services added.</td></tr>`
+                : items
+                      .map(
+                          (row) => `
+                <tr>
+                    <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">${row.name}</td>
+                    <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">$${Number(row.price || 0).toFixed(2)}</td>
+                    <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:center;color:#334155;">${row.qty}</td>
+                    <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#0f172a;">$${(row.price * row.qty).toFixed(2)}</td>
+                </tr>`,
+                      )
+                      .join("");
+
+        win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Estimate ${estimate.id} - Wright Finder Motors</title>
+    <style>
+        @page { size: A4; margin: 14mm; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; margin: 0; padding: 0; }
+        .header { background: #170a3d; color: #fff; padding: 20px 24px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .badge { background: #fff; color: #170a3d; padding: 6px 14px; border-radius: 8px; font-weight: 800; font-size: 13px; }
+        .card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
+        .section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #5b21b6; margin: 0 0 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+        th { background: #170a3d; color: #fff; padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; }
+        .total-box { margin-top: 14px; background: #f3e8ff; border: 1px solid #d8b4fe; border-radius: 10px; padding: 12px 16px; text-align: right; font-size: 15px; font-weight: 800; color: #170a3d; }
+        .status-pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #f1f5f9; border: 1px solid #cbd5e1; font-weight: 700; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#fda4af;font-weight:700;">Wright Finder Motors</div>
+            <div style="font-size:20px;font-weight:800;margin-top:2px;">Repair Estimate</div>
+        </div>
+        <div class="badge">${estimate.id}</div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Estimate Request Details</div>
+        <div class="grid">
+            <div>
+                <div><strong>Customer:</strong> ${estimate.fullName}</div>
+                <div style="margin-top:4px;"><strong>Phone:</strong> ${estimate.phone}</div>
+                <div style="margin-top:4px;"><strong>Email:</strong> ${estimate.email}</div>
+            </div>
+            <div>
+                <div><strong>Vehicle:</strong> ${estimate.year} ${estimate.make} ${estimate.model}</div>
+                <div style="margin-top:4px;"><strong>Mileage:</strong> ${estimate.mileage || "N/A"}</div>
+                <div style="margin-top:4px;"><strong>Location:</strong> ${estimate.serviceLocation || "N/A"}</div>
+            </div>
+        </div>
+        <div style="margin-top:12px;font-size:12px;">
+            <div><strong>Services Needed:</strong> ${estimate.servicesNeeded}</div>
+            ${estimate.additionalDetails ? `<div style="margin-top:4px;"><strong>Additional Details:</strong> ${estimate.additionalDetails}</div>` : ""}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Build Estimate</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>Price</th>
+                    <th style="text-align:center;">Qty</th>
+                    <th style="text-align:right;">Total</th>
+                </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+        ${note ? `<div style="margin-top:12px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;"><strong>Note:</strong> ${note}</div>` : ""}
+        <div class="total-box">Estimated Total: $${estimatedTotal.toFixed(2)}</div>
+    </div>
+
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+            <div class="section-title" style="margin-bottom:2px;">Request Status</div>
+            <div style="font-size:11px;color:#64748b;">wrightfindermotors.com &bull; +1937-475-4737</div>
+        </div>
+        <div class="status-pill">${status}</div>
+    </div>
+</body>
+</html>`);
+        win.document.close();
+        win.focus();
+        setTimeout(() => {
+            win.print();
+        }, 250);
     };
 
     return (
@@ -706,22 +899,28 @@ export default function Edit({ id }: { id: string }) {
                             </div>
                         </div>
 
-                        {/* Bottom 3 Action Buttons (UI only) */}
+                        {/* Bottom 3 Action Buttons */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <button
                                 type="button"
-                                className="py-3 px-4 rounded-xl bg-dark-purple hover:bg-purple text-white text-xs font-bold shadow-md shadow-dark-purple/20 transition cursor-pointer"
+                                onClick={handleSendToCustomer}
+                                disabled={sendingToCustomer}
+                                className="py-3 px-4 rounded-xl bg-dark-purple hover:bg-purple text-white text-xs font-bold shadow-md shadow-dark-purple/20 transition disabled:opacity-50 cursor-pointer"
                             >
-                                Send Estimate to Customer
+                                {sendingToCustomer
+                                    ? "Sending..."
+                                    : "Send Estimate to Customer"}
                             </button>
                             <button
                                 type="button"
+                                onClick={handlePrintEstimate}
                                 className="py-3 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold shadow-sm transition cursor-pointer"
                             >
                                 Print Estimate
                             </button>
                             <button
                                 type="button"
+                                onClick={() => setShowCancelModal(true)}
                                 className="py-3 px-4 rounded-xl bg-red-50 hover:bg-vivid-red hover:text-white text-vivid-red border border-red-200 text-xs font-bold transition cursor-pointer"
                             >
                                 Cancel Estimate
@@ -865,6 +1064,68 @@ export default function Edit({ id }: { id: string }) {
                                     className="px-4 py-2 rounded-xl text-xs font-bold bg-dark-purple hover:bg-purple text-white cursor-pointer"
                                 >
                                     Save Note
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Creative Cancel Estimate Confirmation Modal */}
+            {showCancelModal && estimate && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+                    <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden relative">
+                        <div className="h-2 bg-gradient-to-r from-vivid-red to-rose-600" />
+                        <div className="p-6 text-center space-y-4">
+                            <div className="w-14 h-14 rounded-full bg-red-50 text-vivid-red flex items-center justify-center mx-auto">
+                                <svg
+                                    className="w-7 h-7"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                                    />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 className="text-base font-extrabold text-slate-900">
+                                    Cancel Estimate Request?
+                                </h3>
+                                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                                    Are you sure you want to cancel{" "}
+                                    <strong className="text-slate-800">
+                                        {estimate.id}
+                                    </strong>
+                                    ? This will update the Request Status to{" "}
+                                    <strong className="text-vivid-red">
+                                        Canceled
+                                    </strong>{" "}
+                                    in Google Sheets.
+                                </p>
+                            </div>
+                            <div className="flex items-center justify-center gap-3 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowCancelModal(false)}
+                                    disabled={canceling}
+                                    className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                                >
+                                    Keep Estimate
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleCancelEstimate}
+                                    disabled={canceling}
+                                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-vivid-red hover:bg-rose-700 text-white shadow-md shadow-vivid-red/20 transition disabled:opacity-50 cursor-pointer"
+                                >
+                                    {canceling
+                                        ? "Canceling..."
+                                        : "Yes, Cancel Estimate"}
                                 </button>
                             </div>
                         </div>

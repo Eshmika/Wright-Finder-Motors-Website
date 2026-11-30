@@ -51,6 +51,8 @@ Route::get('/repair/estimate/{estimateRequestId}', function ($estimateRequestId)
     ]);
 })->name('repair.estimate.show');
 Route::get('/repair/estimate/{estimateRequestId}/cancel', [\App\Http\Controllers\EstimateController::class, 'cancel'])->name('repair.estimate.cancel');
+Route::get('/repair/estimate/{estimateRequestId}/accept', [\App\Http\Controllers\EstimateController::class, 'accept'])->name('repair.estimate.accept');
+Route::get('/repair/estimate/{estimateRequestId}/decline', [\App\Http\Controllers\EstimateController::class, 'decline'])->name('repair.estimate.decline');
 Route::post('/rent/reservations/send-approval-email', [\App\Http\Controllers\ReservationController::class, 'sendApprovalEmail'])->name('rent.reserve.sendApprovalEmail');
 Route::post('/rent/reservations/send-alternative-offer-email', [\App\Http\Controllers\ReservationController::class, 'sendAlternativeOfferEmail'])->name('rent.reserve.sendAlternativeOfferEmail');
 Route::post('/rent/reservations/send-cancellation-email', [\App\Http\Controllers\ReservationController::class, 'sendCancellationEmail'])->name('rent.reserve.sendCancellationEmail');
@@ -153,6 +155,17 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/admin/estimates/{id}/build', [\App\Http\Controllers\EstimateController::class, 'saveBuild'])->name('admin.estimates.saveBuild');
     Route::post('/admin/estimates/{id}/status', [\App\Http\Controllers\EstimateController::class, 'updateStatus'])->name('admin.estimates.updateStatus');
+    Route::post('/admin/estimates/{id}/send', [\App\Http\Controllers\EstimateController::class, 'sendToCustomer'])->name('admin.estimates.sendToCustomer');
+
+    Route::get('/admin/calendar', function () {
+        return Inertia::render('Admin/Calendar/Index');
+    })->name('admin.calendar.index');
+
+    Route::get('/admin/calendar/technicians/create', function () {
+        return Inertia::render('Admin/Calendar/CreateTechnician');
+    })->name('admin.technicians.create');
+
+    Route::post('/admin/calendar/technicians', [\App\Http\Controllers\TechnicianController::class, 'store'])->name('admin.technicians.store');
 
     Route::get('/admin/services/create', function () {
         return Inertia::render('Admin/Services/Create');
