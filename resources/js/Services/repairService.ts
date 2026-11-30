@@ -44,6 +44,9 @@ export interface EstimateRequest {
     phone: string;
     status: string;
     timestamp: string;
+    buildEstimate?: string;
+    estimatedTotal?: string;
+    estimateNote?: string;
 }
 
 // Standard preset icons available for quick selection or preview
@@ -311,6 +314,9 @@ export async function fetchAllEstimates(): Promise<EstimateRequest[]> {
         const statusIdx = getIdx("status");
         const timestampIdx = getIdx("timestamp");
         const dateIdx = timestampIdx !== -1 ? timestampIdx : getIdx("date");
+        const buildIdx = getIdx("build estimate");
+        const totalIdx = getIdx("estimated total");
+        const noteIdx = getIdx("estimate note");
 
         const list: EstimateRequest[] = [];
         for (let i = 1; i < rows.length; i++) {
@@ -341,6 +347,11 @@ export async function fetchAllEstimates(): Promise<EstimateRequest[]> {
                         ? row[statusIdx].trim()
                         : "New",
                 timestamp: dateIdx !== -1 ? row[dateIdx]?.trim() || "" : "",
+                buildEstimate:
+                    buildIdx !== -1 ? row[buildIdx]?.trim() || "" : "",
+                estimatedTotal:
+                    totalIdx !== -1 ? row[totalIdx]?.trim() || "" : "",
+                estimateNote: noteIdx !== -1 ? row[noteIdx]?.trim() || "" : "",
             });
         }
         return list.reverse();

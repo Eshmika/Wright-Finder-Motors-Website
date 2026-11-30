@@ -166,7 +166,7 @@ function doPost(e) {
         }
 
         // Action: ADD ESTIMATE (Save to "Estimate" tab)
-        if (data.action === "addEstimate" || data.sheet === "Estimate") {
+        if (data.action === "addEstimate") {
             var estSheet = ss.getSheetByName("Estimate");
             if (!estSheet) {
                 estSheet = ss.insertSheet("Estimate");
@@ -212,6 +212,108 @@ function doPost(e) {
                 JSON.stringify({
                     status: "success",
                     message: "Estimate saved to Google Sheet.",
+                    estimateRequestId: data.estimateRequestId || "",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        // Action: SAVE ESTIMATE BUILD OR UPDATE ESTIMATE STATUS
+        if (
+            data.action === "saveEstimateBuild" ||
+            data.action === "updateEstimateStatus"
+        ) {
+            var estSheet = ss.getSheetByName("Estimate");
+            if (!estSheet) {
+                return ContentService.createTextOutput(
+                    JSON.stringify({
+                        status: "error",
+                        message: "Estimate sheet not found.",
+                    }),
+                ).setMimeType(ContentService.MimeType.JSON);
+            }
+
+            var lastRow = estSheet.getLastRow();
+            var lastCol = estSheet.getLastColumn();
+            if (lastRow < 2) {
+                return ContentService.createTextOutput(
+                    JSON.stringify({
+                        status: "error",
+                        message: "No estimate rows found.",
+                    }),
+                ).setMimeType(ContentService.MimeType.JSON);
+            }
+
+            var headers = estSheet
+                .getRange(1, 1, 1, lastCol)
+                .getValues()[0]
+                .map(function (h) {
+                    return h.toString().trim();
+                });
+
+            function ensureCol(colName) {
+                for (var i = 0; i < headers.length; i++) {
+                    if (headers[i].toLowerCase() === colName.toLowerCase()) {
+                        return i + 1;
+                    }
+                }
+                var newCol = headers.length + 1;
+                estSheet.getRange(1, newCol).setValue(colName);
+                headers.push(colName);
+                return newCol;
+            }
+
+            var idCol = ensureCol("Estimate Request ID");
+            var targetId = (data.estimateRequestId || "")
+                .toString()
+                .trim()
+                .toLowerCase();
+            var idVals = estSheet
+                .getRange(2, idCol, lastRow - 1, 1)
+                .getValues();
+            var foundRow = -1;
+            for (var r = 0; r < idVals.length; r++) {
+                if (
+                    idVals[r][0] &&
+                    idVals[r][0].toString().trim().toLowerCase() === targetId
+                ) {
+                    foundRow = r + 2;
+                    break;
+                }
+            }
+
+            if (foundRow === -1) {
+                return ContentService.createTextOutput(
+                    JSON.stringify({
+                        status: "error",
+                        message: "Estimate Request ID not found.",
+                    }),
+                ).setMimeType(ContentService.MimeType.JSON);
+            }
+
+            if (data.action === "updateEstimateStatus") {
+                var statusCol = ensureCol("Status");
+                estSheet
+                    .getRange(foundRow, statusCol)
+                    .setValue(data.status || "New");
+            } else if (data.action === "saveEstimateBuild") {
+                var buildCol = ensureCol("Build Estimate");
+                var totalCol = ensureCol("Estimated Total");
+                var noteCol = ensureCol("Estimate Note");
+                estSheet
+                    .getRange(foundRow, buildCol)
+                    .setValue(data.buildEstimate || "[]");
+                estSheet
+                    .getRange(foundRow, totalCol)
+                    .setValue(data.estimatedTotal || 0);
+                estSheet
+                    .getRange(foundRow, noteCol)
+                    .setValue(data.estimateNote || "");
+            }
+
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Estimate updated in Google Sheet.",
                     estimateRequestId: data.estimateRequestId || "",
                 }),
             ).setMimeType(ContentService.MimeType.JSON);

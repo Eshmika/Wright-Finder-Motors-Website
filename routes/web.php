@@ -45,6 +45,12 @@ Route::get('/rent/reserve/{id}', function ($id) {
 
 Route::post('/rent/reserve', [\App\Http\Controllers\ReservationController::class, 'store'])->name('rent.reserve.store');
 Route::post('/repair/estimate', [\App\Http\Controllers\EstimateController::class, 'store'])->name('repair.estimate.store');
+Route::get('/repair/estimate/{estimateRequestId}', function ($estimateRequestId) {
+    return Inertia::render('Repair/EstimateStatus', [
+        'estimateRequestId' => $estimateRequestId,
+    ]);
+})->name('repair.estimate.show');
+Route::get('/repair/estimate/{estimateRequestId}/cancel', [\App\Http\Controllers\EstimateController::class, 'cancel'])->name('repair.estimate.cancel');
 Route::post('/rent/reservations/send-approval-email', [\App\Http\Controllers\ReservationController::class, 'sendApprovalEmail'])->name('rent.reserve.sendApprovalEmail');
 Route::post('/rent/reservations/send-alternative-offer-email', [\App\Http\Controllers\ReservationController::class, 'sendAlternativeOfferEmail'])->name('rent.reserve.sendAlternativeOfferEmail');
 Route::post('/rent/reservations/send-cancellation-email', [\App\Http\Controllers\ReservationController::class, 'sendCancellationEmail'])->name('rent.reserve.sendCancellationEmail');
@@ -132,6 +138,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/estimates/create', function () {
         return Inertia::render('Admin/Estimates/Create');
     })->name('admin.estimates.create');
+
+    Route::get('/admin/estimates/{id}/edit', function ($id) {
+        return Inertia::render('Admin/Estimates/Edit', [
+            'id' => $id,
+        ]);
+    })->name('admin.estimates.edit');
+
+    Route::get('/admin/estimates/{id}', function ($id) {
+        return Inertia::render('Admin/Estimates/Show', [
+            'id' => $id,
+        ]);
+    })->name('admin.estimates.show');
+
+    Route::post('/admin/estimates/{id}/build', [\App\Http\Controllers\EstimateController::class, 'saveBuild'])->name('admin.estimates.saveBuild');
+    Route::post('/admin/estimates/{id}/status', [\App\Http\Controllers\EstimateController::class, 'updateStatus'])->name('admin.estimates.updateStatus');
 
     Route::get('/admin/services/create', function () {
         return Inertia::render('Admin/Services/Create');
