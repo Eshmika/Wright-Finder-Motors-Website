@@ -319,6 +319,77 @@ function doPost(e) {
             ).setMimeType(ContentService.MimeType.JSON);
         }
 
+        // Action: ADD TECHNICIAN (Upload photo to Drive + Save to "Technician" tab)
+        if (data.action === "addTechnician") {
+            var techSheet = ss.getSheetByName("Technician");
+            if (!techSheet) {
+                techSheet = ss.insertSheet("Technician");
+            }
+
+            var techHeaders = [
+                "Technician ID",
+                "Photo",
+                "Name",
+                "Phone",
+                "Email",
+                "Schedule Hours",
+                "Working Days",
+                "Status",
+                "Timestamp",
+            ];
+
+            if (techSheet.getLastRow() === 0) {
+                techSheet.appendRow(techHeaders);
+            }
+
+            var photoUrl = "";
+            if (data.imageBase64) {
+                try {
+                    var folderName = "WFM_Technicians";
+                    var folders = DriveApp.getFoldersByName(folderName);
+                    var folder = folders.hasNext()
+                        ? folders.next()
+                        : DriveApp.createFolder(folderName);
+                    var decoded = Utilities.base64Decode(data.imageBase64);
+                    var blob = Utilities.newBlob(
+                        decoded,
+                        data.imageMimeType || "image/jpeg",
+                        data.imageName ||
+                            (data.technicianId || "tech") + ".jpg",
+                    );
+                    var file = folder.createFile(blob);
+                    file.setSharing(
+                        DriveApp.Access.ANYONE_WITH_LINK,
+                        DriveApp.Permission.VIEW,
+                    );
+                    photoUrl = "https://drive.google.com/uc?id=" + file.getId();
+                } catch (imgErr) {
+                    photoUrl = "";
+                }
+            }
+
+            techSheet.appendRow([
+                data.technicianId || "",
+                photoUrl,
+                data.name || "",
+                data.phone || "",
+                data.email || "",
+                data.scheduleHours || "",
+                data.workingDays || "",
+                data.status || "Active",
+                data.timestamp || new Date().toISOString(),
+            ]);
+
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Technician saved.",
+                    technicianId: data.technicianId || "",
+                    photoUrl: photoUrl,
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
         // Action: RESERVE (Save to "Reservation" tab)
         if (data.action === "reserve") {
             var resSheet = ss.getSheetByName("Reservation");
