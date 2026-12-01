@@ -166,6 +166,10 @@ Route::middleware('auth')->group(function () {
     })->name('admin.technicians.create');
 
     Route::post('/admin/calendar/technicians', [\App\Http\Controllers\TechnicianController::class, 'store'])->name('admin.technicians.store');
+    Route::post('/admin/calendar/technicians/{id}/update', [\App\Http\Controllers\TechnicianController::class, 'update'])->name('admin.technicians.update');
+    Route::post('/admin/calendar/technicians/{id}/schedule', [\App\Http\Controllers\TechnicianController::class, 'updateSchedule'])->name('admin.technicians.schedule');
+    Route::post('/admin/calendar/technicians/{id}/block-time', [\App\Http\Controllers\TechnicianController::class, 'blockTime'])->name('admin.technicians.blockTime');
+    Route::post('/admin/calendar/technicians/{id}/days-off', [\App\Http\Controllers\TechnicianController::class, 'daysOff'])->name('admin.technicians.daysOff');
 
     Route::get('/admin/services/create', function () {
         return Inertia::render('Admin/Services/Create');

@@ -1,8 +1,39 @@
 import React, { useState, useEffect, useMemo } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link } from "@inertiajs/react";
+import axios from "axios";
 import { Technician, fetchAllTechnicians } from "@/Services/repairService";
 import { formatDriveImageUrl } from "@/Services/vehicleService";
+
+const HOUR_OPTIONS = [
+    "8:00 AM",
+    "9:00 AM",
+    "10:00 AM",
+    "11:00 AM",
+    "12:00 PM",
+    "1:00 PM",
+    "2:00 PM",
+    "3:00 PM",
+    "4:00 PM",
+    "5:00 PM",
+];
+
+const DURATION_OPTIONS = [
+    "15 min",
+    "30 min",
+    "45 min",
+    "1 hr",
+    "1 hr 30 min",
+    "2 hrs",
+];
+
+function formatPhoneNumber(value: string): string {
+    const digits = value.replace(/\D/g, "").slice(0, 10);
+    if (!digits) return "";
+    if (digits.length <= 3) return `(${digits}`;
+    if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 10)}`;
+}
 
 export default function Index() {
     const [technicians, setTechnicians] = useState<Technician[]>([]);
@@ -10,19 +41,67 @@ export default function Index() {
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 5;
 
+    const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+    const [feedback, setFeedback] = useState<{
+        type: "success" | "error";
+        message: string;
+    } | null>(null);
+
+    // Edit Technician Details Modal
+    const [editTech, setEditTech] = useState<Technician | null>(null);
+    const [editName, setEditName] = useState("");
+    const [editPhone, setEditPhone] = useState("");
+    const [editEmail, setEditEmail] = useState("");
+    const [editActive, setEditActive] = useState(true);
+    const [editImagePreview, setEditImagePreview] = useState<string | null>(
+        null,
+    );
+    const [editImageBase64, setEditImageBase64] = useState("");
+    const [editImageName, setEditImageName] = useState("");
+    const [editImageMime, setEditImageMime] = useState("image/webp");
+    const [savingDetails, setSavingDetails] = useState(false);
+
+    // Edit Technician Schedule Modal
+    const [scheduleTech, setScheduleTech] = useState<Technician | null>(null);
+    const [schedFrom, setSchedFrom] = useState("8:00 AM");
+    const [schedTo, setSchedTo] = useState("5:00 PM");
+    const [apptDuration, setApptDuration] = useState("30 min");
+    const [breakFrom, setBreakFrom] = useState("12:00 PM");
+    const [breakTo, setBreakTo] = useState("1:00 PM");
+    const [savingSchedule, setSavingSchedule] = useState(false);
+
+    // Block Time Modal
+    const [blockTech, setBlockTech] = useState<Technician | null>(null);
+    const [blockDate, setBlockDate] = useState("");
+    const [blockFrom, setBlockFrom] = useState("8:00 AM");
+    const [blockTo, setBlockTo] = useState("9:00 AM");
+    const [blockReason, setBlockReason] = useState("");
+    const [savingBlock, setSavingBlock] = useState(false);
+
+    // Set Days Off / Holiday Modal
+    const [daysOffTech, setDaysOffTech] = useState<Technician | null>(null);
+    const [daysOffType, setDaysOffType] = useState<
+        "Day Off" | "Date Range" | "Holiday"
+    >("Day Off");
+    const [daysOffStart, setDaysOffStart] = useState("");
+    const [daysOffEnd, setDaysOffEnd] = useState("");
+    const [holidayName, setHolidayName] = useState("");
+    const [savingDaysOff, setSavingDaysOff] = useState(false);
+
+    const loadTechnicians = async () => {
+        setLoading(true);
+        try {
+            const list = await fetchAllTechnicians();
+            setTechnicians(list);
+        } catch (err) {
+            console.error("Failed to load technicians:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const load = async () => {
-            setLoading(true);
-            try {
-                const list = await fetchAllTechnicians();
-                setTechnicians(list);
-            } catch (err) {
-                console.error("Failed to load technicians:", err);
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
+        loadTechnicians();
     }, []);
 
     const totalPages = Math.ceil(technicians.length / itemsPerPage);
@@ -30,6 +109,243 @@ export default function Index() {
         const start = (currentPage - 1) * itemsPerPage;
         return technicians.slice(start, start + itemsPerPage);
     }, [technicians, currentPage]);
+
+    const openEditDetails = (tech: Technician) => {
+        setOpenMenuId(null);
+        setEditTech(tech);
+        setEditName(tech.name);
+        setEditPhone(tech.phone);
+        setEditEmail(tech.email);
+        setEditActive(tech.status === "Active");
+        setEditImagePreview(
+            tech.photo ? formatDriveImageUrl(tech.photo) : null,
+        );
+        setEditImageBase64("");
+        setEditImageName("");
+    };
+
+    const openEditSchedule = (tech: Technician) => {
+        setOpenMenuId(null);
+        setScheduleTech(tech);
+        const parts = (tech.scheduleHours || "8:00 AM - 5:00 PM").split(" - ");
+        setSchedFrom(parts[0]?.trim() || "8:00 AM");
+        setSchedTo(parts[1]?.trim() || "5:00 PM");
+    };
+
+    const openBlockTime = (tech: Technician) => {
+        setOpenMenuId(null);
+        setBlockTech(tech);
+        setBlockDate("");
+        setBlockFrom("8:00 AM");
+        setBlockTo("9:00 AM");
+        setBlockReason("");
+    };
+
+    const openDaysOff = (tech: Technician) => {
+        setOpenMenuId(null);
+        setDaysOffTech(tech);
+        setDaysOffType("Day Off");
+        setDaysOffStart("");
+        setDaysOffEnd("");
+        setHolidayName("");
+    };
+
+    const handleEditImageChange = async (
+        e: React.ChangeEvent<HTMLInputElement>,
+    ) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const maxSizeBytes = 100 * 1024;
+        try {
+            const imgBitmap = await createImageBitmap(file);
+            let width = imgBitmap.width;
+            let height = imgBitmap.height;
+            const maxDim = 1200;
+            if (width > maxDim || height > maxDim) {
+                if (width > height) {
+                    height = Math.round((height * maxDim) / width);
+                    width = maxDim;
+                } else {
+                    width = Math.round((width * maxDim) / height);
+                    height = maxDim;
+                }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+            ctx.drawImage(imgBitmap, 0, 0, width, height);
+
+            let quality = 0.85;
+            const getBlob = (q: number) =>
+                new Promise<Blob | null>((res) =>
+                    canvas.toBlob((b) => res(b), "image/webp", q),
+                );
+            let blob = await getBlob(quality);
+            let attempts = 0;
+            while (blob && blob.size > maxSizeBytes && attempts < 10) {
+                attempts++;
+                if (quality > 0.4) {
+                    quality -= 0.12;
+                    blob = await getBlob(quality);
+                } else {
+                    width = Math.round(width * 0.85);
+                    height = Math.round(height * 0.85);
+                    canvas.width = Math.max(240, width);
+                    canvas.height = Math.max(240, height);
+                    ctx.drawImage(imgBitmap, 0, 0, canvas.width, canvas.height);
+                    blob = await getBlob(quality);
+                }
+            }
+            if (!blob) return;
+            const baseName =
+                file.name.substring(0, file.name.lastIndexOf(".")) || file.name;
+            setEditImageName(`${baseName}.webp`);
+            setEditImageMime("image/webp");
+            const reader = new FileReader();
+            reader.onload = () => {
+                const result = reader.result as string;
+                setEditImagePreview(result);
+                setEditImageBase64(result.split(",")[1] || "");
+            };
+            reader.readAsDataURL(blob);
+        } catch (err) {
+            console.error("Image compression failed:", err);
+        }
+    };
+
+    const handleSaveDetails = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editTech) return;
+        setSavingDetails(true);
+        try {
+            const res = await axios.post(
+                route("admin.technicians.update", editTech.id),
+                {
+                    name: editName,
+                    phone: editPhone,
+                    email: editEmail,
+                    status: editActive ? "Active" : "Inactive",
+                    imageBase64: editImageBase64,
+                    imageName: editImageName,
+                    imageMimeType: editImageMime,
+                },
+            );
+            if (res.data?.success) {
+                setFeedback({
+                    type: "success",
+                    message: "Technician details updated.",
+                });
+                setEditTech(null);
+                await loadTechnicians();
+            }
+        } catch {
+            setFeedback({
+                type: "error",
+                message: "Failed to update technician details.",
+            });
+        } finally {
+            setSavingDetails(false);
+        }
+    };
+
+    const handleSaveSchedule = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!scheduleTech) return;
+        setSavingSchedule(true);
+        try {
+            const res = await axios.post(
+                route("admin.technicians.schedule", scheduleTech.id),
+                {
+                    scheduleFrom: schedFrom,
+                    scheduleTo: schedTo,
+                    appointmentDuration: apptDuration,
+                    breakFrom,
+                    breakTo,
+                },
+            );
+            if (res.data?.success) {
+                setFeedback({
+                    type: "success",
+                    message: "Technician schedule updated.",
+                });
+                setScheduleTech(null);
+                await loadTechnicians();
+            }
+        } catch {
+            setFeedback({
+                type: "error",
+                message: "Failed to update technician schedule.",
+            });
+        } finally {
+            setSavingSchedule(false);
+        }
+    };
+
+    const handleSaveBlockTime = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!blockTech) return;
+        setSavingBlock(true);
+        try {
+            const res = await axios.post(
+                route("admin.technicians.blockTime", blockTech.id),
+                {
+                    technicianName: blockTech.name,
+                    blockDate,
+                    fromTime: blockFrom,
+                    toTime: blockTo,
+                    reason: blockReason,
+                },
+            );
+            if (res.data?.success) {
+                setFeedback({
+                    type: "success",
+                    message: "Blocked time slot saved to Google Sheet.",
+                });
+                setBlockTech(null);
+            }
+        } catch {
+            setFeedback({
+                type: "error",
+                message: "Failed to save blocked time slot.",
+            });
+        } finally {
+            setSavingBlock(false);
+        }
+    };
+
+    const handleSaveDaysOff = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!daysOffTech) return;
+        setSavingDaysOff(true);
+        try {
+            const res = await axios.post(
+                route("admin.technicians.daysOff", daysOffTech.id),
+                {
+                    technicianName: daysOffTech.name,
+                    type: daysOffType,
+                    startDate: daysOffStart,
+                    endDate: daysOffType === "Date Range" ? daysOffEnd : "",
+                    holidayName: daysOffType === "Holiday" ? holidayName : "",
+                },
+            );
+            if (res.data?.success) {
+                setFeedback({
+                    type: "success",
+                    message: "Days off / holiday saved to Google Sheet.",
+                });
+                setDaysOffTech(null);
+            }
+        } catch {
+            setFeedback({
+                type: "error",
+                message: "Failed to save days off / holiday.",
+            });
+        } finally {
+            setSavingDaysOff(false);
+        }
+    };
 
     return (
         <AuthenticatedLayout
@@ -69,7 +385,26 @@ export default function Index() {
             <Head title="Technician Management & Scheduling" />
 
             <div className="space-y-5">
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                {feedback && (
+                    <div
+                        className={`px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-between ${
+                            feedback.type === "success"
+                                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                                : "bg-red-50 border-red-200 text-red-800"
+                        }`}
+                    >
+                        <span>{feedback.message}</span>
+                        <button
+                            type="button"
+                            onClick={() => setFeedback(null)}
+                            className="ml-4 opacity-70 hover:opacity-100 cursor-pointer"
+                        >
+                            &times;
+                        </button>
+                    </div>
+                )}
+
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-visible">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse min-w-[700px]">
                             <thead>
@@ -81,7 +416,7 @@ export default function Index() {
                                     <th className="py-3.5 px-4 text-center w-36">
                                         Status
                                     </th>
-                                    <th className="py-3.5 px-4 text-center w-40">
+                                    <th className="py-3.5 px-4 text-center w-44">
                                         Action
                                     </th>
                                 </tr>
@@ -121,12 +456,13 @@ export default function Index() {
                                     paginatedTechnicians.map((tech, idx) => {
                                         const isActive =
                                             tech.status === "Active";
+                                        const isMenuOpen =
+                                            openMenuId === tech.id;
                                         return (
                                             <tr
                                                 key={tech.id || idx}
                                                 className="hover:bg-purple/5 transition-colors"
                                             >
-                                                {/* Photo */}
                                                 <td className="py-3 px-4 text-center">
                                                     <div className="w-11 h-11 rounded-full overflow-hidden bg-slate-100 border border-slate-200 mx-auto flex items-center justify-center">
                                                         {tech.photo ? (
@@ -157,7 +493,6 @@ export default function Index() {
                                                     </div>
                                                 </td>
 
-                                                {/* Technician */}
                                                 <td className="py-3 px-4">
                                                     <div className="font-bold text-slate-900 text-sm">
                                                         {tech.name}
@@ -167,7 +502,6 @@ export default function Index() {
                                                     </div>
                                                 </td>
 
-                                                {/* Status */}
                                                 <td className="py-3 px-4 text-center">
                                                     <span
                                                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border ${
@@ -185,13 +519,17 @@ export default function Index() {
                                                     </span>
                                                 </td>
 
-                                                {/* Action: 3 SVG-icon-only buttons */}
-                                                <td className="py-3 px-4">
+                                                <td className="py-3 px-4 relative">
                                                     <div className="flex items-center justify-center gap-2">
                                                         <button
                                                             type="button"
+                                                            onClick={() =>
+                                                                openEditDetails(
+                                                                    tech,
+                                                                )
+                                                            }
                                                             className="p-2 rounded-lg bg-slate-100 hover:bg-purple hover:text-white text-slate-600 transition cursor-pointer"
-                                                            title="Edit"
+                                                            title="Edit Technician Details"
                                                         >
                                                             <svg
                                                                 className="w-4 h-4"
@@ -211,8 +549,13 @@ export default function Index() {
                                                         </button>
                                                         <button
                                                             type="button"
+                                                            onClick={() =>
+                                                                openEditSchedule(
+                                                                    tech,
+                                                                )
+                                                            }
                                                             className="p-2 rounded-lg bg-slate-100 hover:bg-dark-purple hover:text-white text-slate-600 transition cursor-pointer"
-                                                            title="Schedule"
+                                                            title="Edit Schedule"
                                                         >
                                                             <svg
                                                                 className="w-4 h-4"
@@ -232,6 +575,13 @@ export default function Index() {
                                                         </button>
                                                         <button
                                                             type="button"
+                                                            onClick={() =>
+                                                                setOpenMenuId(
+                                                                    isMenuOpen
+                                                                        ? null
+                                                                        : tech.id,
+                                                                )
+                                                            }
                                                             className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer"
                                                             title="More"
                                                         >
@@ -244,6 +594,128 @@ export default function Index() {
                                                             </svg>
                                                         </button>
                                                     </div>
+
+                                                    {/* 3-dot Dropdown Menu */}
+                                                    {isMenuOpen && (
+                                                        <div className="absolute right-6 top-12 z-30 w-52 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-left">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    openEditDetails(
+                                                                        tech,
+                                                                    )
+                                                                }
+                                                                className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-purple/10 hover:text-dark-purple flex items-center gap-2.5 cursor-pointer"
+                                                            >
+                                                                <svg
+                                                                    className="w-4 h-4 text-purple"
+                                                                    fill="none"
+                                                                    viewBox="0 0 24 24"
+                                                                    stroke="currentColor"
+                                                                >
+                                                                    <path
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                        strokeWidth={
+                                                                            2
+                                                                        }
+                                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                                                    />
+                                                                </svg>
+                                                                <span>
+                                                                    Edit
+                                                                    Technician
+                                                                    Details
+                                                                </span>
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    openEditSchedule(
+                                                                        tech,
+                                                                    )
+                                                                }
+                                                                className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-purple/10 hover:text-dark-purple flex items-center gap-2.5 cursor-pointer"
+                                                            >
+                                                                <svg
+                                                                    className="w-4 h-4 text-purple"
+                                                                    fill="none"
+                                                                    viewBox="0 0 24 24"
+                                                                    stroke="currentColor"
+                                                                >
+                                                                    <path
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                        strokeWidth={
+                                                                            2
+                                                                        }
+                                                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                                                    />
+                                                                </svg>
+                                                                <span>
+                                                                    Edit
+                                                                    Schedule
+                                                                </span>
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    openDaysOff(
+                                                                        tech,
+                                                                    )
+                                                                }
+                                                                className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-purple/10 hover:text-dark-purple flex items-center gap-2.5 cursor-pointer"
+                                                            >
+                                                                <svg
+                                                                    className="w-4 h-4 text-purple"
+                                                                    fill="none"
+                                                                    viewBox="0 0 24 24"
+                                                                    stroke="currentColor"
+                                                                >
+                                                                    <path
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                        strokeWidth={
+                                                                            2
+                                                                        }
+                                                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                                                    />
+                                                                </svg>
+                                                                <span>
+                                                                    Set Days
+                                                                    Off/ Holiday
+                                                                </span>
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    openBlockTime(
+                                                                        tech,
+                                                                    )
+                                                                }
+                                                                className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-vivid-red flex items-center gap-2.5 cursor-pointer"
+                                                            >
+                                                                <svg
+                                                                    className="w-4 h-4 text-vivid-red"
+                                                                    fill="none"
+                                                                    viewBox="0 0 24 24"
+                                                                    stroke="currentColor"
+                                                                >
+                                                                    <path
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                        strokeWidth={
+                                                                            2
+                                                                        }
+                                                                        d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                                                                    />
+                                                                </svg>
+                                                                <span>
+                                                                    Block Time
+                                                                </span>
+                                                            </button>
+                                                        </div>
+                                                    )}
                                                 </td>
                                             </tr>
                                         );
@@ -324,6 +796,580 @@ export default function Index() {
                     </div>
                 </div>
             </div>
+
+            {/* 1. Edit Technician Details Modal */}
+            {editTech && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+                        <div className="bg-dark-purple px-5 py-4 flex items-center justify-between text-white">
+                            <h3 className="text-sm font-bold">
+                                Edit Technician Details
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={() => setEditTech(null)}
+                                className="text-white/80 hover:text-white text-lg leading-none cursor-pointer"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                        <form
+                            onSubmit={handleSaveDetails}
+                            className="p-5 space-y-4"
+                        >
+                            <div className="flex items-center gap-4">
+                                <div className="w-14 h-14 rounded-full overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                                    {editImagePreview && (
+                                        <img
+                                            src={editImagePreview}
+                                            alt={editName}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    )}
+                                </div>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleEditImageChange}
+                                    className="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-dark-purple file:text-white hover:file:bg-purple cursor-pointer"
+                                />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                                        Name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={editName}
+                                        onChange={(e) =>
+                                            setEditName(e.target.value)
+                                        }
+                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                                        Phone
+                                    </label>
+                                    <input
+                                        type="tel"
+                                        required
+                                        value={editPhone}
+                                        onChange={(e) =>
+                                            setEditPhone(
+                                                formatPhoneNumber(
+                                                    e.target.value,
+                                                ),
+                                            )
+                                        }
+                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Email
+                                </label>
+                                <input
+                                    type="email"
+                                    required
+                                    value={editEmail}
+                                    onChange={(e) =>
+                                        setEditEmail(e.target.value)
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                />
+                            </div>
+                            <div className="flex items-center justify-between pt-2">
+                                <span className="text-xs font-bold text-slate-700">
+                                    Active Status
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setEditActive(!editActive)}
+                                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition cursor-pointer ${
+                                        editActive
+                                            ? "bg-emerald-500"
+                                            : "bg-slate-300"
+                                    }`}
+                                >
+                                    <span
+                                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
+                                            editActive
+                                                ? "translate-x-6"
+                                                : "translate-x-1"
+                                        }`}
+                                    />
+                                </button>
+                            </div>
+                            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={() => setEditTech(null)}
+                                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={savingDetails}
+                                    className="px-4 py-2 rounded-xl text-xs font-bold bg-dark-purple hover:bg-purple text-white cursor-pointer"
+                                >
+                                    {savingDetails
+                                        ? "Saving..."
+                                        : "Save Changes"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* 2. Edit Technician Schedule Modal */}
+            {scheduleTech && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+                        <div className="bg-dark-purple px-5 py-4 flex items-center justify-between text-white">
+                            <div>
+                                <h3 className="text-sm font-bold">
+                                    Edit Technician Schedule
+                                </h3>
+                                <p className="text-[11px] text-white/80">
+                                    Update working hours, breaks and durations.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setScheduleTech(null)}
+                                className="text-white/80 hover:text-white text-lg leading-none cursor-pointer"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                        <form
+                            onSubmit={handleSaveSchedule}
+                            className="p-5 space-y-4"
+                        >
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                    Schedule Hours
+                                </label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <select
+                                        value={schedFrom}
+                                        onChange={(e) =>
+                                            setSchedFrom(e.target.value)
+                                        }
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                    >
+                                        {HOUR_OPTIONS.map((h) => (
+                                            <option key={h} value={h}>
+                                                {h}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <select
+                                        value={schedTo}
+                                        onChange={(e) =>
+                                            setSchedTo(e.target.value)
+                                        }
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                    >
+                                        {HOUR_OPTIONS.map((h) => (
+                                            <option key={h} value={h}>
+                                                {h}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                    Appointment Duration
+                                </label>
+                                <select
+                                    value={apptDuration}
+                                    onChange={(e) =>
+                                        setApptDuration(e.target.value)
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                >
+                                    {DURATION_OPTIONS.map((d) => (
+                                        <option key={d} value={d}>
+                                            {d}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                    Break Time
+                                </label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <select
+                                        value={breakFrom}
+                                        onChange={(e) =>
+                                            setBreakFrom(e.target.value)
+                                        }
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                    >
+                                        {HOUR_OPTIONS.map((h) => (
+                                            <option key={h} value={h}>
+                                                {h}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <select
+                                        value={breakTo}
+                                        onChange={(e) =>
+                                            setBreakTo(e.target.value)
+                                        }
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                    >
+                                        {HOUR_OPTIONS.map((h) => (
+                                            <option key={h} value={h}>
+                                                {h}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                    <span className="text-xs font-bold text-slate-800">
+                                        Days Off/ Holiday
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const t = scheduleTech;
+                                            setScheduleTech(null);
+                                            openDaysOff(t);
+                                        }}
+                                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-purple hover:text-white text-xs font-bold text-slate-700 transition cursor-pointer"
+                                    >
+                                        Manage
+                                    </button>
+                                </div>
+                                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                    <span className="text-xs font-bold text-slate-800">
+                                        Block Time (Unavailable)
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const t = scheduleTech;
+                                            setScheduleTech(null);
+                                            openBlockTime(t);
+                                        }}
+                                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-vivid-red hover:text-white text-xs font-bold text-slate-700 transition cursor-pointer"
+                                    >
+                                        Block Time
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={() => setScheduleTech(null)}
+                                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={savingSchedule}
+                                    className="px-4 py-2 rounded-xl text-xs font-bold bg-dark-purple hover:bg-purple text-white cursor-pointer"
+                                >
+                                    {savingSchedule
+                                        ? "Saving..."
+                                        : "Save Schedule"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* 3. Block a Time Slot Modal */}
+            {blockTech && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+                        <div className="bg-dark-purple px-5 py-4 flex items-center justify-between text-white">
+                            <div>
+                                <h3 className="text-sm font-bold">
+                                    Block a Time Slot
+                                </h3>
+                                <p className="text-[11px] text-white/80">
+                                    Make a specific time unavailable.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setBlockTech(null)}
+                                className="text-white/80 hover:text-white text-lg leading-none cursor-pointer"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                        <form
+                            onSubmit={handleSaveBlockTime}
+                            className="p-5 space-y-4"
+                        >
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Block Date
+                                </label>
+                                <input
+                                    type="date"
+                                    required
+                                    value={blockDate}
+                                    onChange={(e) =>
+                                        setBlockDate(e.target.value)
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Block Time Range
+                                </label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <select
+                                        value={blockFrom}
+                                        onChange={(e) =>
+                                            setBlockFrom(e.target.value)
+                                        }
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                    >
+                                        {HOUR_OPTIONS.map((h) => (
+                                            <option key={h} value={h}>
+                                                {h}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <select
+                                        value={blockTo}
+                                        onChange={(e) =>
+                                            setBlockTo(e.target.value)
+                                        }
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                    >
+                                        {HOUR_OPTIONS.map((h) => (
+                                            <option key={h} value={h}>
+                                                {h}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Reason (Optional)
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Training, Personal..."
+                                    value={blockReason}
+                                    onChange={(e) =>
+                                        setBlockReason(e.target.value)
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                />
+                            </div>
+                            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={() => setBlockTech(null)}
+                                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={savingBlock}
+                                    className="px-4 py-2 rounded-xl text-xs font-bold bg-dark-purple hover:bg-purple text-white cursor-pointer"
+                                >
+                                    {savingBlock
+                                        ? "Saving..."
+                                        : "Save Block Time"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* 4. Set Days Off / Holiday Modal */}
+            {daysOffTech && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+                        <div className="bg-dark-purple px-5 py-4 flex items-center justify-between text-white">
+                            <div>
+                                <h3 className="text-sm font-bold">
+                                    Set Days Off/ Holiday
+                                </h3>
+                                <p className="text-[11px] text-white/80">
+                                    Mark single days, date ranges, or Holiday.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setDaysOffTech(null)}
+                                className="text-white/80 hover:text-white text-lg leading-none cursor-pointer"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                        <form
+                            onSubmit={handleSaveDaysOff}
+                            className="p-5 space-y-4"
+                        >
+                            <div className="space-y-2">
+                                {(
+                                    [
+                                        {
+                                            val: "Day Off",
+                                            label: "Day Off (Single Date)",
+                                        },
+                                        {
+                                            val: "Date Range",
+                                            label: "Date Range (Multiple Days)",
+                                        },
+                                        {
+                                            val: "Holiday",
+                                            label: "Holiday (Closures)",
+                                        },
+                                    ] as const
+                                ).map((opt) => (
+                                    <label
+                                        key={opt.val}
+                                        className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 cursor-pointer hover:bg-slate-50"
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="daysOffType"
+                                            checked={daysOffType === opt.val}
+                                            onChange={() =>
+                                                setDaysOffType(opt.val)
+                                            }
+                                            className="text-dark-purple focus:ring-dark-purple"
+                                        />
+                                        <span>{opt.label}</span>
+                                    </label>
+                                ))}
+                            </div>
+
+                            {daysOffType === "Day Off" && (
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                                        Select Date
+                                    </label>
+                                    <input
+                                        type="date"
+                                        required
+                                        value={daysOffStart}
+                                        onChange={(e) =>
+                                            setDaysOffStart(e.target.value)
+                                        }
+                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                    />
+                                </div>
+                            )}
+
+                            {daysOffType === "Date Range" && (
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                            From Date
+                                        </label>
+                                        <input
+                                            type="date"
+                                            required
+                                            value={daysOffStart}
+                                            onChange={(e) =>
+                                                setDaysOffStart(e.target.value)
+                                            }
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                            To Date
+                                        </label>
+                                        <input
+                                            type="date"
+                                            required
+                                            value={daysOffEnd}
+                                            onChange={(e) =>
+                                                setDaysOffEnd(e.target.value)
+                                            }
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            {daysOffType === "Holiday" && (
+                                <div className="space-y-3">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                            Holiday Date
+                                        </label>
+                                        <input
+                                            type="date"
+                                            required
+                                            value={daysOffStart}
+                                            onChange={(e) =>
+                                                setDaysOffStart(e.target.value)
+                                            }
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                            What is the Holiday?
+                                        </label>
+                                        <input
+                                            type="text"
+                                            required
+                                            placeholder="e.g. Thanksgiving Day"
+                                            value={holidayName}
+                                            onChange={(e) =>
+                                                setHolidayName(e.target.value)
+                                            }
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={() => setDaysOffTech(null)}
+                                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={savingDaysOff}
+                                    className="px-4 py-2 rounded-xl text-xs font-bold bg-dark-purple hover:bg-purple text-white cursor-pointer"
+                                >
+                                    {savingDaysOff ? "Saving..." : "Save"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </AuthenticatedLayout>
     );
 }

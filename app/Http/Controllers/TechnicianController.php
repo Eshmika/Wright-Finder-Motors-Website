@@ -79,4 +79,161 @@ class TechnicianController extends Controller
             'message' => 'Technician saved.',
         ]);
     }
+
+    public function update(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:150',
+            'phone' => 'required|string|max:50',
+            'email' => 'required|email|max:150',
+            'status' => 'required|string|in:Active,Inactive',
+            'imageBase64' => 'nullable|string',
+            'imageName' => 'nullable|string|max:255',
+            'imageMimeType' => 'nullable|string|max:100',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $this->postToAppsScript([
+            'action' => 'updateTechnicianDetails',
+            'sheet' => 'Technician',
+            'technicianId' => $id,
+            'name' => $request->input('name'),
+            'phone' => $request->input('phone'),
+            'email' => $request->input('email'),
+            'status' => $request->input('status'),
+            'imageBase64' => $request->input('imageBase64', ''),
+            'imageName' => $request->input('imageName', ''),
+            'imageMimeType' => $request->input('imageMimeType', 'image/webp'),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Technician details updated.',
+        ]);
+    }
+
+    public function updateSchedule(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'scheduleFrom' => 'required|string|max:20',
+            'scheduleTo' => 'required|string|max:20',
+            'appointmentDuration' => 'required|string|max:50',
+            'breakFrom' => 'required|string|max:20',
+            'breakTo' => 'required|string|max:20',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $this->postToAppsScript([
+            'action' => 'updateTechnicianSchedule',
+            'sheet' => 'Technician',
+            'technicianId' => $id,
+            'scheduleHours' => $request->input('scheduleFrom') . ' - ' . $request->input('scheduleTo'),
+            'appointmentDuration' => $request->input('appointmentDuration'),
+            'breakTime' => $request->input('breakFrom') . ' - ' . $request->input('breakTo'),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Technician schedule updated.',
+        ]);
+    }
+
+    public function blockTime(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'technicianName' => 'required|string|max:150',
+            'blockDate' => 'required|string|max:30',
+            'fromTime' => 'required|string|max:20',
+            'toTime' => 'required|string|max:20',
+            'reason' => 'nullable|string|max:500',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $this->postToAppsScript([
+            'action' => 'addTechnicianBlockTime',
+            'sheet' => 'Technician Block Time',
+            'technicianId' => $id,
+            'technicianName' => $request->input('technicianName'),
+            'blockDate' => $request->input('blockDate'),
+            'fromTime' => $request->input('fromTime'),
+            'toTime' => $request->input('toTime'),
+            'reason' => $request->input('reason', ''),
+            'timestamp' => date('Y-m-d H:i:s') . ' EST',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Blocked time slot saved.',
+        ]);
+    }
+
+    public function daysOff(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'technicianName' => 'required|string|max:150',
+            'type' => 'required|string|in:Day Off,Date Range,Holiday',
+            'startDate' => 'required|string|max:30',
+            'endDate' => 'nullable|string|max:30',
+            'holidayName' => 'nullable|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $this->postToAppsScript([
+            'action' => 'addTechnicianDaysOff',
+            'sheet' => 'Technician Set Days Off/ Holiday',
+            'technicianId' => $id,
+            'technicianName' => $request->input('technicianName'),
+            'type' => $request->input('type'),
+            'startDate' => $request->input('startDate'),
+            'endDate' => $request->input('endDate', ''),
+            'holidayName' => $request->input('holidayName', ''),
+            'timestamp' => date('Y-m-d H:i:s') . ' EST',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Days off / holiday saved.',
+        ]);
+    }
+
+    private function postToAppsScript(array $data): void
+    {
+        $scriptUrl = config('services.google.apps_script_url')
+            ?: env('GOOGLE_APPS_SCRIPT_URL');
+
+        if ($scriptUrl) {
+            try {
+                Http::withoutVerifying()
+                    ->timeout(30)
+                    ->withOptions(['allow_redirects' => true])
+                    ->post($scriptUrl, $data);
+            } catch (\Exception $e) {
+                Log::warning('Apps Script error: ' . $e->getMessage());
+            }
+        }
+    }
 }
