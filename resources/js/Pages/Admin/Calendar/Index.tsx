@@ -2,7 +2,15 @@ import React, { useState, useEffect, useMemo } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link } from "@inertiajs/react";
 import axios from "axios";
-import { Technician, fetchAllTechnicians } from "@/Services/repairService";
+import {
+    Technician,
+    TechnicianBlockTime,
+    TechnicianDaysOff,
+    fetchAllTechnicians,
+    fetchTechnicianBlockTimes,
+    fetchTechnicianDaysOff,
+    isTechnicianCurrentlyUnavailable,
+} from "@/Services/repairService";
 import { formatDriveImageUrl } from "@/Services/vehicleService";
 
 const HOUR_OPTIONS = [
@@ -37,6 +45,8 @@ function formatPhoneNumber(value: string): string {
 
 export default function Index() {
     const [technicians, setTechnicians] = useState<Technician[]>([]);
+    const [blockTimes, setBlockTimes] = useState<TechnicianBlockTime[]>([]);
+    const [daysOffList, setDaysOffList] = useState<TechnicianDaysOff[]>([]);
     const [loading, setLoading] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 5;
@@ -110,8 +120,14 @@ export default function Index() {
     const loadTechnicians = async () => {
         setLoading(true);
         try {
-            const list = await fetchAllTechnicians();
+            const [list, btList, doList] = await Promise.all([
+                fetchAllTechnicians(),
+                fetchTechnicianBlockTimes(),
+                fetchTechnicianDaysOff(),
+            ]);
             setTechnicians(list);
+            setBlockTimes(btList);
+            setDaysOffList(doList);
         } catch (err) {
             console.error("Failed to load technicians:", err);
         } finally {
@@ -564,8 +580,16 @@ export default function Index() {
                                     </tr>
                                 ) : (
                                     paginatedTechnicians.map((tech, idx) => {
-                                        const isActive =
-                                            tech.status === "Active";
+                                        const autoInactive =
+                                            tech.status !== "Deactivated" &&
+                                            isTechnicianCurrentlyUnavailable(
+                                                tech.id,
+                                                blockTimes,
+                                                daysOffList,
+                                            );
+                                        const effectiveStatus = autoInactive
+                                            ? "Inactive"
+                                            : tech.status || "Active";
                                         const isMenuOpen =
                                             openMenu?.tech.id === tech.id;
                                         return (
@@ -615,10 +639,10 @@ export default function Index() {
                                                 <td className="py-3 px-4 text-center">
                                                     <span
                                                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border ${
-                                                            tech.status ===
+                                                            effectiveStatus ===
                                                             "Active"
                                                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                                                : tech.status ===
+                                                                : effectiveStatus ===
                                                                     "Deactivated"
                                                                   ? "bg-amber-50 text-amber-700 border-amber-200"
                                                                   : "bg-slate-100 text-slate-600 border-slate-200"
@@ -626,8 +650,7 @@ export default function Index() {
                                                     >
                                                         <span className="w-1.5 h-1.5 rounded-full bg-current" />
                                                         <span>
-                                                            {tech.status ||
-                                                                "Active"}
+                                                            {effectiveStatus}
                                                         </span>
                                                     </span>
                                                 </td>
