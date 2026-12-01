@@ -530,7 +530,7 @@ export default function Index() {
                     </div>
                 )}
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-visible">
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse min-w-[700px]">
                             <thead>
