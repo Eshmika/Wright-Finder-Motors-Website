@@ -437,17 +437,17 @@ export default function AuthenticatedLayout({
 
                                 {/* Repair Sub-menu */}
                                 <div className="mt-1 ml-4 pl-3 border-l-2 border-purple/40 space-y-1">
-                                    {/* Service Catalog */}
+                                    {/* Calendar */}
                                     <Link
-                                        href={route("admin.services.index")}
+                                        href={route("admin.calendar.index")}
                                         className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                                            isServicesIndex
+                                            isCalendarIndex
                                                 ? "bg-vivid-red text-white shadow-lg shadow-vivid-red/30"
                                                 : "text-black hover:text-black/60 hover:bg-white/10"
                                         }`}
                                     >
                                         <svg
-                                            className={`w-4 h-4 shrink-0 ${isServicesIndex ? "text-white" : "text-purple"}`}
+                                            className={`w-4 h-4 shrink-0 ${isCalendarIndex ? "text-white" : "text-purple"}`}
                                             fill="none"
                                             viewBox="0 0 24 24"
                                             stroke="currentColor"
@@ -456,12 +456,11 @@ export default function AuthenticatedLayout({
                                                 strokeLinecap="round"
                                                 strokeLinejoin="round"
                                                 strokeWidth={2}
-                                                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                                             />
                                         </svg>
-                                        <span>Service Catalog</span>
+                                        <span>Calendar</span>
                                     </Link>
-
                                     {/* Estimate Requests */}
                                     <Link
                                         href={route("admin.estimates.index")}
@@ -486,18 +485,17 @@ export default function AuthenticatedLayout({
                                         </svg>
                                         <span>Estimate Requests</span>
                                     </Link>
-
-                                    {/* Calendar */}
+                                    {/* Prices & Services */}
                                     <Link
-                                        href={route("admin.calendar.index")}
+                                        href={route("admin.services.index")}
                                         className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                                            isCalendarIndex
+                                            isServicesIndex
                                                 ? "bg-vivid-red text-white shadow-lg shadow-vivid-red/30"
                                                 : "text-black hover:text-black/60 hover:bg-white/10"
                                         }`}
                                     >
                                         <svg
-                                            className={`w-4 h-4 shrink-0 ${isCalendarIndex ? "text-white" : "text-purple"}`}
+                                            className={`w-4 h-4 shrink-0 ${isServicesIndex ? "text-white" : "text-purple"}`}
                                             fill="none"
                                             viewBox="0 0 24 24"
                                             stroke="currentColor"
@@ -506,10 +504,10 @@ export default function AuthenticatedLayout({
                                                 strokeLinecap="round"
                                                 strokeLinejoin="round"
                                                 strokeWidth={2}
-                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
                                             />
                                         </svg>
-                                        <span>Calendar</span>
+                                        <span>Prices & Services</span>
                                     </Link>
                                 </div>
                             </div>
