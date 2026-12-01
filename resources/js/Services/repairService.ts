@@ -33,6 +33,26 @@ export const ESTIMATE_SHEET_CSV_URL =
 export const TECHNICIAN_SHEET_CSV_URL =
     "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Technician";
 
+export const TECHNICIAN_BLOCK_TIME_CSV_URL =
+    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Technician%20Block%20Time";
+
+export const TECHNICIAN_DAYS_OFF_CSV_URL =
+    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Technician%20Set%20Days%20Off%2F%20Holiday";
+
+export interface TechnicianBlockTime {
+    technicianId: string;
+    blockDate: string;
+    fromTime: string;
+    toTime: string;
+}
+
+export interface TechnicianDaysOff {
+    technicianId: string;
+    type: string;
+    startDate: string;
+    endDate: string;
+}
+
 export interface Technician {
     id: string;
     photo: string;
@@ -41,7 +61,7 @@ export interface Technician {
     email: string;
     scheduleHours: string;
     workingDays: string;
-    status: "Active" | "Inactive";
+    status: "Active" | "Inactive" | "Deactivated";
     timestamp?: string;
 }
 
@@ -412,12 +432,22 @@ export async function fetchAllTechnicians(): Promise<Technician[]> {
             if (!name) continue;
 
             const rawStatus =
-                statusIdx !== -1 ? row[statusIdx]?.trim() || "Active" : "Active";
-            const status: "Active" | "Inactive" =
-                rawStatus.toLowerCase() === "inactive" ? "Inactive" : "Active";
+                statusIdx !== -1
+                    ? row[statusIdx]?.trim() || "Active"
+                    : "Active";
+            const lowerStatus = rawStatus.toLowerCase();
+            const status: "Active" | "Inactive" | "Deactivated" =
+                lowerStatus === "deactivated"
+                    ? "Deactivated"
+                    : lowerStatus === "inactive"
+                      ? "Inactive"
+                      : "Active";
 
             list.push({
-                id: idIdx !== -1 ? row[idIdx]?.trim() || `TECH-${i}` : `TECH-${i}`,
+                id:
+                    idIdx !== -1
+                        ? row[idIdx]?.trim() || `TECH-${i}`
+                        : `TECH-${i}`,
                 photo: photoIdx !== -1 ? row[photoIdx]?.trim() || "" : "",
                 name,
                 phone: phoneIdx !== -1 ? row[phoneIdx]?.trim() || "" : "",
@@ -433,4 +463,103 @@ export async function fetchAllTechnicians(): Promise<Technician[]> {
     } catch {
         return [];
     }
+}
+
+function parseTimeToMinutes(timeStr: string): number | null {
+    const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!match) return null;
+    let hours = parseInt(match[1], 10);
+    const mins = parseInt(match[2], 10);
+    const period = match[3].toUpperCase();
+    if (period === "PM" && hours !== 12) hours += 12;
+    if (period === "AM" && hours === 12) hours = 0;
+    return hours * 60 + mins;
+}
+
+export async function fetchTechnicianBlockTimes(): Promise<
+    TechnicianBlockTime[]
+> {
+    try {
+        const res = await fetch(TECHNICIAN_BLOCK_TIME_CSV_URL);
+        if (!res.ok) return [];
+        const text = await res.text();
+        if (text.includes("<html") || !text.trim()) return [];
+        const rows = parseCsv(text);
+        if (rows.length < 2) return [];
+        const headers = rows[0].map((h) => h.trim().toLowerCase());
+        const idIdx = headers.findIndex((h) => h.includes("technician id"));
+        const dateIdx = headers.findIndex((h) => h.includes("block date"));
+        const fromIdx = headers.findIndex((h) => h.includes("from"));
+        const toIdx = headers.findIndex((h) => h.includes("to"));
+        return rows.slice(1).map((r) => ({
+            technicianId: idIdx !== -1 ? r[idIdx]?.trim() || "" : "",
+            blockDate: dateIdx !== -1 ? r[dateIdx]?.trim() || "" : "",
+            fromTime: fromIdx !== -1 ? r[fromIdx]?.trim() || "" : "",
+            toTime: toIdx !== -1 ? r[toIdx]?.trim() || "" : "",
+        }));
+    } catch {
+        return [];
+    }
+}
+
+export async function fetchTechnicianDaysOff(): Promise<TechnicianDaysOff[]> {
+    try {
+        const res = await fetch(TECHNICIAN_DAYS_OFF_CSV_URL);
+        if (!res.ok) return [];
+        const text = await res.text();
+        if (text.includes("<html") || !text.trim()) return [];
+        const rows = parseCsv(text);
+        if (rows.length < 2) return [];
+        const headers = rows[0].map((h) => h.trim().toLowerCase());
+        const idIdx = headers.findIndex((h) => h.includes("technician id"));
+        const typeIdx = headers.findIndex((h) => h.includes("type"));
+        const startIdx = headers.findIndex((h) => h.includes("start date"));
+        const endIdx = headers.findIndex((h) => h.includes("end date"));
+        return rows.slice(1).map((r) => ({
+            technicianId: idIdx !== -1 ? r[idIdx]?.trim() || "" : "",
+            type: typeIdx !== -1 ? r[typeIdx]?.trim() || "" : "",
+            startDate: startIdx !== -1 ? r[startIdx]?.trim() || "" : "",
+            endDate: endIdx !== -1 ? r[endIdx]?.trim() || "" : "",
+        }));
+    } catch {
+        return [];
+    }
+}
+
+export function isTechnicianCurrentlyUnavailable(
+    technicianId: string,
+    blockTimes: TechnicianBlockTime[],
+    daysOff: TechnicianDaysOff[],
+): boolean {
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const targetId = technicianId.trim().toLowerCase();
+
+    for (const d of daysOff) {
+        if (d.technicianId.trim().toLowerCase() !== targetId) continue;
+        if (!d.startDate) continue;
+        if (d.type === "Date Range" && d.endDate) {
+            if (today >= d.startDate && today <= d.endDate) return true;
+        } else if (today === d.startDate) {
+            return true;
+        }
+    }
+
+    for (const b of blockTimes) {
+        if (b.technicianId.trim().toLowerCase() !== targetId) continue;
+        if (b.blockDate !== today) continue;
+        const fromMins = parseTimeToMinutes(b.fromTime);
+        const toMins = parseTimeToMinutes(b.toTime);
+        if (
+            fromMins !== null &&
+            toMins !== null &&
+            nowMinutes >= fromMins &&
+            nowMinutes < toMins
+        ) {
+            return true;
+        }
+    }
+
+    return false;
 }

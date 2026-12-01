@@ -390,6 +390,284 @@ function doPost(e) {
             ).setMimeType(ContentService.MimeType.JSON);
         }
 
+        // Action: UPDATE TECHNICIAN DETAILS OR SCHEDULE
+        if (
+            data.action === "updateTechnicianDetails" ||
+            data.action === "updateTechnicianSchedule"
+        ) {
+            var techSheet = ss.getSheetByName("Technician");
+            if (!techSheet || techSheet.getLastRow() < 2) {
+                return ContentService.createTextOutput(
+                    JSON.stringify({
+                        status: "error",
+                        message: "Technician sheet not found.",
+                    }),
+                ).setMimeType(ContentService.MimeType.JSON);
+            }
+
+            var tLastRow = techSheet.getLastRow();
+            var tLastCol = techSheet.getLastColumn();
+            var tHeaders = techSheet
+                .getRange(1, 1, 1, tLastCol)
+                .getValues()[0]
+                .map(function (h) {
+                    return h.toString().trim();
+                });
+
+            function ensureTechCol(colName) {
+                for (var i = 0; i < tHeaders.length; i++) {
+                    if (tHeaders[i].toLowerCase() === colName.toLowerCase()) {
+                        return i + 1;
+                    }
+                }
+                var newCol = tHeaders.length + 1;
+                techSheet.getRange(1, newCol).setValue(colName);
+                tHeaders.push(colName);
+                return newCol;
+            }
+
+            var tIdCol = ensureTechCol("Technician ID");
+            var tTargetId = (data.technicianId || "")
+                .toString()
+                .trim()
+                .toLowerCase();
+            var tIdVals = techSheet
+                .getRange(2, tIdCol, tLastRow - 1, 1)
+                .getValues();
+            var tFoundRow = -1;
+            for (var tr = 0; tr < tIdVals.length; tr++) {
+                if (
+                    tIdVals[tr][0] &&
+                    tIdVals[tr][0].toString().trim().toLowerCase() === tTargetId
+                ) {
+                    tFoundRow = tr + 2;
+                    break;
+                }
+            }
+
+            if (tFoundRow === -1) {
+                return ContentService.createTextOutput(
+                    JSON.stringify({
+                        status: "error",
+                        message: "Technician ID not found.",
+                    }),
+                ).setMimeType(ContentService.MimeType.JSON);
+            }
+
+            if (data.action === "updateTechnicianDetails") {
+                if (data.imageBase64) {
+                    try {
+                        var folders =
+                            DriveApp.getFoldersByName("WFM_Technicians");
+                        var folder = folders.hasNext()
+                            ? folders.next()
+                            : DriveApp.createFolder("WFM_Technicians");
+                        var decoded = Utilities.base64Decode(data.imageBase64);
+                        var blob = Utilities.newBlob(
+                            decoded,
+                            data.imageMimeType || "image/webp",
+                            data.imageName ||
+                                (data.technicianId || "tech") + ".webp",
+                        );
+                        var file = folder.createFile(blob);
+                        file.setSharing(
+                            DriveApp.Access.ANYONE_WITH_LINK,
+                            DriveApp.Permission.VIEW,
+                        );
+                        techSheet
+                            .getRange(tFoundRow, ensureTechCol("Photo"))
+                            .setValue(
+                                "https://drive.google.com/uc?id=" +
+                                    file.getId(),
+                            );
+                    } catch (e) {}
+                }
+                techSheet
+                    .getRange(tFoundRow, ensureTechCol("Name"))
+                    .setValue(data.name || "");
+                techSheet
+                    .getRange(tFoundRow, ensureTechCol("Phone"))
+                    .setValue(data.phone || "");
+                techSheet
+                    .getRange(tFoundRow, ensureTechCol("Email"))
+                    .setValue(data.email || "");
+                techSheet
+                    .getRange(tFoundRow, ensureTechCol("Status"))
+                    .setValue(data.status || "Active");
+            } else if (data.action === "updateTechnicianSchedule") {
+                techSheet
+                    .getRange(tFoundRow, ensureTechCol("Schedule Hours"))
+                    .setValue(data.scheduleHours || "");
+                techSheet
+                    .getRange(tFoundRow, ensureTechCol("Appointment Duration"))
+                    .setValue(data.appointmentDuration || "");
+                techSheet
+                    .getRange(tFoundRow, ensureTechCol("Break Time"))
+                    .setValue(data.breakTime || "");
+            }
+
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Technician updated.",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        // Action: ADD TECHNICIAN BLOCK TIME
+        if (data.action === "addTechnicianBlockTime") {
+            var btSheet = ss.getSheetByName("Technician Block Time");
+            if (!btSheet) {
+                btSheet = ss.insertSheet("Technician Block Time");
+            }
+            if (btSheet.getLastRow() === 0) {
+                btSheet.appendRow([
+                    "Technician ID",
+                    "Technician Name",
+                    "Block Date",
+                    "From Time",
+                    "To Time",
+                    "Reason",
+                    "Timestamp",
+                ]);
+            }
+            btSheet.appendRow([
+                data.technicianId || "",
+                data.technicianName || "",
+                data.blockDate || "",
+                data.fromTime || "",
+                data.toTime || "",
+                data.reason || "",
+                data.timestamp || new Date().toISOString(),
+            ]);
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Block time saved.",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        // Action: ADD TECHNICIAN SET DAYS OFF / HOLIDAY
+        if (data.action === "addTechnicianDaysOff") {
+            var doSheet = ss.getSheetByName("Technician Set Days Off/ Holiday");
+            if (!doSheet) {
+                doSheet = ss.insertSheet("Technician Set Days Off/ Holiday");
+            }
+            if (doSheet.getLastRow() === 0) {
+                doSheet.appendRow([
+                    "Technician ID",
+                    "Technician Name",
+                    "Type",
+                    "Start Date",
+                    "End Date",
+                    "Holiday Name",
+                    "Timestamp",
+                ]);
+            }
+            doSheet.appendRow([
+                data.technicianId || "",
+                data.technicianName || "",
+                data.type || "",
+                data.startDate || "",
+                data.endDate || "",
+                data.holidayName || "",
+                data.timestamp || new Date().toISOString(),
+            ]);
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Days off / holiday saved.",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        // Action: UPDATE TECHNICIAN STATUS (Active / Deactivated)
+        if (data.action === "updateTechnicianStatus") {
+            var stSheet = ss.getSheetByName("Technician");
+            if (stSheet && stSheet.getLastRow() >= 2) {
+                var stLastRow = stSheet.getLastRow();
+                var stHeaders = stSheet
+                    .getRange(1, 1, 1, stSheet.getLastColumn())
+                    .getValues()[0]
+                    .map(function (h) {
+                        return h.toString().trim().toLowerCase();
+                    });
+                var stIdCol = stHeaders.indexOf("technician id") + 1;
+                var stCol = stHeaders.indexOf("status") + 1;
+                if (stIdCol > 0 && stCol > 0) {
+                    var stTarget = (data.technicianId || "")
+                        .toString()
+                        .trim()
+                        .toLowerCase();
+                    var stVals = stSheet
+                        .getRange(2, stIdCol, stLastRow - 1, 1)
+                        .getValues();
+                    for (var sr = 0; sr < stVals.length; sr++) {
+                        if (
+                            stVals[sr][0] &&
+                            stVals[sr][0].toString().trim().toLowerCase() ===
+                                stTarget
+                        ) {
+                            stSheet
+                                .getRange(sr + 2, stCol)
+                                .setValue(data.status || "Active");
+                            break;
+                        }
+                    }
+                }
+            }
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Technician status updated.",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        // Action: DELETE TECHNICIAN PERMANENTLY ACROSS ALL 3 TABS
+        if (data.action === "deleteTechnicianPermanently") {
+            var delTarget = (data.technicianId || "")
+                .toString()
+                .trim()
+                .toLowerCase();
+            var tabNames = [
+                "Technician",
+                "Technician Set Days Off/ Holiday",
+                "Technician Block Time",
+            ];
+            for (var ti = 0; ti < tabNames.length; ti++) {
+                var tSheet = ss.getSheetByName(tabNames[ti]);
+                if (!tSheet || tSheet.getLastRow() < 2) continue;
+                var hRow = tSheet
+                    .getRange(1, 1, 1, tSheet.getLastColumn())
+                    .getValues()[0]
+                    .map(function (h) {
+                        return h.toString().trim().toLowerCase();
+                    });
+                var idColIdx = hRow.indexOf("technician id") + 1;
+                if (idColIdx <= 0) continue;
+                var vals = tSheet
+                    .getRange(2, idColIdx, tSheet.getLastRow() - 1, 1)
+                    .getValues();
+                for (var ri = vals.length - 1; ri >= 0; ri--) {
+                    if (
+                        vals[ri][0] &&
+                        vals[ri][0].toString().trim().toLowerCase() ===
+                            delTarget
+                    ) {
+                        tSheet.deleteRow(ri + 2);
+                    }
+                }
+            }
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Technician permanently deleted.",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
         // Action: RESERVE (Save to "Reservation" tab)
         if (data.action === "reserve") {
             var resSheet = ss.getSheetByName("Reservation");
