@@ -41,7 +41,11 @@ export default function Index() {
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 5;
 
-    const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+    const [openMenu, setOpenMenu] = useState<{
+        tech: Technician;
+        top: number;
+        left: number;
+    } | null>(null);
     const [feedback, setFeedback] = useState<{
         type: "success" | "error";
         message: string;
@@ -111,7 +115,7 @@ export default function Index() {
     }, [technicians, currentPage]);
 
     const openEditDetails = (tech: Technician) => {
-        setOpenMenuId(null);
+        setOpenMenu(null);
         setEditTech(tech);
         setEditName(tech.name);
         setEditPhone(tech.phone);
@@ -125,7 +129,7 @@ export default function Index() {
     };
 
     const openEditSchedule = (tech: Technician) => {
-        setOpenMenuId(null);
+        setOpenMenu(null);
         setScheduleTech(tech);
         const parts = (tech.scheduleHours || "8:00 AM - 5:00 PM").split(" - ");
         setSchedFrom(parts[0]?.trim() || "8:00 AM");
@@ -133,7 +137,7 @@ export default function Index() {
     };
 
     const openBlockTime = (tech: Technician) => {
-        setOpenMenuId(null);
+        setOpenMenu(null);
         setBlockTech(tech);
         setBlockDate("");
         setBlockFrom("8:00 AM");
@@ -142,7 +146,7 @@ export default function Index() {
     };
 
     const openDaysOff = (tech: Technician) => {
-        setOpenMenuId(null);
+        setOpenMenu(null);
         setDaysOffTech(tech);
         setDaysOffType("Day Off");
         setDaysOffStart("");
@@ -457,7 +461,7 @@ export default function Index() {
                                         const isActive =
                                             tech.status === "Active";
                                         const isMenuOpen =
-                                            openMenuId === tech.id;
+                                            openMenu?.tech.id === tech.id;
                                         return (
                                             <tr
                                                 key={tech.id || idx}
@@ -575,13 +579,29 @@ export default function Index() {
                                                         </button>
                                                         <button
                                                             type="button"
-                                                            onClick={() =>
-                                                                setOpenMenuId(
+                                                            onClick={(e) => {
+                                                                if (
                                                                     isMenuOpen
-                                                                        ? null
-                                                                        : tech.id,
-                                                                )
-                                                            }
+                                                                ) {
+                                                                    setOpenMenu(
+                                                                        null,
+                                                                    );
+                                                                } else {
+                                                                    const rect =
+                                                                        e.currentTarget.getBoundingClientRect();
+                                                                    setOpenMenu(
+                                                                        {
+                                                                            tech,
+                                                                            top:
+                                                                                rect.bottom +
+                                                                                6,
+                                                                            left:
+                                                                                rect.right -
+                                                                                208,
+                                                                        },
+                                                                    );
+                                                                }
+                                                            }}
                                                             className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer"
                                                             title="More"
                                                         >
@@ -596,7 +616,7 @@ export default function Index() {
                                                     </div>
 
                                                     {/* 3-dot Dropdown Menu */}
-                                                    {isMenuOpen && (
+                                                    {false && (
                                                         <div className="absolute right-6 top-12 z-30 w-52 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-left">
                                                             <button
                                                                 type="button"
@@ -797,6 +817,101 @@ export default function Index() {
                 </div>
             </div>
 
+            {/* Fixed 3-dot Dropdown Menu (rendered outside table so it never clips) */}
+            {openMenu && (
+                <>
+                    <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setOpenMenu(null)}
+                    />
+                    <div
+                        style={{ top: openMenu.top, left: openMenu.left }}
+                        className="fixed z-50 w-52 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-left"
+                    >
+                        <button
+                            type="button"
+                            onClick={() => openEditDetails(openMenu.tech)}
+                            className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-purple/10 hover:text-dark-purple flex items-center gap-2.5 cursor-pointer"
+                        >
+                            <svg
+                                className="w-4 h-4 text-purple"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                />
+                            </svg>
+                            <span>Edit Technician Details</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => openEditSchedule(openMenu.tech)}
+                            className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-purple/10 hover:text-dark-purple flex items-center gap-2.5 cursor-pointer"
+                        >
+                            <svg
+                                className="w-4 h-4 text-purple"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                />
+                            </svg>
+                            <span>Edit Schedule</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => openDaysOff(openMenu.tech)}
+                            className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-purple/10 hover:text-dark-purple flex items-center gap-2.5 cursor-pointer"
+                        >
+                            <svg
+                                className="w-4 h-4 text-purple"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                            </svg>
+                            <span>Set Days Off/ Holiday</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => openBlockTime(openMenu.tech)}
+                            className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-vivid-red flex items-center gap-2.5 cursor-pointer"
+                        >
+                            <svg
+                                className="w-4 h-4 text-vivid-red"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                                />
+                            </svg>
+                            <span>Block Time</span>
+                        </button>
+                    </div>
+                </>
+            )}
+
             {/* 1. Edit Technician Details Modal */}
             {editTech && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
@@ -846,7 +961,7 @@ export default function Index() {
                                         onChange={(e) =>
                                             setEditName(e.target.value)
                                         }
-                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     />
                                 </div>
                                 <div>
@@ -864,7 +979,7 @@ export default function Index() {
                                                 ),
                                             )
                                         }
-                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     />
                                 </div>
                             </div>
@@ -879,7 +994,7 @@ export default function Index() {
                                     onChange={(e) =>
                                         setEditEmail(e.target.value)
                                     }
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                 />
                             </div>
                             <div className="flex items-center justify-between pt-2">
@@ -962,7 +1077,7 @@ export default function Index() {
                                         onChange={(e) =>
                                             setSchedFrom(e.target.value)
                                         }
-                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     >
                                         {HOUR_OPTIONS.map((h) => (
                                             <option key={h} value={h}>
@@ -975,7 +1090,7 @@ export default function Index() {
                                         onChange={(e) =>
                                             setSchedTo(e.target.value)
                                         }
-                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     >
                                         {HOUR_OPTIONS.map((h) => (
                                             <option key={h} value={h}>
@@ -995,7 +1110,7 @@ export default function Index() {
                                     onChange={(e) =>
                                         setApptDuration(e.target.value)
                                     }
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                 >
                                     {DURATION_OPTIONS.map((d) => (
                                         <option key={d} value={d}>
@@ -1015,7 +1130,7 @@ export default function Index() {
                                         onChange={(e) =>
                                             setBreakFrom(e.target.value)
                                         }
-                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     >
                                         {HOUR_OPTIONS.map((h) => (
                                             <option key={h} value={h}>
@@ -1028,7 +1143,7 @@ export default function Index() {
                                         onChange={(e) =>
                                             setBreakTo(e.target.value)
                                         }
-                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     >
                                         {HOUR_OPTIONS.map((h) => (
                                             <option key={h} value={h}>
@@ -1133,7 +1248,7 @@ export default function Index() {
                                     onChange={(e) =>
                                         setBlockDate(e.target.value)
                                     }
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                 />
                             </div>
                             <div>
@@ -1146,7 +1261,7 @@ export default function Index() {
                                         onChange={(e) =>
                                             setBlockFrom(e.target.value)
                                         }
-                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     >
                                         {HOUR_OPTIONS.map((h) => (
                                             <option key={h} value={h}>
@@ -1159,7 +1274,7 @@ export default function Index() {
                                         onChange={(e) =>
                                             setBlockTo(e.target.value)
                                         }
-                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     >
                                         {HOUR_OPTIONS.map((h) => (
                                             <option key={h} value={h}>
@@ -1180,7 +1295,7 @@ export default function Index() {
                                     onChange={(e) =>
                                         setBlockReason(e.target.value)
                                     }
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                 />
                             </div>
                             <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -1278,7 +1393,7 @@ export default function Index() {
                                         onChange={(e) =>
                                             setDaysOffStart(e.target.value)
                                         }
-                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     />
                                 </div>
                             )}
@@ -1296,7 +1411,7 @@ export default function Index() {
                                             onChange={(e) =>
                                                 setDaysOffStart(e.target.value)
                                             }
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                         />
                                     </div>
                                     <div>
@@ -1310,7 +1425,7 @@ export default function Index() {
                                             onChange={(e) =>
                                                 setDaysOffEnd(e.target.value)
                                             }
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                         />
                                     </div>
                                 </div>
@@ -1329,7 +1444,7 @@ export default function Index() {
                                             onChange={(e) =>
                                                 setDaysOffStart(e.target.value)
                                             }
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                         />
                                     </div>
                                     <div>
@@ -1344,7 +1459,7 @@ export default function Index() {
                                             onChange={(e) =>
                                                 setHolidayName(e.target.value)
                                             }
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                         />
                                     </div>
                                 </div>
