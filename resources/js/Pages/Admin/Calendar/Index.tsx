@@ -92,6 +92,21 @@ export default function Index() {
     const [holidayName, setHolidayName] = useState("");
     const [savingDaysOff, setSavingDaysOff] = useState(false);
 
+    // Deactivate / Reactivate / Delete Permanently Modals
+    const [deactivateTech, setDeactivateTech] = useState<Technician | null>(
+        null,
+    );
+    const [deactChecks, setDeactChecks] = useState([false, false, false]);
+    const [deactivating, setDeactivating] = useState(false);
+
+    const [reactivateTech, setReactivateTech] = useState<Technician | null>(
+        null,
+    );
+    const [reactivating, setReactivating] = useState(false);
+
+    const [deleteTech, setDeleteTech] = useState<Technician | null>(null);
+    const [deletingTech, setDeletingTech] = useState(false);
+
     const loadTechnicians = async () => {
         setLoading(true);
         try {
@@ -152,6 +167,97 @@ export default function Index() {
         setDaysOffStart("");
         setDaysOffEnd("");
         setHolidayName("");
+    };
+
+    const handleDeactivateTech = async () => {
+        if (!deactivateTech) return;
+        setDeactivating(true);
+        try {
+            const res = await axios.post(
+                route("admin.technicians.status", deactivateTech.id),
+                { status: "Deactivated" },
+            );
+            if (res.data?.success) {
+                setTechnicians((prev) =>
+                    prev.map((t) =>
+                        t.id === deactivateTech.id
+                            ? { ...t, status: "Deactivated" }
+                            : t,
+                    ),
+                );
+                setFeedback({
+                    type: "success",
+                    message: `${deactivateTech.name} has been deactivated.`,
+                });
+                setDeactivateTech(null);
+            }
+        } catch {
+            setFeedback({
+                type: "error",
+                message: "Failed to deactivate technician.",
+            });
+        } finally {
+            setDeactivating(false);
+        }
+    };
+
+    const handleReactivateTech = async () => {
+        if (!reactivateTech) return;
+        setReactivating(true);
+        try {
+            const res = await axios.post(
+                route("admin.technicians.status", reactivateTech.id),
+                { status: "Active" },
+            );
+            if (res.data?.success) {
+                setTechnicians((prev) =>
+                    prev.map((t) =>
+                        t.id === reactivateTech.id
+                            ? { ...t, status: "Active" }
+                            : t,
+                    ),
+                );
+                setFeedback({
+                    type: "success",
+                    message: `${reactivateTech.name} has been reactivated.`,
+                });
+                setReactivateTech(null);
+            }
+        } catch {
+            setFeedback({
+                type: "error",
+                message: "Failed to reactivate technician.",
+            });
+        } finally {
+            setReactivating(false);
+        }
+    };
+
+    const handleDeleteTechPermanently = async () => {
+        if (!deleteTech) return;
+        setDeletingTech(true);
+        try {
+            const res = await axios.delete(
+                route("admin.technicians.destroy", deleteTech.id),
+            );
+            if (res.data?.success) {
+                setTechnicians((prev) =>
+                    prev.filter((t) => t.id !== deleteTech.id),
+                );
+                setFeedback({
+                    type: "success",
+                    message: `${deleteTech.name} has been permanently removed.`,
+                });
+                setDeleteTech(null);
+            }
+        } catch {
+            setFeedback({
+                type: "error",
+                message: "Failed to delete technician.",
+            });
+        } finally {
+            setDeletingTech(false);
+        }
     };
 
     const handleEditImageChange = async (
@@ -509,16 +615,19 @@ export default function Index() {
                                                 <td className="py-3 px-4 text-center">
                                                     <span
                                                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border ${
-                                                            isActive
+                                                            tech.status ===
+                                                            "Active"
                                                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                                                : "bg-slate-100 text-slate-600 border-slate-200"
+                                                                : tech.status ===
+                                                                    "Deactivated"
+                                                                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                                                                  : "bg-slate-100 text-slate-600 border-slate-200"
                                                         }`}
                                                     >
                                                         <span className="w-1.5 h-1.5 rounded-full bg-current" />
                                                         <span>
-                                                            {isActive
-                                                                ? "Active"
-                                                                : "Inactive"}
+                                                            {tech.status ||
+                                                                "Active"}
                                                         </span>
                                                     </span>
                                                 </td>
@@ -907,6 +1016,83 @@ export default function Index() {
                                 />
                             </svg>
                             <span>Block Time</span>
+                        </button>
+                        <div className="my-1 border-t border-slate-100" />
+                        {openMenu.tech.status === "Deactivated" ? (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const t = openMenu.tech;
+                                    setOpenMenu(null);
+                                    setReactivateTech(t);
+                                }}
+                                className="w-full px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 flex items-center gap-2.5 cursor-pointer"
+                            >
+                                <svg
+                                    className="w-4 h-4 text-emerald-600"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                                    />
+                                </svg>
+                                <span>Reactivate</span>
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const t = openMenu.tech;
+                                    setOpenMenu(null);
+                                    setDeactChecks([false, false, false]);
+                                    setDeactivateTech(t);
+                                }}
+                                className="w-full px-3.5 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50 flex items-center gap-2.5 cursor-pointer"
+                            >
+                                <svg
+                                    className="w-4 h-4 text-amber-600"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                                    />
+                                </svg>
+                                <span>Deactivate/ Terminate</span>
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const t = openMenu.tech;
+                                setOpenMenu(null);
+                                setDeleteTech(t);
+                            }}
+                            className="w-full px-3.5 py-2 text-xs font-semibold text-vivid-red hover:bg-red-50 flex items-center gap-2.5 cursor-pointer"
+                        >
+                            <svg
+                                className="w-4 h-4 text-vivid-red"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                />
+                            </svg>
+                            <span>Delete permanently</span>
                         </button>
                     </div>
                 </>
@@ -1482,6 +1668,217 @@ export default function Index() {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* 5. Deactivate/ Terminate a Technician Modal */}
+            {deactivateTech && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+                        <div className="bg-dark-purple px-5 py-4 flex items-center justify-between text-white">
+                            <div>
+                                <h3 className="text-sm font-bold">
+                                    Deactivate/ Terminate a Technician
+                                </h3>
+                                <p className="text-[11px] text-white/80">
+                                    Use when a technician is fired, quite, or no
+                                    longer works.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setDeactivateTech(null)}
+                                className="text-white/80 hover:text-white text-lg leading-none cursor-pointer"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                        <div className="p-5 space-y-4">
+                            <p className="text-xs font-bold text-slate-900">
+                                Are you sure you want to deactivate{" "}
+                                {deactivateTech.name}?
+                            </p>
+                            <div className="space-y-2">
+                                {[
+                                    "Stop new appointments for this technician",
+                                    "Reassign future appointment to available tech",
+                                    "Notify affected customers about any changes",
+                                ].map((label, idx) => (
+                                    <label
+                                        key={label}
+                                        className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-50"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={deactChecks[idx]}
+                                            onChange={(e) => {
+                                                const next = [...deactChecks];
+                                                next[idx] = e.target.checked;
+                                                setDeactChecks(next);
+                                            }}
+                                            className="rounded border-slate-300 text-dark-purple focus:ring-dark-purple"
+                                        />
+                                        <span>{label}</span>
+                                    </label>
+                                ))}
+                            </div>
+                            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800">
+                                This will keep the technician&apos;s history,
+                                but remove them from online booking
+                                availability.
+                            </div>
+                            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={() => setDeactivateTech(null)}
+                                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={
+                                        deactivating ||
+                                        !deactChecks.every(Boolean)
+                                    }
+                                    onClick={handleDeactivateTech}
+                                    className="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-40 cursor-pointer"
+                                >
+                                    {deactivating
+                                        ? "Deactivating..."
+                                        : "Deactivate Technician"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* 6. Reactive a Technician Modal */}
+            {reactivateTech && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+                        <div className="bg-dark-purple px-5 py-4 flex items-center justify-between text-white">
+                            <div>
+                                <h3 className="text-sm font-bold">
+                                    Reactive a Technician
+                                </h3>
+                                <p className="text-[11px] text-white/80">
+                                    Restore a previously deactivated technician.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setReactivateTech(null)}
+                                className="text-white/80 hover:text-white text-lg leading-none cursor-pointer"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                        <div className="p-5 space-y-4">
+                            <p className="text-xs font-bold text-slate-900">
+                                Reactive {reactivateTech.name}?
+                            </p>
+                            <div className="space-y-2">
+                                {[
+                                    "Allow new appointment again",
+                                    "Restore to online booking availability",
+                                ].map((text) => (
+                                    <div
+                                        key={text}
+                                        className="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs font-semibold text-emerald-800"
+                                    >
+                                        <svg
+                                            className="w-4 h-4 text-emerald-600 shrink-0"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2.5}
+                                                d="M5 13l4 4L19 7"
+                                            />
+                                        </svg>
+                                        <span>{text}</span>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={() => setReactivateTech(null)}
+                                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={reactivating}
+                                    onClick={handleReactivateTech}
+                                    className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 cursor-pointer"
+                                >
+                                    {reactivating
+                                        ? "Reactivating..."
+                                        : "Reactive Technician"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* 7. Remove a Technician (Permanent) Modal */}
+            {deleteTech && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+                        <div className="bg-dark-purple px-5 py-4 flex items-center justify-between text-white">
+                            <div>
+                                <h3 className="text-sm font-bold">
+                                    Remove a Technician(Permanent)
+                                </h3>
+                                <p className="text-[11px] text-white/80">
+                                    Permanently delete a technician (only if no
+                                    records are needed).
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setDeleteTech(null)}
+                                className="text-white/80 hover:text-white text-lg leading-none cursor-pointer"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                        <div className="p-5 space-y-4">
+                            <p className="text-xs font-bold text-slate-900">
+                                Permanently remove {deleteTech.name}?
+                            </p>
+                            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-[11px] font-semibold text-vivid-red">
+                                This action cannot be undone. This
+                                technician&apos;s profile and history will be
+                                permanently deleted
+                            </div>
+                            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={() => setDeleteTech(null)}
+                                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={deletingTech}
+                                    onClick={handleDeleteTechPermanently}
+                                    className="px-4 py-2 rounded-xl text-xs font-bold bg-vivid-red hover:bg-rose-700 text-white disabled:opacity-50 cursor-pointer"
+                                >
+                                    {deletingTech ? "Removing..." : "Remove"}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}

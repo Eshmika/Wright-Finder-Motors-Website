@@ -220,6 +220,45 @@ class TechnicianController extends Controller
         ]);
     }
 
+    public function updateStatus(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'status' => 'required|string|in:Active,Inactive,Deactivated',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $this->postToAppsScript([
+            'action' => 'updateTechnicianStatus',
+            'sheet' => 'Technician',
+            'technicianId' => $id,
+            'status' => $request->input('status'),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Technician status updated.',
+        ]);
+    }
+
+    public function destroy($id)
+    {
+        $this->postToAppsScript([
+            'action' => 'deleteTechnicianPermanently',
+            'technicianId' => $id,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Technician permanently deleted.',
+        ]);
+    }
+
     private function postToAppsScript(array $data): void
     {
         $scriptUrl = config('services.google.apps_script_url')

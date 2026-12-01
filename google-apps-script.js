@@ -582,6 +582,92 @@ function doPost(e) {
             ).setMimeType(ContentService.MimeType.JSON);
         }
 
+        // Action: UPDATE TECHNICIAN STATUS (Active / Deactivated)
+        if (data.action === "updateTechnicianStatus") {
+            var stSheet = ss.getSheetByName("Technician");
+            if (stSheet && stSheet.getLastRow() >= 2) {
+                var stLastRow = stSheet.getLastRow();
+                var stHeaders = stSheet
+                    .getRange(1, 1, 1, stSheet.getLastColumn())
+                    .getValues()[0]
+                    .map(function (h) {
+                        return h.toString().trim().toLowerCase();
+                    });
+                var stIdCol = stHeaders.indexOf("technician id") + 1;
+                var stCol = stHeaders.indexOf("status") + 1;
+                if (stIdCol > 0 && stCol > 0) {
+                    var stTarget = (data.technicianId || "")
+                        .toString()
+                        .trim()
+                        .toLowerCase();
+                    var stVals = stSheet
+                        .getRange(2, stIdCol, stLastRow - 1, 1)
+                        .getValues();
+                    for (var sr = 0; sr < stVals.length; sr++) {
+                        if (
+                            stVals[sr][0] &&
+                            stVals[sr][0].toString().trim().toLowerCase() ===
+                                stTarget
+                        ) {
+                            stSheet
+                                .getRange(sr + 2, stCol)
+                                .setValue(data.status || "Active");
+                            break;
+                        }
+                    }
+                }
+            }
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Technician status updated.",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        // Action: DELETE TECHNICIAN PERMANENTLY ACROSS ALL 3 TABS
+        if (data.action === "deleteTechnicianPermanently") {
+            var delTarget = (data.technicianId || "")
+                .toString()
+                .trim()
+                .toLowerCase();
+            var tabNames = [
+                "Technician",
+                "Technician Set Days Off/ Holiday",
+                "Technician Block Time",
+            ];
+            for (var ti = 0; ti < tabNames.length; ti++) {
+                var tSheet = ss.getSheetByName(tabNames[ti]);
+                if (!tSheet || tSheet.getLastRow() < 2) continue;
+                var hRow = tSheet
+                    .getRange(1, 1, 1, tSheet.getLastColumn())
+                    .getValues()[0]
+                    .map(function (h) {
+                        return h.toString().trim().toLowerCase();
+                    });
+                var idColIdx = hRow.indexOf("technician id") + 1;
+                if (idColIdx <= 0) continue;
+                var vals = tSheet
+                    .getRange(2, idColIdx, tSheet.getLastRow() - 1, 1)
+                    .getValues();
+                for (var ri = vals.length - 1; ri >= 0; ri--) {
+                    if (
+                        vals[ri][0] &&
+                        vals[ri][0].toString().trim().toLowerCase() ===
+                            delTarget
+                    ) {
+                        tSheet.deleteRow(ri + 2);
+                    }
+                }
+            }
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Technician permanently deleted.",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
         // Action: RESERVE (Save to "Reservation" tab)
         if (data.action === "reserve") {
             var resSheet = ss.getSheetByName("Reservation");

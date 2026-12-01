@@ -41,7 +41,7 @@ export interface Technician {
     email: string;
     scheduleHours: string;
     workingDays: string;
-    status: "Active" | "Inactive";
+    status: "Active" | "Inactive" | "Deactivated";
     timestamp?: string;
 }
 
@@ -413,8 +413,13 @@ export async function fetchAllTechnicians(): Promise<Technician[]> {
 
             const rawStatus =
                 statusIdx !== -1 ? row[statusIdx]?.trim() || "Active" : "Active";
-            const status: "Active" | "Inactive" =
-                rawStatus.toLowerCase() === "inactive" ? "Inactive" : "Active";
+            const lowerStatus = rawStatus.toLowerCase();
+            const status: "Active" | "Inactive" | "Deactivated" =
+                lowerStatus === "deactivated"
+                    ? "Deactivated"
+                    : lowerStatus === "inactive"
+                      ? "Inactive"
+                      : "Active";
 
             list.push({
                 id: idIdx !== -1 ? row[idIdx]?.trim() || `TECH-${i}` : `TECH-${i}`,
