@@ -24,7 +24,15 @@ const HOUR_OPTIONS = [
     "5:00 PM",
 ];
 
-const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const WEEK_DAYS = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+];
 
 export default function CreateTechnician() {
     const [name, setName] = useState("");
@@ -134,12 +142,8 @@ export default function CreateTechnician() {
         e.preventDefault();
         setError(null);
 
-        if (!imageBase64) {
-            setError("Please upload a technician image.");
-            return;
-        }
-        if (!name.trim() || !phone.trim() || !email.trim()) {
-            setError("Please fill in Name, Phone, and Email.");
+        if (!name.trim()) {
+            setError("Please fill in Technician Name.");
             return;
         }
         if (!scheduleFrom || !scheduleTo) {
@@ -215,11 +219,10 @@ export default function CreateTechnician() {
                     </div>
 
                     <div className="p-6 space-y-5">
-                        {/* Technician Image (Required) */}
+                        {/* Technician Image (Optional) */}
                         <div>
                             <label className="block text-xs font-bold text-slate-800 mb-2">
-                                Technician Image{" "}
-                                <span className="text-vivid-red">*</span>
+                                Technician Image
                             </label>
                             <div className="flex items-center gap-4">
                                 <div className="w-16 h-16 rounded-full overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
@@ -273,12 +276,10 @@ export default function CreateTechnician() {
 
                             <div>
                                 <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                                    Technician Phone{" "}
-                                    <span className="text-vivid-red">*</span>
+                                    Technician Phone
                                 </label>
                                 <input
                                     type="tel"
-                                    required
                                     placeholder="(___) ___-____"
                                     value={phone}
                                     onChange={(e) =>
@@ -292,12 +293,10 @@ export default function CreateTechnician() {
 
                             <div>
                                 <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                                    Technician Email{" "}
-                                    <span className="text-vivid-red">*</span>
+                                    Technician Email
                                 </label>
                                 <input
                                     type="email"
-                                    required
                                     placeholder="mike@wrightfindermotors.com"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
