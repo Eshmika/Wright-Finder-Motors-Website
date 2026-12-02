@@ -74,6 +74,23 @@ export default function CouponsIndex() {
         loadAllCoupons();
     }, []);
 
+    // Auto-generate Coupon Code for Create Custom Coupon: WFM + 3 chars + 3-digit random
+    useEffect(() => {
+        if (!modalOpen || editingCoupon) return;
+        const cleanTitle = formTitle.replace(/[^a-zA-Z]/g, "").toUpperCase();
+        const cleanCat = formCategory.replace(/[^a-zA-Z]/g, "").toUpperCase();
+        const prefix3 = (
+            cleanTitle.length >= 3 ? cleanTitle : cleanCat || "CUS"
+        ).slice(0, 3);
+        setFormCode((prev) => {
+            const suffix =
+                prev && /^WFM[A-Z]{3}\d{3}$/.test(prev)
+                    ? prev.slice(-3)
+                    : String(Math.floor(100 + Math.random() * 900));
+            return `WFM${prefix3}${suffix}`;
+        });
+    }, [modalOpen, editingCoupon, formTitle, formCategory]);
+
     async function loadAllCoupons() {
         setLoading(true);
         try {
@@ -1231,14 +1248,10 @@ export default function CouponsIndex() {
                                     </label>
                                     <input
                                         type="text"
+                                        readOnly
                                         value={formCode}
-                                        onChange={(e) =>
-                                            setFormCode(
-                                                e.target.value.toUpperCase(),
-                                            )
-                                        }
-                                        placeholder="e.g. WFMSUMMER25"
-                                        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 bg-white uppercase focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
+                                        placeholder="e.g. WFMJAN500"
+                                        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 bg-slate-50 uppercase cursor-not-allowed focus:outline-none"
                                     />
                                 </div>
                                 <div>
