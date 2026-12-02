@@ -13,13 +13,13 @@ class TechnicianController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:150',
-            'phone' => 'required|string|max:50',
-            'email' => 'required|email|max:150',
+            'phone' => 'nullable|string|max:50',
+            'email' => 'nullable|email|max:150',
             'scheduleFrom' => 'required|string|max:20',
             'scheduleTo' => 'required|string|max:20',
             'workingDays' => 'required|array|min:1',
             'status' => 'required|string|in:Active,Inactive',
-            'imageBase64' => 'required|string',
+            'imageBase64' => 'nullable|string',
             'imageName' => 'nullable|string|max:255',
             'imageMimeType' => 'nullable|string|max:100',
         ]);
