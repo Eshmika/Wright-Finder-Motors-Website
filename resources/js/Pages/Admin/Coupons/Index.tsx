@@ -1198,9 +1198,9 @@ export default function CouponsIndex() {
             {/* Create / Edit Coupon Modal */}
             {modalOpen && (
                 <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 relative font-poppins">
-                        <div className="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
-                            <h3 className="text-lg font-bold text-dark-blue">
+                    <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative">
+                        <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                            <h3 className="text-sm sm:text-base font-bold text-slate-900">
                                 {editingCoupon
                                     ? `Edit Coupon: ${editingCoupon.code}`
                                     : "Create Custom Coupon"}
@@ -1222,11 +1222,11 @@ export default function CouponsIndex() {
 
                         <form
                             onSubmit={handleSaveCouponForm}
-                            className="space-y-4 text-xs text-gray-700"
+                            className="space-y-4 text-xs text-slate-700"
                         >
                             <div className="grid grid-cols-2 gap-3 ">
                                 <div>
-                                    <label className="block font-bold text-gray-700 uppercase mb-1">
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">
                                         Coupon Code *
                                     </label>
                                     <input
@@ -1238,11 +1238,11 @@ export default function CouponsIndex() {
                                             )
                                         }
                                         placeholder="e.g. WFMSUMMER25"
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono font-bold uppercase focus:ring-2 focus:ring-vivid-red"
+                                        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 bg-white uppercase focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block font-bold text-gray-700 uppercase mb-1">
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">
                                         Discount % *
                                     </label>
                                     <input
@@ -1255,13 +1255,13 @@ export default function CouponsIndex() {
                                                 Number(e.target.value),
                                             )
                                         }
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg font-bold focus:ring-2 focus:ring-vivid-red"
+                                        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block font-bold text-gray-700 uppercase mb-1">
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
                                     Offer Title *
                                 </label>
                                 <input
@@ -1271,12 +1271,12 @@ export default function CouponsIndex() {
                                         setFormTitle(e.target.value)
                                     }
                                     placeholder="e.g. Summer VIP Special"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-vivid-red"
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                 />
                             </div>
 
                             <div>
-                                <label className="block font-bold text-gray-700 uppercase mb-1">
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
                                     Category
                                 </label>
                                 <select
@@ -1284,7 +1284,7 @@ export default function CouponsIndex() {
                                     onChange={(e) =>
                                         setFormCategory(e.target.value as any)
                                     }
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-vivid-red"
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                 >
                                     <option value="custom">Custom Offer</option>
                                     <option value="monthly">
@@ -1301,7 +1301,7 @@ export default function CouponsIndex() {
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block font-bold text-gray-700 uppercase mb-1">
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">
                                         Start Date *
                                     </label>
                                     <input
@@ -1310,11 +1310,11 @@ export default function CouponsIndex() {
                                         onChange={(e) =>
                                             setFormStartDate(e.target.value)
                                         }
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-vivid-red"
+                                        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block font-bold text-gray-700 uppercase mb-1">
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">
                                         Expiration Date *
                                     </label>
                                     <input
@@ -1323,13 +1323,13 @@ export default function CouponsIndex() {
                                         onChange={(e) =>
                                             setFormEndDate(e.target.value)
                                         }
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-vivid-red"
+                                        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block font-bold text-gray-700 uppercase mb-1">
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
                                     Description / Notes
                                 </label>
                                 <textarea
@@ -1339,7 +1339,7 @@ export default function CouponsIndex() {
                                         setFormDescription(e.target.value)
                                     }
                                     placeholder="Optional notes regarding vehicle classes or terms..."
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-vivid-red"
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-dark-purple/20 focus:border-dark-purple"
                                 />
                             </div>
 
