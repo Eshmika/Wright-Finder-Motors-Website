@@ -644,7 +644,7 @@ export default function RepairServicesSection() {
             <div className="container mx-auto px-3 sm:px-6 lg:px-8">
                 {/* 4 SUBMENUS TAB BAR (STICKY NAV STYLE) */}
                 <div className="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-1.5 sm:p-2.5 mb-8 sm:mb-10">
-                    <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-1.5 sm:gap-2">
+                    <div className="grid grid-cols-2 md:grid-cols-4 lg:flex lg:items-center lg:justify-between gap-1.5 sm:gap-2">
                         {subMenuItems.map((item) => {
                             const isCurrent = activeTab === item.id;
                             return (
@@ -652,7 +652,7 @@ export default function RepairServicesSection() {
                                     key={item.id}
                                     type="button"
                                     onClick={() => setActiveTab(item.id)}
-                                    className={`flex items-center justify-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
+                                    className={`flex items-center justify-center gap-1.5 sm:gap-2 lg:gap-2.5 px-2.5 sm:px-3.5 lg:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
                                         isCurrent
                                             ? "bg-dark-purple text-white shadow-md shadow-dark-purple/20 scale-[1.01]"
                                             : "text-slate-600 hover:text-dark-purple hover:bg-slate-100/80"
