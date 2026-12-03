@@ -54,7 +54,7 @@ export default function TermsOfService({ auth }: PageProps) {
 
                 {/* Content Section */}
                 <section className="py-12 lg:py-16">
-                    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 p-6 sm:p-10 lg:p-12 space-y-10">
                             {/* Agreement to Terms */}
                             <div>

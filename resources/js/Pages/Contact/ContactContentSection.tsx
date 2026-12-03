@@ -106,7 +106,7 @@ export default function ContactContentSection() {
             id="contact-form"
             className="py-20 bg-bggray font-poppins relative"
         >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Centered Header Section matching Buy Page VehicleCatalog Header */}
                 <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
                     <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-vivid-red/15 border border-vivid-red/30 text-vivid-red text-xs font-bold uppercase tracking-wider shadow-sm">

@@ -150,7 +150,7 @@ export default function VehicleDetail({ auth, id }: VehicleDetailProps) {
 
             {/* Main Content Area with bggray theme */}
             <main className="flex-1 py-8 md:py-12 print:py-0 print:bg-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 print:px-0 print:space-y-6">
+                <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-8 print:px-0 print:space-y-6">
                     {/* Bottom Navigation Buttons */}
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 print:hidden">
                         <button

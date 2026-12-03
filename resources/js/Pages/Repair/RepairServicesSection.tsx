@@ -641,7 +641,7 @@ export default function RepairServicesSection() {
 
     return (
         <section className="py-8 sm:py-12 md:py-16 bg-slate-50 font-poppins min-h-[700px]">
-            <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div className="container mx-auto px-3 sm:px-6 lg:px-8">
                 {/* 4 SUBMENUS TAB BAR (STICKY NAV STYLE) */}
                 <div className="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-1.5 sm:p-2.5 mb-8 sm:mb-10">
                     <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-1.5 sm:gap-2">

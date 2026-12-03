@@ -1152,7 +1152,7 @@ export default function VehicleCatalog() {
 
     return (
         <section id="catalog" className="py-20 bg-bggray font-poppins relative">
-            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Centered Header Section */}
                 <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
                     <h2 className="text-3xl lg:text-5xl font-extrabold text-white tracking-tight">
