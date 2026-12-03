@@ -608,7 +608,7 @@ export default function RentReservation({ auth, id }: RentReservationProps) {
 
             {/* Main Reservation Flow */}
             <main className="flex-1 py-6 sm:py-10 md:py-16 print:py-0 print:m-0">
-                <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 print:p-0 print:max-w-full">
+                <div className="container mx-auto px-3 sm:px-6 lg:px-8 print:p-0 print:max-w-full">
                     {/* Breadcrumbs */}
                     <div className="flex items-center space-x-1.5 sm:space-x-2 text-[11px] sm:text-xs text-bggray font-medium mb-4 sm:mb-6 overflow-x-auto whitespace-nowrap py-1 scrollbar-none print:hidden">
                         <Link

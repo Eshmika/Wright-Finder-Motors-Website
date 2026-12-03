@@ -28,7 +28,7 @@ export default function Header({ user }: HeaderProps = {}) {
 
     return (
         <header className="relative w-full z-40 bg-white border-b border-gray-200 shadow-sm font-poppins transition-colors duration-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-20 md:h-24">
                     {/* Brand / Logo */}
                     <Link

@@ -295,7 +295,7 @@ export default function ServicesSection() {
                 <div className="absolute bottom-0 right-10 w-[450px] h-[300px] bg-purple/25 rounded-full blur-2xl opacity-75"></div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 relative z-10 w-full">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-10 relative z-10 w-full">
                 {/* Search Bar replacing the Section Header */}
                 <div className="w-full space-y-3">
                     <form

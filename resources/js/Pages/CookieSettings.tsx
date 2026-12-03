@@ -139,7 +139,7 @@ export default function CookieSettings({ auth }: PageProps) {
 
                 {/* Content Section */}
                 <section className="py-12 lg:py-16">
-                    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                         {savedMessage && (
                             <div className="mb-6 p-4 rounded-xl bg-emerald-500 text-white flex items-center justify-between shadow-lg transition duration-300">
                                 <div className="flex items-center space-x-3">

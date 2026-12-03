@@ -6,7 +6,7 @@ export default function Footer() {
         <>
             <BackToTop />
             <footer className="bg-dark-purple border-t border-purple/30 text-gray-300 font-poppins">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 text-center lg:text-left">
                         {/* Brand Info */}
                         <div className="space-y-4 flex flex-col items-center lg:items-start">

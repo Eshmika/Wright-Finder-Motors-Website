@@ -668,6 +668,65 @@ function doPost(e) {
             ).setMimeType(ContentService.MimeType.JSON);
         }
 
+        // Action: ADD APPOINTMENT (Save to "Appointment" tab)
+        if (data.action === "addAppointment") {
+            var aptSheet = ss.getSheetByName("Appointment");
+            if (!aptSheet) {
+                aptSheet = ss.insertSheet("Appointment");
+            }
+            if (aptSheet.getLastRow() === 0) {
+                aptSheet.appendRow([
+                    "Appointment ID",
+                    "Timestamp",
+                    "Year",
+                    "Make",
+                    "Model",
+                    "Mileage",
+                    "Appointment Date",
+                    "Appointment Time",
+                    "Full Name",
+                    "Phone",
+                    "Email",
+                    "Service Location",
+                    "Services",
+                    "Subtotal",
+                    "Coupon Code",
+                    "Discount",
+                    "Tax (7.25%)",
+                    "Estimated Total",
+                    "Status",
+                ]);
+            }
+            aptSheet.appendRow([
+                data.appointmentId || "",
+                data.timestamp || new Date().toISOString(),
+                data.year || "",
+                data.make || "",
+                data.model || "",
+                data.mileage || "",
+                data.appointmentDate || "",
+                data.appointmentTime || "",
+                data.fullName || "",
+                data.phone || "",
+                data.email || "",
+                data.serviceLocation || "",
+                data.services || "",
+                data.subtotal || 0,
+                data.couponCode || "",
+                data.discount || 0,
+                data.tax || 0,
+                data.estimatedTotal || 0,
+                data.status || "Pending",
+            ]);
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Appointment saved.",
+                    appointmentId: data.appointmentId || "",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
         // Action: RESERVE (Save to "Reservation" tab)
         if (data.action === "reserve") {
             var resSheet = ss.getSheetByName("Reservation");
