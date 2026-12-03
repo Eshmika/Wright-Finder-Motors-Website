@@ -302,7 +302,7 @@ export default function BookAppointmentTab({
                 phone,
                 email,
                 serviceLocation,
-                services: selectedServices.map((s) => s.name).join(", "),
+                services: selectedServices.map((s) => s.id).join(", "),
                 subtotal: Number(subtotal.toFixed(2)),
                 couponCode: appliedCoupon ? appliedCoupon.code : "",
                 discount: Number(discount.toFixed(2)),
