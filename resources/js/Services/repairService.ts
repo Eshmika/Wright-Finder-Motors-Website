@@ -39,6 +39,31 @@ export const TECHNICIAN_BLOCK_TIME_CSV_URL =
 export const TECHNICIAN_DAYS_OFF_CSV_URL =
     "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Technician%20Set%20Days%20Off%2F%20Holiday";
 
+export const APPOINTMENT_SHEET_CSV_URL =
+    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Appointment";
+
+export interface RepairAppointment {
+    id: string;
+    timestamp: string;
+    year: string;
+    make: string;
+    model: string;
+    mileage: string;
+    appointmentDate: string;
+    appointmentTime: string;
+    fullName: string;
+    phone: string;
+    email: string;
+    serviceLocation: string;
+    services: string;
+    subtotal: string;
+    couponCode: string;
+    discount: string;
+    tax: string;
+    estimatedTotal: string;
+    status: string;
+}
+
 export interface TechnicianBlockTime {
     technicianId: string;
     blockDate: string;
@@ -562,4 +587,41 @@ export function isTechnicianCurrentlyUnavailable(
     }
 
     return false;
+}
+
+export async function fetchAllAppointments(): Promise<RepairAppointment[]> {
+    try {
+        const res = await fetch(APPOINTMENT_SHEET_CSV_URL);
+        if (!res.ok) return [];
+        const text = await res.text();
+        if (text.includes("<html") || !text.trim()) return [];
+        const rows = parseCsv(text);
+        if (rows.length < 2) return [];
+        const headers = rows[0].map((h) => h.trim().toLowerCase());
+        const getIdx = (name: string) =>
+            headers.findIndex((h) => h.includes(name));
+        return rows.slice(1).map((r) => ({
+            id: r[getIdx("appointment id")]?.trim() || "",
+            timestamp: r[getIdx("timestamp")]?.trim() || "",
+            year: r[getIdx("year")]?.trim() || "",
+            make: r[getIdx("make")]?.trim() || "",
+            model: r[getIdx("model")]?.trim() || "",
+            mileage: r[getIdx("mileage")]?.trim() || "",
+            appointmentDate: r[getIdx("appointment date")]?.trim() || "",
+            appointmentTime: r[getIdx("appointment time")]?.trim() || "",
+            fullName: r[getIdx("full name")]?.trim() || "",
+            phone: r[getIdx("phone")]?.trim() || "",
+            email: r[getIdx("email")]?.trim() || "",
+            serviceLocation: r[getIdx("service location")]?.trim() || "",
+            services: r[getIdx("services")]?.trim() || "",
+            subtotal: r[getIdx("subtotal")]?.trim() || "0",
+            couponCode: r[getIdx("coupon")]?.trim() || "",
+            discount: r[getIdx("discount")]?.trim() || "0",
+            tax: r[getIdx("tax")]?.trim() || "0",
+            estimatedTotal: r[getIdx("estimated total")]?.trim() || "0",
+            status: r[getIdx("status")]?.trim() || "Pending",
+        }));
+    } catch {
+        return [];
+    }
 }
