@@ -45,6 +45,7 @@ Route::get('/rent/reserve/{id}', function ($id) {
 
 Route::post('/rent/reserve', [\App\Http\Controllers\ReservationController::class, 'store'])->name('rent.reserve.store');
 Route::post('/repair/estimate', [\App\Http\Controllers\EstimateController::class, 'store'])->name('repair.estimate.store');
+Route::post('/repair/appointment', [\App\Http\Controllers\AppointmentController::class, 'store'])->name('repair.appointment.store');
 Route::get('/repair/estimate/{estimateRequestId}', function ($estimateRequestId) {
     return Inertia::render('Repair/EstimateStatus', [
         'estimateRequestId' => $estimateRequestId,
