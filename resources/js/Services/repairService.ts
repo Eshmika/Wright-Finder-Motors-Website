@@ -18,7 +18,7 @@ export interface RepairService {
     laborTime: string; // e.g. "30 min", "1 hr 30 min"
     description?: string;
     includes: string[]; // Unordered list items
-    status: "Active" | "Inactive";
+    status: "Active" | "Inactive" | "Built Estimate";
 }
 
 export const CATEGORY_SHEET_CSV_URL =
