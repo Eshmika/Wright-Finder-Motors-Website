@@ -303,6 +303,17 @@ export default function BookAppointmentTab({
                 email,
                 serviceLocation,
                 services: selectedServices.map((s) => s.id).join(", "),
+                servicesDisplay: selectedServices
+                    .map((s) => {
+                        const p =
+                            typeof s.price === "number"
+                                ? s.price
+                                : parseFloat(
+                                      String(s.price).replace(/[^0-9.]/g, ""),
+                                  ) || 0;
+                        return `${s.name} – $${p.toFixed(2)}`;
+                    })
+                    .join(", "),
                 subtotal: Number(subtotal.toFixed(2)),
                 couponCode: appliedCoupon ? appliedCoupon.code : "",
                 discount: Number(discount.toFixed(2)),
@@ -329,52 +340,201 @@ export default function BookAppointmentTab({
 
     if (appointmentId) {
         return (
-            <div className="bg-white rounded-3xl p-8 sm:p-12 shadow-sm border border-slate-200 max-w-2xl mx-auto text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
-                    <svg
-                        className="w-8 h-8"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2.5}
-                            d="M5 13l4 4L19 7"
-                        />
-                    </svg>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-fade-in">
+                {/* Left 2/3 Card */}
+                <div className="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                    <div className="text-center space-y-3">
+                        <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
+                            <svg
+                                className="w-7 h-7"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2.5}
+                                    d="M5 13l4 4L19 7"
+                                />
+                            </svg>
+                        </div>
+                        <h2 className="text-2xl font-extrabold text-dark-purple">
+                            Thank You!
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-600">
+                            Your appointment has been booked. A confirmation
+                            email with your appointment details has been sent
+                            to:
+                        </p>
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple/10 border border-purple/20 text-xs font-bold text-dark-purple">
+                            <span>{email}</span>
+                        </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-slate-200 overflow-hidden">
+                        <div className="bg-purple/10 px-5 py-3 flex items-center justify-between">
+                            <span className="text-sm font-extrabold text-dark-purple">
+                                Appointment Details
+                            </span>
+                            <span className="px-3 py-1 rounded-full bg-white border border-purple/20 text-xs font-extrabold text-dark-purple">
+                                Booking # {appointmentId}
+                            </span>
+                        </div>
+                        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs">
+                            <div className="space-y-3 sm:border-r sm:border-slate-100 sm:pr-5">
+                                <div>
+                                    <span className="text-slate-400 font-semibold block">
+                                        Date:
+                                    </span>
+                                    <span className="font-bold text-slate-900">
+                                        {selectedDate}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-slate-400 font-semibold block">
+                                        Time:
+                                    </span>
+                                    <span className="font-bold text-slate-900">
+                                        {selectedTime}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-slate-400 font-semibold block">
+                                        Location:
+                                    </span>
+                                    <span className="font-bold text-slate-900">
+                                        {serviceLocation}
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="space-y-3">
+                                <div>
+                                    <span className="text-slate-400 font-semibold block">
+                                        Vehicle:
+                                    </span>
+                                    <span className="font-bold text-slate-900">
+                                        {year} {make} {model}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-slate-400 font-semibold block">
+                                        Services ({selectedServices.length}):
+                                    </span>
+                                    <ul className="mt-1 space-y-1">
+                                        {selectedServices.map((s) => {
+                                            const p =
+                                                typeof s.price === "number"
+                                                    ? s.price
+                                                    : parseFloat(
+                                                          String(
+                                                              s.price,
+                                                          ).replace(
+                                                              /[^0-9.]/g,
+                                                              "",
+                                                          ),
+                                                      ) || 0;
+                                            return (
+                                                <li
+                                                    key={s.id}
+                                                    className="font-semibold text-slate-800"
+                                                >
+                                                    &bull; {s.name} &ndash; $
+                                                    {p.toFixed(2)}
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="bg-purple/5 px-5 py-3 border-t border-slate-100 flex items-center justify-between">
+                            <span className="text-sm font-extrabold text-dark-purple">
+                                Total (Estimated)
+                            </span>
+                            <span className="text-xl font-extrabold text-vivid-red">
+                                ${estimatedTotal.toFixed(2)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() => window.print()}
+                            className="px-4 py-2 rounded-xl border border-slate-200 hover:border-dark-purple text-xs font-bold text-dark-purple transition cursor-pointer"
+                        >
+                            Print Details
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setAppointmentId(null);
+                                onBackToServices();
+                            }}
+                            className="px-4 py-2 rounded-xl border border-slate-200 hover:border-dark-purple text-xs font-bold text-dark-purple transition cursor-pointer"
+                        >
+                            Book Another Service
+                        </button>
+                    </div>
                 </div>
-                <h3 className="text-xl font-extrabold text-slate-900">
-                    Appointment Request Received!
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600">
-                    Your appointment ID is{" "}
-                    <strong className="text-dark-purple">
-                        {appointmentId}
-                    </strong>
-                    . We&apos;ve scheduled{" "}
-                    <strong>
-                        {selectedDate} at {selectedTime}
-                    </strong>{" "}
-                    and will confirm shortly.
-                </p>
-                <div className="pt-2">
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setAppointmentId(null);
-                            onBackToServices();
-                        }}
-                        className="px-6 py-2.5 rounded-xl bg-dark-purple hover:bg-purple text-white text-xs font-bold transition cursor-pointer"
+
+                {/* Right 1/3 Column */}
+                <div className="lg:col-span-4 space-y-4">
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div className="bg-dark-purple px-5 py-3.5 text-white font-bold text-sm">
+                            Check Your Email
+                        </div>
+                        <div className="p-5 space-y-2.5 text-xs text-slate-600">
+                            <p>
+                                We&apos;ve sent a confirmation email to{" "}
+                                <strong className="text-slate-900">
+                                    {email}
+                                </strong>{" "}
+                                with:
+                            </p>
+                            <ul className="space-y-1.5 font-semibold text-slate-700">
+                                <li>&#10003; Your appointment details</li>
+                                <li>
+                                    &#10003; Selected services and price
+                                    estimate
+                                </li>
+                                <li>
+                                    &#10003; Service location and contact
+                                    information
+                                </li>
+                                <li>
+                                    &#10003; A link to manage or reschedule your
+                                    appointment
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2.5 text-xs">
+                        <h4 className="text-sm font-extrabold text-dark-purple">
+                            Need to Make a Change?
+                        </h4>
+                        <p className="text-slate-500">
+                            You can reschedule or cancel your appointment from
+                            the confirmation email or contact us directly.
+                        </p>
+                        <div className="pt-1 space-y-1.5 font-bold text-slate-800">
+                            <div>+1937-475-4737</div>
+                            <div>contact@wrightfindermotors.com</div>
+                        </div>
+                    </div>
+
+                    <Link
+                        href="/"
+                        className="block w-full py-3 rounded-xl bg-vivid-red hover:bg-rose-700 text-white text-center text-xs font-extrabold shadow-md shadow-vivid-red/20 transition"
                     >
-                        Back to Services
-                    </button>
+                        Back to Home
+                    </Link>
                 </div>
             </div>
         );
     }
-
     return (
         <form
             onSubmit={handleSubmit}

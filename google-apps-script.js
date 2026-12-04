@@ -727,6 +727,80 @@ function doPost(e) {
             ).setMimeType(ContentService.MimeType.JSON);
         }
 
+        // Action: UPDATE APPOINTMENT OR STATUS
+        if (
+            data.action === "updateAppointment" ||
+            data.action === "updateAppointmentStatus"
+        ) {
+            var aptSheet = ss.getSheetByName("Appointment");
+            if (aptSheet && aptSheet.getLastRow() >= 2) {
+                var aLastRow = aptSheet.getLastRow();
+                var aHeaders = aptSheet
+                    .getRange(1, 1, 1, aptSheet.getLastColumn())
+                    .getValues()[0]
+                    .map(function (h) {
+                        return h.toString().trim().toLowerCase();
+                    });
+                var aIdCol = aHeaders.indexOf("appointment id") + 1;
+                if (aIdCol > 0) {
+                    var aTarget = (data.appointmentId || "")
+                        .toString()
+                        .trim()
+                        .toLowerCase();
+                    var aVals = aptSheet
+                        .getRange(2, aIdCol, aLastRow - 1, 1)
+                        .getValues();
+                    for (var ar = 0; ar < aVals.length; ar++) {
+                        if (
+                            aVals[ar][0] &&
+                            aVals[ar][0].toString().trim().toLowerCase() ===
+                                aTarget
+                        ) {
+                            var rowNum = ar + 2;
+                            if (data.action === "updateAppointmentStatus") {
+                                var stCol = aHeaders.indexOf("status") + 1;
+                                if (stCol > 0)
+                                    aptSheet
+                                        .getRange(rowNum, stCol)
+                                        .setValue(data.status || "Cancelled");
+                            } else {
+                                var dtCol =
+                                    aHeaders.indexOf("appointment date") + 1;
+                                var tmCol =
+                                    aHeaders.indexOf("appointment time") + 1;
+                                var locCol =
+                                    aHeaders.indexOf("service location") + 1;
+                                var srvCol = aHeaders.indexOf("services") + 1;
+                                if (dtCol > 0 && data.appointmentDate)
+                                    aptSheet
+                                        .getRange(rowNum, dtCol)
+                                        .setValue(data.appointmentDate);
+                                if (tmCol > 0 && data.appointmentTime)
+                                    aptSheet
+                                        .getRange(rowNum, tmCol)
+                                        .setValue(data.appointmentTime);
+                                if (locCol > 0 && data.serviceLocation)
+                                    aptSheet
+                                        .getRange(rowNum, locCol)
+                                        .setValue(data.serviceLocation);
+                                if (srvCol > 0 && data.services)
+                                    aptSheet
+                                        .getRange(rowNum, srvCol)
+                                        .setValue(data.services);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Appointment updated.",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
         // Action: RESERVE (Save to "Reservation" tab)
         if (data.action === "reserve") {
             var resSheet = ss.getSheetByName("Reservation");

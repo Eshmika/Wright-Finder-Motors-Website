@@ -50,6 +50,9 @@ export default function Edit({ id }: { id: string }) {
     const [editingRowId, setEditingRowId] = useState<string | null>(null);
     const [modalCategoryFilter, setModalCategoryFilter] = useState("all");
     const [modalSearch, setModalSearch] = useState("");
+    const [customServiceName, setCustomServiceName] = useState("");
+    const [customServicePrice, setCustomServicePrice] = useState("");
+    const [savingCustomService, setSavingCustomService] = useState(false);
     const [showNoteModal, setShowNoteModal] = useState(false);
     const [tempNote, setTempNote] = useState("");
     const [showCancelModal, setShowCancelModal] = useState(false);
@@ -101,10 +104,45 @@ export default function Edit({ id }: { id: string }) {
     }, [id]);
 
     const activeServices = useMemo(() => {
-        return services.filter(
-            (s) => (s.status || "Active").toLowerCase() === "active",
-        );
+        return services.filter((s) => {
+            const st = (s.status || "Active").toLowerCase();
+            return st === "active" || st === "built estimate";
+        });
     }, [services]);
+
+    const handleAddCustomService = async () => {
+        if (!customServiceName.trim() || !customServicePrice) return;
+        setSavingCustomService(true);
+        const newId = `SRV-${Math.floor(1000 + Math.random() * 9000)}`;
+        const priceNum = parseFloat(customServicePrice) || 0;
+        try {
+            await axios.post(route("admin.services.store"), {
+                id: newId,
+                name: customServiceName.trim(),
+                category: "Custom Services",
+                price: priceNum,
+                laborTime: "N/A",
+                description: "",
+                includes: [],
+                status: "Built Estimate",
+            });
+            const newSrv: RepairService = {
+                id: newId,
+                name: customServiceName.trim(),
+                category: "Custom Services",
+                price: priceNum,
+                laborTime: "N/A",
+                includes: [],
+                status: "Built Estimate",
+            };
+            setServices((prev) => [newSrv, ...prev]);
+            handleSelectService(newSrv);
+            setCustomServiceName("");
+            setCustomServicePrice("");
+        } finally {
+            setSavingCustomService(false);
+        }
+    };
 
     const filteredModalServices = useMemo(() => {
         return activeServices.filter((s) => {
@@ -953,6 +991,49 @@ export default function Edit({ id }: { id: string }) {
                         </div>
 
                         <div className="p-4 border-b border-slate-100 space-y-3">
+                            <div className="p-3 rounded-xl bg-purple/5 border border-purple/20 space-y-2">
+                                <span className="text-[11px] font-extrabold uppercase tracking-wider text-purple block">
+                                    + Add Custom Service (Custom Services)
+                                </span>
+                                <div className="flex flex-col sm:flex-row gap-2">
+                                    <input
+                                        type="text"
+                                        value={customServiceName}
+                                        onChange={(e) =>
+                                            setCustomServiceName(e.target.value)
+                                        }
+                                        placeholder="Service Name"
+                                        className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white"
+                                    />
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        min="0"
+                                        value={customServicePrice}
+                                        onChange={(e) =>
+                                            setCustomServicePrice(
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="Price ($)"
+                                        className="w-full sm:w-28 px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white"
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={
+                                            savingCustomService ||
+                                            !customServiceName.trim() ||
+                                            !customServicePrice
+                                        }
+                                        onClick={handleAddCustomService}
+                                        className="px-4 py-1.5 rounded-lg bg-dark-purple hover:bg-purple text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                                    >
+                                        {savingCustomService
+                                            ? "Adding..."
+                                            : "Add & Select"}
+                                    </button>
+                                </div>
+                            </div>
                             <input
                                 type="text"
                                 value={modalSearch}
@@ -991,6 +1072,28 @@ export default function Edit({ id }: { id: string }) {
                                         {cat.name}
                                     </button>
                                 ))}
+                                {!categories.some(
+                                    (c) =>
+                                        c.name.toLowerCase() ===
+                                        "custom services",
+                                ) && (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setModalCategoryFilter(
+                                                "Custom Services",
+                                            )
+                                        }
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                            modalCategoryFilter.toLowerCase() ===
+                                            "custom services"
+                                                ? "bg-dark-purple text-white"
+                                                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                        }`}
+                                    >
+                                        Custom Services
+                                    </button>
+                                )}
                             </div>
                         </div>
 
