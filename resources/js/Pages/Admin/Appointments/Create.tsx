@@ -80,6 +80,16 @@ export default function Create() {
     const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
     const [openCategories, setOpenCategories] = useState<string[]>([]);
 
+    // Custom ("Other") services — local to this appointment only (not saved to Service tab)
+    const [customServices, setCustomServices] = useState<
+        Array<{ id: string; name: string; price: number }>
+    >([]);
+    const [otherServiceName, setOtherServiceName] = useState("");
+    const [otherServicePrice, setOtherServicePrice] = useState("");
+    const [otherServiceError, setOtherServiceError] = useState<string | null>(
+        null,
+    );
+
     const [serviceLocation, setServiceLocation] = useState<
         "At Our Shop" | "Mobile Service"
     >("At Our Shop");
@@ -206,6 +216,25 @@ export default function Create() {
         [activeServices, selectedServiceIds],
     );
 
+    const allSelectedItems = useMemo(() => {
+        const catalogItems = selectedServices.map((s) => ({
+            id: s.id,
+            name: s.name,
+            price:
+                typeof s.price === "number"
+                    ? s.price
+                    : parseFloat(String(s.price).replace(/[^0-9.]/g, "")) || 0,
+            isCustom: false,
+        }));
+        const customItems = customServices.map((c) => ({
+            id: c.id,
+            name: c.name,
+            price: c.price,
+            isCustom: true,
+        }));
+        return [...catalogItems, ...customItems];
+    }, [selectedServices, customServices]);
+
     const availableMakes = useMemo(() => {
         const set = new Set<string>();
         carList.forEach((r) => {
@@ -267,14 +296,8 @@ export default function Create() {
     }, [selectedTime, slotAvailability]);
 
     const subtotal = useMemo(() => {
-        return selectedServices.reduce((sum, s) => {
-            const p =
-                typeof s.price === "number"
-                    ? s.price
-                    : parseFloat(String(s.price).replace(/[^0-9.]/g, "")) || 0;
-            return sum + p;
-        }, 0);
-    }, [selectedServices]);
+        return allSelectedItems.reduce((sum, item) => sum + item.price, 0);
+    }, [allSelectedItems]);
 
     const discount = useMemo(() => {
         if (!appliedCoupon) return 0;
@@ -302,6 +325,34 @@ export default function Create() {
                 ? prev.filter((c) => c !== name)
                 : [...prev, name],
         );
+    };
+
+    const handleAddOtherService = () => {
+        setOtherServiceError(null);
+        const trimmedName = otherServiceName.trim();
+        const parsedPrice = parseFloat(otherServicePrice);
+        if (!trimmedName) {
+            setOtherServiceError("Please enter a custom service name.");
+            return;
+        }
+        if (isNaN(parsedPrice) || parsedPrice < 0) {
+            setOtherServiceError("Please enter a valid price.");
+            return;
+        }
+        setCustomServices((prev) => [
+            ...prev,
+            {
+                id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                name: trimmedName,
+                price: parsedPrice,
+            },
+        ]);
+        setOtherServiceName("");
+        setOtherServicePrice("");
+    };
+
+    const handleRemoveOtherService = (id: string) => {
+        setCustomServices((prev) => prev.filter((c) => c.id !== id));
     };
 
     const handleApplyCoupon = () => {
@@ -381,8 +432,8 @@ export default function Create() {
             setSubmitError("Please select Year, Make, and Model.");
             return;
         }
-        if (selectedServices.length === 0) {
-            setSubmitError("Please select at least one service.");
+        if (allSelectedItems.length === 0) {
+            setSubmitError("Please select or add at least one service.");
             return;
         }
         if (!selectedDate || !selectedTime) {
@@ -407,17 +458,11 @@ export default function Create() {
                 phone,
                 email,
                 serviceLocation,
-                services: selectedServices.map((s) => s.id).join(", "),
-                servicesDisplay: selectedServices
-                    .map((s) => {
-                        const p =
-                            typeof s.price === "number"
-                                ? s.price
-                                : parseFloat(
-                                      String(s.price).replace(/[^0-9.]/g, ""),
-                                  ) || 0;
-                        return `${s.name} – $${p.toFixed(2)}`;
-                    })
+                services: allSelectedItems
+                    .map((item) => (item.isCustom ? item.name : item.id))
+                    .join(", "),
+                servicesDisplay: allSelectedItems
+                    .map((item) => `${item.name} – $${item.price.toFixed(2)}`)
                     .join(", "),
                 subtotal: Number(subtotal.toFixed(2)),
                 couponCode: appliedCoupon ? appliedCoupon.code : "",
@@ -701,6 +746,153 @@ export default function Create() {
                                     </div>
                                 );
                             })}
+
+                            {/* Other (Custom Service) Category */}
+                            <div>
+                                <button
+                                    type="button"
+                                    onClick={() => toggleCategory("Other")}
+                                    className="w-full px-5 py-3 flex items-center justify-between bg-purple/5 hover:bg-purple/10 transition cursor-pointer"
+                                >
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-6 h-6 rounded-md bg-purple/15 text-dark-purple flex items-center justify-center shrink-0">
+                                            <svg
+                                                className="w-4 h-4"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                stroke="currentColor"
+                                                strokeWidth={2}
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M12 4v16m8-8H4"
+                                                />
+                                            </svg>
+                                        </div>
+                                        <span className="text-xs font-bold text-slate-900">
+                                            Other
+                                        </span>
+                                        {customServices.length > 0 && (
+                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-dark-purple text-white">
+                                                {customServices.length} added
+                                            </span>
+                                        )}
+                                    </div>
+                                    <span className="text-xs text-slate-500">
+                                        {openCategories.includes("Other")
+                                            ? "▲"
+                                            : "▼"}
+                                    </span>
+                                </button>
+                                {openCategories.includes("Other") && (
+                                    <div className="p-4 space-y-3 bg-slate-50/50">
+                                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                                            <div className="sm:col-span-6">
+                                                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                                    Custom Service Name
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="e.g., Custom Diagnostic Check"
+                                                    value={otherServiceName}
+                                                    onChange={(e) =>
+                                                        setOtherServiceName(
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === "Enter") {
+                                                            e.preventDefault();
+                                                            handleAddOtherService();
+                                                        }
+                                                    }}
+                                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-800"
+                                                />
+                                            </div>
+                                            <div className="sm:col-span-3">
+                                                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                                    Price ($)
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    step="0.01"
+                                                    placeholder="0.00"
+                                                    value={otherServicePrice}
+                                                    onChange={(e) =>
+                                                        setOtherServicePrice(
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === "Enter") {
+                                                            e.preventDefault();
+                                                            handleAddOtherService();
+                                                        }
+                                                    }}
+                                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-800"
+                                                />
+                                            </div>
+                                            <div className="sm:col-span-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={
+                                                        handleAddOtherService
+                                                    }
+                                                    className="w-full py-2 px-3 rounded-xl bg-dark-purple hover:bg-purple text-white text-xs font-bold transition cursor-pointer"
+                                                >
+                                                    + Add Service
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {otherServiceError && (
+                                            <p className="text-[11px] text-vivid-red font-semibold">
+                                                {otherServiceError}
+                                            </p>
+                                        )}
+
+                                        {customServices.length > 0 && (
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                                                {customServices.map((cs) => (
+                                                    <div
+                                                        key={cs.id}
+                                                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-purple/25 bg-white text-xs"
+                                                    >
+                                                        <div className="flex items-center gap-2 min-w-0">
+                                                            <span className="w-2 h-2 rounded-full bg-dark-purple shrink-0" />
+                                                            <span className="font-semibold text-slate-800 truncate">
+                                                                {cs.name}
+                                                            </span>
+                                                        </div>
+                                                        <div className="flex items-center gap-2 shrink-0">
+                                                            <span className="font-bold text-slate-900">
+                                                                $
+                                                                {cs.price.toFixed(
+                                                                    2,
+                                                                )}
+                                                            </span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    handleRemoveOtherService(
+                                                                        cs.id,
+                                                                    )
+                                                                }
+                                                                className="text-slate-400 hover:text-vivid-red font-bold cursor-pointer"
+                                                                title="Remove custom service"
+                                                            >
+                                                                &times;
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
 
@@ -881,42 +1073,54 @@ export default function Create() {
                                 Booking Summary
                             </h3>
                             <p className="text-[11px] text-white/80">
-                                {selectedServices.length} Service
-                                {selectedServices.length === 1 ? "" : "s"}{" "}
+                                {allSelectedItems.length} Service
+                                {allSelectedItems.length === 1 ? "" : "s"}{" "}
                                 Selected
                             </p>
                         </div>
                         <div className="p-5 space-y-4 text-xs">
-                            {selectedServices.length === 0 ? (
+                            {allSelectedItems.length === 0 ? (
                                 <p className="text-slate-400 text-center py-4">
                                     No services selected.
                                 </p>
                             ) : (
                                 <div className="space-y-2">
-                                    {selectedServices.map((s) => {
-                                        const p =
-                                            typeof s.price === "number"
-                                                ? s.price
-                                                : parseFloat(
-                                                      String(s.price).replace(
-                                                          /[^0-9.]/g,
-                                                          "",
-                                                      ),
-                                                  ) || 0;
-                                        return (
-                                            <div
-                                                key={s.id}
-                                                className="flex justify-between gap-2"
-                                            >
-                                                <span className="font-semibold text-slate-800">
-                                                    {s.name}
+                                    {allSelectedItems.map((item) => (
+                                        <div
+                                            key={item.id}
+                                            className="flex justify-between items-center gap-2"
+                                        >
+                                            <div className="flex items-center gap-1.5 min-w-0">
+                                                <span className="font-semibold text-slate-800 truncate">
+                                                    {item.name}
                                                 </span>
-                                                <span className="font-bold text-slate-900">
-                                                    ${p.toFixed(2)}
-                                                </span>
+                                                {item.isCustom && (
+                                                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-purple/10 text-dark-purple shrink-0">
+                                                        Other
+                                                    </span>
+                                                )}
                                             </div>
-                                        );
-                                    })}
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <span className="font-bold text-slate-900">
+                                                    ${item.price.toFixed(2)}
+                                                </span>
+                                                {item.isCustom && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleRemoveOtherService(
+                                                                item.id,
+                                                            )
+                                                        }
+                                                        className="text-slate-400 hover:text-vivid-red font-bold cursor-pointer"
+                                                        title="Remove"
+                                                    >
+                                                        &times;
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
                             )}
 
