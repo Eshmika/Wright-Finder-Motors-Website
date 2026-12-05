@@ -58,6 +58,10 @@ export default function AuthenticatedLayout({
     const isCouponsIndex =
         url === "/admin/coupons" || route().current("admin.coupons.index");
 
+    const isAppointmentsIndex =
+        url.startsWith("/admin/appointments") ||
+        route().current("admin.appointments.*");
+
     const isCalendarIndex =
         url.startsWith("/admin/calendar") ||
         route().current("admin.calendar.*") ||
@@ -437,6 +441,31 @@ export default function AuthenticatedLayout({
 
                                 {/* Repair Sub-menu */}
                                 <div className="mt-1 ml-4 pl-3 border-l-2 border-purple/40 space-y-1">
+                                    {/* View All Appointments */}
+                                    <Link
+                                        href={route("admin.appointments.index")}
+                                        className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                                            isAppointmentsIndex
+                                                ? "bg-vivid-red text-white shadow-lg shadow-vivid-red/30"
+                                                : "text-black hover:text-black/60 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        <svg
+                                            className={`w-4 h-4 shrink-0 ${isAppointmentsIndex ? "text-white" : "text-purple"}`}
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2}
+                                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+                                            />
+                                        </svg>
+                                        <span>View All Appointments</span>
+                                    </Link>
+
                                     {/* Calendar */}
                                     <Link
                                         href={route("admin.calendar.index")}

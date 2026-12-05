@@ -170,6 +170,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/estimates/{id}/status', [\App\Http\Controllers\EstimateController::class, 'updateStatus'])->name('admin.estimates.updateStatus');
     Route::post('/admin/estimates/{id}/send', [\App\Http\Controllers\EstimateController::class, 'sendToCustomer'])->name('admin.estimates.sendToCustomer');
 
+    Route::get('/admin/appointments', function () {
+        return Inertia::render('Admin/Appointments/Index');
+    })->name('admin.appointments.index');
+
+    Route::get('/admin/appointments/create', function () {
+        return Inertia::render('Admin/Appointments/Create');
+    })->name('admin.appointments.create');
+
     Route::get('/admin/calendar', function () {
         return Inertia::render('Admin/Calendar/Index');
     })->name('admin.calendar.index');

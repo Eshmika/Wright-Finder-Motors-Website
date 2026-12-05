@@ -695,6 +695,8 @@ function doPost(e) {
                     "Tax (7.25%)",
                     "Estimated Total",
                     "Status",
+                    "Technician ID",
+                    "Payment Status",
                 ]);
             }
             aptSheet.appendRow([
@@ -717,6 +719,8 @@ function doPost(e) {
                 data.tax || 0,
                 data.estimatedTotal || 0,
                 data.status || "Pending",
+                data.technicianId || "",
+                data.paymentStatus || "Unpaid",
             ]);
             return ContentService.createTextOutput(
                 JSON.stringify({

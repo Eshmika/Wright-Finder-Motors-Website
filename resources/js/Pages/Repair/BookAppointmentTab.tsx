@@ -1,9 +1,18 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Link } from "@inertiajs/react";
 import axios from "axios";
 import {
     ServiceCategory,
     RepairService,
+    Technician,
+    TechnicianBlockTime,
+    TechnicianDaysOff,
+    RepairAppointment,
+    fetchAllTechnicians,
+    fetchTechnicianBlockTimes,
+    fetchTechnicianDaysOff,
+    fetchAllAppointments,
+    getAvailableTechniciansForSlot,
     expandYearsSold,
     PRESET_CATEGORY_ICONS,
 } from "@/Services/repairService";
@@ -100,6 +109,66 @@ export default function BookAppointmentTab({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [appointmentId, setAppointmentId] = useState<string | null>(null);
+
+    // Technician availability data
+    const [technicians, setTechnicians] = useState<Technician[]>([]);
+    const [blockTimes, setBlockTimes] = useState<TechnicianBlockTime[]>([]);
+    const [daysOff, setDaysOff] = useState<TechnicianDaysOff[]>([]);
+    const [existingAppointments, setExistingAppointments] = useState<
+        RepairAppointment[]
+    >([]);
+
+    useEffect(() => {
+        const loadAvailability = async () => {
+            try {
+                const [techs, blks, offs, apts] = await Promise.all([
+                    fetchAllTechnicians(),
+                    fetchTechnicianBlockTimes(),
+                    fetchTechnicianDaysOff(),
+                    fetchAllAppointments(),
+                ]);
+                setTechnicians(techs);
+                setBlockTimes(blks);
+                setDaysOff(offs);
+                setExistingAppointments(apts);
+            } catch (err) {
+                console.error("Failed to load technician availability:", err);
+            }
+        };
+        loadAvailability();
+    }, []);
+
+    const slotAvailability = useMemo(() => {
+        const map: Record<string, Technician[]> = {};
+        TIME_SLOTS.forEach((slot) => {
+            map[slot] = getAvailableTechniciansForSlot(
+                selectedDate,
+                slot,
+                technicians,
+                blockTimes,
+                daysOff,
+                existingAppointments,
+            );
+        });
+        return map;
+    }, [selectedDate, technicians, blockTimes, daysOff, existingAppointments]);
+
+    useEffect(() => {
+        if (technicians.length === 0) return;
+        const currentAvailable = slotAvailability[selectedTime] || [];
+        if (currentAvailable.length === 0) {
+            const firstAvailable = TIME_SLOTS.find(
+                (s) => (slotAvailability[s] || []).length > 0,
+            );
+            setSelectedTime(firstAvailable || "");
+        }
+    }, [selectedDate, slotAvailability, technicians.length]);
+
+    const assignedTechnician = useMemo(() => {
+        if (!selectedTime) return null;
+        const list = slotAvailability[selectedTime] || [];
+        return list.length > 0 ? list[0] : null;
+    }, [selectedTime, slotAvailability]);
 
     const activeCategories = useMemo(
         () =>
@@ -279,7 +348,15 @@ export default function BookAppointmentTab({
             return;
         }
         if (!selectedDate || !selectedTime) {
-            setSubmitError("Please select an appointment date and time.");
+            setSubmitError(
+                "Please select an available appointment date and time.",
+            );
+            return;
+        }
+        if (technicians.length > 0 && !assignedTechnician) {
+            setSubmitError(
+                "No technician is available for the selected date and time. Please choose another slot.",
+            );
             return;
         }
         if (!fullName.trim() || !phone.trim() || !email.trim()) {
@@ -319,6 +396,7 @@ export default function BookAppointmentTab({
                 discount: Number(discount.toFixed(2)),
                 tax: Number(tax.toFixed(2)),
                 estimatedTotal: Number(estimatedTotal.toFixed(2)),
+                technicianId: assignedTechnician ? assignedTechnician.id : "",
             });
 
             if (res.data?.success) {
@@ -851,20 +929,33 @@ export default function BookAppointmentTab({
                                 <span className="text-vivid-red">*</span>
                             </label>
                             <div className="grid grid-cols-2 gap-2">
-                                {TIME_SLOTS.map((slot) => (
-                                    <button
-                                        key={slot}
-                                        type="button"
-                                        onClick={() => setSelectedTime(slot)}
-                                        className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
-                                            selectedTime === slot
-                                                ? "bg-vivid-red text-white border-vivid-red shadow-sm"
-                                                : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
-                                        }`}
-                                    >
-                                        {slot}
-                                    </button>
-                                ))}
+                                {TIME_SLOTS.map((slot) => {
+                                    const availableCount =
+                                        technicians.length === 0
+                                            ? 1
+                                            : (slotAvailability[slot] || [])
+                                                  .length;
+                                    const isUnavailable = availableCount === 0;
+                                    return (
+                                        <button
+                                            key={slot}
+                                            type="button"
+                                            disabled={isUnavailable}
+                                            onClick={() =>
+                                                setSelectedTime(slot)
+                                            }
+                                            className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition ${
+                                                isUnavailable
+                                                    ? "bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed line-through"
+                                                    : selectedTime === slot
+                                                      ? "bg-vivid-red text-white border-vivid-red shadow-sm cursor-pointer"
+                                                      : "bg-white text-slate-700 border-slate-200 hover:border-slate-300 cursor-pointer"
+                                            }`}
+                                        >
+                                            {slot}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>

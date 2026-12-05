@@ -6,12 +6,17 @@ import {
     Technician,
     TechnicianBlockTime,
     TechnicianDaysOff,
+    RepairAppointment,
+    RepairService,
     fetchAllTechnicians,
     fetchTechnicianBlockTimes,
     fetchTechnicianDaysOff,
+    fetchAllAppointments,
+    fetchAllServices,
     isTechnicianCurrentlyUnavailable,
 } from "@/Services/repairService";
 import { formatDriveImageUrl } from "@/Services/vehicleService";
+import TechnicianScheduleBoard from "./TechnicianScheduleBoard";
 
 const HOUR_OPTIONS = [
     "8:00 AM",
@@ -47,6 +52,8 @@ export default function Index() {
     const [technicians, setTechnicians] = useState<Technician[]>([]);
     const [blockTimes, setBlockTimes] = useState<TechnicianBlockTime[]>([]);
     const [daysOffList, setDaysOffList] = useState<TechnicianDaysOff[]>([]);
+    const [appointments, setAppointments] = useState<RepairAppointment[]>([]);
+    const [services, setServices] = useState<RepairService[]>([]);
     const [loading, setLoading] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 5;
@@ -120,14 +127,18 @@ export default function Index() {
     const loadTechnicians = async () => {
         setLoading(true);
         try {
-            const [list, btList, doList] = await Promise.all([
+            const [list, btList, doList, aptList, srvList] = await Promise.all([
                 fetchAllTechnicians(),
                 fetchTechnicianBlockTimes(),
                 fetchTechnicianDaysOff(),
+                fetchAllAppointments(),
+                fetchAllServices(),
             ]);
             setTechnicians(list);
             setBlockTimes(btList);
             setDaysOffList(doList);
+            setAppointments(aptList);
+            setServices(srvList);
         } catch (err) {
             console.error("Failed to load technicians:", err);
         } finally {
@@ -947,6 +958,15 @@ export default function Index() {
                         )}
                     </div>
                 </div>
+
+                {/* Technician Schedule Board (Week / Month / Day) */}
+                <TechnicianScheduleBoard
+                    technicians={technicians}
+                    blockTimes={blockTimes}
+                    daysOff={daysOffList}
+                    appointments={appointments}
+                    services={services}
+                />
             </div>
 
             {/* Fixed 3-dot Dropdown Menu (rendered outside table so it never clips) */}
