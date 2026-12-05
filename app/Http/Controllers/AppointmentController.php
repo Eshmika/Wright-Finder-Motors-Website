@@ -66,6 +66,7 @@ class AppointmentController extends Controller
             'estimatedTotal' => $request->input('estimatedTotal'),
             'technicianId' => $request->input('technicianId', ''),
             'status' => 'Pending',
+            'paymentStatus' => $request->input('paymentStatus', 'Unpaid'),
             'timestamp' => date('Y-m-d H:i:s') . ' EST',
         ];
 

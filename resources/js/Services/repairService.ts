@@ -63,6 +63,7 @@ export interface RepairAppointment {
     estimatedTotal: string;
     status: string;
     technicianId?: string;
+    paymentStatus?: string;
 }
 
 export interface TechnicianBlockTime {
@@ -629,6 +630,7 @@ export async function fetchAllAppointments(): Promise<RepairAppointment[]> {
             estimatedTotal: r[getIdx("estimated total")]?.trim() || "0",
             status: r[getIdx("status")]?.trim() || "Pending",
             technicianId: r[getIdx("technician id")]?.trim() || "",
+            paymentStatus: r[getIdx("payment status")]?.trim() || "Unpaid",
         }));
     } catch {
         return [];
