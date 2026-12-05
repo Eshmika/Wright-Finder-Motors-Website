@@ -174,6 +174,10 @@ Route::middleware('auth')->group(function () {
         return Inertia::render('Admin/Appointments/Index');
     })->name('admin.appointments.index');
 
+    Route::get('/admin/appointments/create', function () {
+        return Inertia::render('Admin/Appointments/Create');
+    })->name('admin.appointments.create');
+
     Route::get('/admin/calendar', function () {
         return Inertia::render('Admin/Calendar/Index');
     })->name('admin.calendar.index');

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { Head } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 import {
     RepairAppointment,
     RepairService,
@@ -203,8 +203,8 @@ export default function Index() {
                             and final checkout.
                         </p>
                     </div>
-                    <button
-                        type="button"
+                    <Link
+                        href={route("admin.appointments.create")}
                         className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-vivid-red hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-vivid-red/20 transition active:scale-95 cursor-pointer"
                     >
                         <svg
@@ -221,7 +221,7 @@ export default function Index() {
                             />
                         </svg>
                         <span>New Appointment</span>
-                    </button>
+                    </Link>
                 </div>
             }
         >
