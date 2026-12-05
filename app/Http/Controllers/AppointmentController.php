@@ -31,6 +31,7 @@ class AppointmentController extends Controller
             'discount' => 'nullable|numeric|min:0',
             'tax' => 'required|numeric|min:0',
             'estimatedTotal' => 'required|numeric|min:0',
+            'technicianId' => 'nullable|string|max:50',
         ]);
 
         if ($validator->fails()) {
@@ -63,6 +64,7 @@ class AppointmentController extends Controller
             'discount' => $request->input('discount', 0),
             'tax' => $request->input('tax'),
             'estimatedTotal' => $request->input('estimatedTotal'),
+            'technicianId' => $request->input('technicianId', ''),
             'status' => 'Pending',
             'timestamp' => date('Y-m-d H:i:s') . ' EST',
         ];

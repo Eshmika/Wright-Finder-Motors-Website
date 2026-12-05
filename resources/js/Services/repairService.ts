@@ -62,6 +62,7 @@ export interface RepairAppointment {
     tax: string;
     estimatedTotal: string;
     status: string;
+    technicianId?: string;
 }
 
 export interface TechnicianBlockTime {
@@ -86,6 +87,8 @@ export interface Technician {
     email: string;
     scheduleHours: string;
     workingDays: string;
+    breakTime?: string;
+    appointmentDuration?: string;
     status: "Active" | "Inactive" | "Deactivated";
     timestamp?: string;
 }
@@ -446,6 +449,8 @@ export async function fetchAllTechnicians(): Promise<Technician[]> {
         const emailIdx = getIdx("email");
         const scheduleIdx = getIdx("schedule");
         const daysIdx = getIdx("working");
+        const breakIdx = getIdx("break");
+        const durationIdx = getIdx("duration");
         const statusIdx = getIdx("status");
         const tsIdx = getIdx("timestamp");
 
@@ -480,6 +485,9 @@ export async function fetchAllTechnicians(): Promise<Technician[]> {
                 scheduleHours:
                     scheduleIdx !== -1 ? row[scheduleIdx]?.trim() || "" : "",
                 workingDays: daysIdx !== -1 ? row[daysIdx]?.trim() || "" : "",
+                breakTime: breakIdx !== -1 ? row[breakIdx]?.trim() || "" : "",
+                appointmentDuration:
+                    durationIdx !== -1 ? row[durationIdx]?.trim() || "" : "",
                 status,
                 timestamp: tsIdx !== -1 ? row[tsIdx]?.trim() || "" : "",
             });
@@ -620,8 +628,125 @@ export async function fetchAllAppointments(): Promise<RepairAppointment[]> {
             tax: r[getIdx("tax")]?.trim() || "0",
             estimatedTotal: r[getIdx("estimated total")]?.trim() || "0",
             status: r[getIdx("status")]?.trim() || "Pending",
+            technicianId: r[getIdx("technician id")]?.trim() || "",
         }));
     } catch {
         return [];
     }
+}
+
+export function getAvailableTechniciansForSlot(
+    dateStr: string,
+    timeSlot: string,
+    technicians: Technician[],
+    blockTimes: TechnicianBlockTime[],
+    daysOff: TechnicianDaysOff[],
+    appointments: RepairAppointment[],
+): Technician[] {
+    if (!dateStr || !timeSlot) return [];
+    const slotMins = parseTimeToMinutes(timeSlot);
+    if (slotMins === null) return [];
+
+    // Weekday name from YYYY-MM-DD
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dateObj = new Date(y, (m || 1) - 1, d || 1);
+    const weekdayNames = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+    ];
+    const weekday = weekdayNames[dateObj.getDay()].toLowerCase();
+
+    return technicians.filter((tech) => {
+        // 1. Must be Active
+        if ((tech.status || "").toLowerCase() !== "active") return false;
+
+        const techIdLower = tech.id.trim().toLowerCase();
+
+        // 2. Must include weekday in Working Days
+        if (tech.workingDays) {
+            const days = tech.workingDays
+                .split(",")
+                .map((s) => s.trim().toLowerCase());
+            if (!days.includes(weekday)) return false;
+        }
+
+        // 3. Check Set Days Off / Holiday
+        for (const off of daysOff) {
+            if (off.technicianId.trim().toLowerCase() !== techIdLower) continue;
+            if (!off.startDate) continue;
+            if (off.type === "Date Range" && off.endDate) {
+                if (dateStr >= off.startDate && dateStr <= off.endDate) {
+                    return false;
+                }
+            } else if (dateStr === off.startDate) {
+                return false;
+            }
+        }
+
+        // 4. Check Schedule Hours (From <= slot < To)
+        if (tech.scheduleHours && tech.scheduleHours.includes("-")) {
+            const [fromStr, toStr] = tech.scheduleHours.split("-");
+            const fromMins = parseTimeToMinutes(fromStr);
+            const toMins = parseTimeToMinutes(toStr);
+            if (
+                fromMins !== null &&
+                toMins !== null &&
+                (slotMins < fromMins || slotMins >= toMins)
+            ) {
+                return false;
+            }
+        }
+
+        // 5. Check Break Time (not within breakFrom <= slot < breakTo)
+        if (tech.breakTime && tech.breakTime.includes("-")) {
+            const [bFromStr, bToStr] = tech.breakTime.split("-");
+            const bFromMins = parseTimeToMinutes(bFromStr);
+            const bToMins = parseTimeToMinutes(bToStr);
+            if (
+                bFromMins !== null &&
+                bToMins !== null &&
+                slotMins >= bFromMins &&
+                slotMins < bToMins
+            ) {
+                return false;
+            }
+        }
+
+        // 6. Check Technician Block Time
+        for (const blk of blockTimes) {
+            if (blk.technicianId.trim().toLowerCase() !== techIdLower) continue;
+            if (blk.blockDate !== dateStr) continue;
+            const blkFrom = parseTimeToMinutes(blk.fromTime);
+            const blkTo = parseTimeToMinutes(blk.toTime);
+            if (
+                blkFrom !== null &&
+                blkTo !== null &&
+                slotMins >= blkFrom &&
+                slotMins < blkTo
+            ) {
+                return false;
+            }
+        }
+
+        // 7. Check existing non-cancelled appointments for this technician at same date & time
+        for (const apt of appointments) {
+            const aptStatus = (apt.status || "").toLowerCase();
+            if (aptStatus === "cancelled" || aptStatus === "canceled") continue;
+            if (
+                (apt.technicianId || "").trim().toLowerCase() === techIdLower &&
+                apt.appointmentDate === dateStr &&
+                apt.appointmentTime.trim().toLowerCase() ===
+                    timeSlot.trim().toLowerCase()
+            ) {
+                return false;
+            }
+        }
+
+        return true;
+    });
 }
