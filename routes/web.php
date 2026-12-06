@@ -184,6 +184,12 @@ Route::middleware('auth')->group(function () {
         ]);
     })->name('admin.appointments.edit');
 
+    Route::get('/admin/appointments/{id}', function ($id) {
+        return Inertia::render('Admin/Appointments/Show', [
+            'id' => $id,
+        ]);
+    })->name('admin.appointments.show');
+
     Route::post('/admin/appointments/{id}/save', [\App\Http\Controllers\AppointmentController::class, 'saveDetails'])->name('admin.appointments.saveDetails');
     Route::post('/admin/appointments/{id}/send-updated-email', [\App\Http\Controllers\AppointmentController::class, 'sendUpdatedEmail'])->name('admin.appointments.sendUpdatedEmail');
 

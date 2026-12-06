@@ -568,10 +568,13 @@ export default function Index() {
                                             </td>
                                             <td className="py-3.5 px-4">
                                                 <div className="flex items-center justify-center gap-1.5">
-                                                    <button
-                                                        type="button"
+                                                    <Link
+                                                        href={route(
+                                                            "admin.appointments.show",
+                                                            apt.id,
+                                                        )}
                                                         title="View"
-                                                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-dark-purple hover:text-white text-slate-600 transition cursor-pointer"
+                                                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-dark-purple hover:text-white text-slate-600 transition cursor-pointer inline-flex items-center justify-center"
                                                     >
                                                         <svg
                                                             className="w-4 h-4"
@@ -592,7 +595,7 @@ export default function Index() {
                                                                 d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                                                             />
                                                         </svg>
-                                                    </button>
+                                                    </Link>
                                                     <Link
                                                         href={route(
                                                             "admin.appointments.edit",
