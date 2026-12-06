@@ -219,7 +219,10 @@ export default function Create() {
     const allSelectedItems = useMemo(() => {
         const catalogItems = selectedServices.map((s) => ({
             id: s.id,
+            serviceId: s.id,
             name: s.name,
+            description: s.description || "",
+            category: s.category || "General",
             price:
                 typeof s.price === "number"
                     ? s.price
@@ -228,7 +231,10 @@ export default function Create() {
         }));
         const customItems = customServices.map((c) => ({
             id: c.id,
+            serviceId: "",
             name: c.name,
+            description: "",
+            category: "Other",
             price: c.price,
             isCustom: true,
         }));
@@ -470,6 +476,15 @@ export default function Create() {
                 tax: Number(tax.toFixed(2)),
                 estimatedTotal: Number(estimatedTotal.toFixed(2)),
                 technicianId: assignedTechnician ? assignedTechnician.id : "",
+                lineItems: allSelectedItems.map((item) => ({
+                    serviceId: item.serviceId,
+                    serviceName: item.name,
+                    description: item.description,
+                    category: item.category,
+                    qty: 1,
+                    price: Number(item.price.toFixed(2)),
+                    total: Number(item.price.toFixed(2)),
+                })),
             });
 
             if (res.data?.success) {

@@ -722,6 +722,54 @@ function doPost(e) {
                 data.technicianId || "",
                 data.paymentStatus || "Unpaid",
             ]);
+
+            // Also save selected services into many-to-many join table: "Appointment Services"
+            if (Array.isArray(data.lineItems) && data.lineItems.length > 0) {
+                var newAptId = (data.appointmentId || "").toString().trim();
+                var joinSheetAdd = ss.getSheetByName("Appointment Services");
+                if (!joinSheetAdd) {
+                    joinSheetAdd = ss.insertSheet("Appointment Services");
+                }
+                if (joinSheetAdd.getLastRow() === 0) {
+                    joinSheetAdd.appendRow([
+                        "Appointment Service ID",
+                        "Appointment ID",
+                        "Service ID",
+                        "Service Name",
+                        "Description",
+                        "Category",
+                        "Qty",
+                        "Price",
+                        "Total",
+                    ]);
+                }
+                for (var ali = 0; ali < data.lineItems.length; ali++) {
+                    var aItem = data.lineItems[ali];
+                    var aQty = Number(aItem.qty || 1);
+                    var aPrice = Number(aItem.price || 0);
+                    var aTotal = Number(
+                        aItem.total !== undefined ? aItem.total : aQty * aPrice,
+                    );
+                    joinSheetAdd.appendRow([
+                        aItem.id ||
+                            "AS-" +
+                                newAptId +
+                                "-" +
+                                (ali + 1) +
+                                "-" +
+                                new Date().getTime(),
+                        newAptId,
+                        aItem.serviceId || "",
+                        aItem.serviceName || "",
+                        aItem.description || "",
+                        aItem.category || "Other",
+                        aQty,
+                        aPrice,
+                        aTotal,
+                    ]);
+                }
+            }
+
             return ContentService.createTextOutput(
                 JSON.stringify({
                     status: "success",

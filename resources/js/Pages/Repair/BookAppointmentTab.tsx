@@ -397,6 +397,23 @@ export default function BookAppointmentTab({
                 tax: Number(tax.toFixed(2)),
                 estimatedTotal: Number(estimatedTotal.toFixed(2)),
                 technicianId: assignedTechnician ? assignedTechnician.id : "",
+                lineItems: selectedServices.map((s) => {
+                    const p =
+                        typeof s.price === "number"
+                            ? s.price
+                            : parseFloat(
+                                  String(s.price).replace(/[^0-9.]/g, ""),
+                              ) || 0;
+                    return {
+                        serviceId: s.id,
+                        serviceName: s.name,
+                        description: s.description || "",
+                        category: s.category || "General",
+                        qty: 1,
+                        price: Number(p.toFixed(2)),
+                        total: Number(p.toFixed(2)),
+                    };
+                }),
             });
 
             if (res.data?.success) {
@@ -539,7 +556,7 @@ export default function BookAppointmentTab({
                     <div className="flex flex-wrap items-center justify-center gap-3">
                         <button
                             type="button"
-                            onClick={() => window.print()}
+                            onClick={handlePrintDetails}
                             className="px-4 py-2 rounded-xl border border-slate-200 hover:border-dark-purple text-xs font-bold text-dark-purple transition cursor-pointer"
                         >
                             Print Details

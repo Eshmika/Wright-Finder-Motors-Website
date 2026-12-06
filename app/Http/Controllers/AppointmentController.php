@@ -32,6 +32,7 @@ class AppointmentController extends Controller
             'tax' => 'required|numeric|min:0',
             'estimatedTotal' => 'required|numeric|min:0',
             'technicianId' => 'nullable|string|max:50',
+            'lineItems' => 'nullable|array',
         ]);
 
         if ($validator->fails()) {
@@ -67,6 +68,7 @@ class AppointmentController extends Controller
             'technicianId' => $request->input('technicianId', ''),
             'status' => 'Pending',
             'paymentStatus' => $request->input('paymentStatus', 'Unpaid'),
+            'lineItems' => $request->input('lineItems', []),
             'timestamp' => date('Y-m-d H:i:s') . ' EST',
         ];
 
