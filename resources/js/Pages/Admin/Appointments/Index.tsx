@@ -5,9 +5,11 @@ import {
     RepairAppointment,
     RepairService,
     Technician,
+    AppointmentServiceItem,
     fetchAllAppointments,
     fetchAllServices,
     fetchAllTechnicians,
+    fetchAppointmentServices,
 } from "@/Services/repairService";
 
 const STATUS_OPTIONS = [
@@ -22,6 +24,9 @@ export default function Index() {
     const [appointments, setAppointments] = useState<RepairAppointment[]>([]);
     const [services, setServices] = useState<RepairService[]>([]);
     const [technicians, setTechnicians] = useState<Technician[]>([]);
+    const [appointmentServices, setAppointmentServices] = useState<
+        AppointmentServiceItem[]
+    >([]);
     const [loading, setLoading] = useState(true);
 
     // Filters
@@ -38,14 +43,17 @@ export default function Index() {
         const load = async () => {
             setLoading(true);
             try {
-                const [aptList, srvList, techList] = await Promise.all([
-                    fetchAllAppointments(),
-                    fetchAllServices(),
-                    fetchAllTechnicians(),
-                ]);
+                const [aptList, srvList, techList, joinList] =
+                    await Promise.all([
+                        fetchAllAppointments(),
+                        fetchAllServices(),
+                        fetchAllTechnicians(),
+                        fetchAppointmentServices(),
+                    ]);
                 setAppointments(aptList.reverse());
                 setServices(srvList);
                 setTechnicians(techList);
+                setAppointmentServices(joinList);
             } catch (err) {
                 console.error("Failed to load appointments:", err);
             } finally {
@@ -71,14 +79,36 @@ export default function Index() {
         return map;
     }, [technicians]);
 
-    const resolveServices = (raw: string) => {
-        if (!raw) return "N/A";
-        return raw
+    const appointmentServicesMap = useMemo(() => {
+        const map: Record<string, string[]> = {};
+        appointmentServices.forEach((item) => {
+            const key = item.appointmentId.trim().toLowerCase();
+            if (!key || !item.serviceName) return;
+            if (!map[key]) map[key] = [];
+            map[key].push(item.serviceName);
+        });
+        return map;
+    }, [appointmentServices]);
+
+    const resolveServices = (apt: RepairAppointment) => {
+        const joinNames = appointmentServicesMap[apt.id.trim().toLowerCase()];
+        if (joinNames && joinNames.length > 0) {
+            return joinNames.join(", ");
+        }
+        if (!apt.services) return "N/A";
+        return apt.services
             .split(",")
             .map((part) => {
-                const key = part.trim().toLowerCase();
-                return serviceNameMap[key] || part.trim();
+                const cleaned = part.trim();
+                const key = cleaned.toLowerCase();
+                if (serviceNameMap[key]) return serviceNameMap[key];
+                // Strip optional " – $XX.XX" suffix if present
+                const withoutPrice = cleaned.split(/\s+[–-]\s+\$/)[0].trim();
+                return (
+                    serviceNameMap[withoutPrice.toLowerCase()] || withoutPrice
+                );
             })
+            .filter(Boolean)
             .join(", ");
     };
 
@@ -135,9 +165,7 @@ export default function Index() {
                 const matchVehicle = `${a.year} ${a.make} ${a.model}`
                     .toLowerCase()
                     .includes(q);
-                const matchSrv = resolveServices(a.services)
-                    .toLowerCase()
-                    .includes(q);
+                const matchSrv = resolveServices(a).toLowerCase().includes(q);
                 if (
                     !matchId &&
                     !matchName &&
@@ -504,7 +532,7 @@ export default function Index() {
                                                 {apt.model}
                                             </td>
                                             <td className="py-3.5 px-4 text-slate-700 font-medium max-w-[200px]">
-                                                {resolveServices(apt.services)}
+                                                {resolveServices(apt)}
                                             </td>
                                             <td className="py-3.5 px-3 font-semibold text-slate-800 whitespace-nowrap">
                                                 {resolveTechName(
