@@ -42,6 +42,21 @@ export const TECHNICIAN_DAYS_OFF_CSV_URL =
 export const APPOINTMENT_SHEET_CSV_URL =
     "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Appointment";
 
+export const APPOINTMENT_SERVICES_SHEET_CSV_URL =
+    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Appointment%20Services";
+
+export interface AppointmentServiceItem {
+    id: string;
+    appointmentId: string;
+    serviceId: string;
+    serviceName: string;
+    description: string;
+    category: string;
+    qty: number;
+    price: number;
+    total: number;
+}
+
 export interface RepairAppointment {
     id: string;
     timestamp: string;
@@ -64,6 +79,11 @@ export interface RepairAppointment {
     status: string;
     technicianId?: string;
     paymentStatus?: string;
+    serviceNote?: string;
+    amountPaid?: string;
+    lastPaymentDate?: string;
+    lastPaymentMethod?: string;
+    transactionId?: string;
 }
 
 export interface TechnicianBlockTime {
@@ -631,7 +651,69 @@ export async function fetchAllAppointments(): Promise<RepairAppointment[]> {
             status: r[getIdx("status")]?.trim() || "Pending",
             technicianId: r[getIdx("technician id")]?.trim() || "",
             paymentStatus: r[getIdx("payment status")]?.trim() || "Unpaid",
+            serviceNote: r[getIdx("service note")]?.trim() || "",
+            amountPaid: r[getIdx("amount paid")]?.trim() || "0",
+            lastPaymentDate: r[getIdx("last payment date")]?.trim() || "",
+            lastPaymentMethod: r[getIdx("last payment method")]?.trim() || "",
+            transactionId: r[getIdx("transaction id")]?.trim() || "",
         }));
+    } catch {
+        return [];
+    }
+}
+
+export async function fetchAppointmentServices(
+    appointmentId?: string,
+): Promise<AppointmentServiceItem[]> {
+    try {
+        const res = await fetch(APPOINTMENT_SERVICES_SHEET_CSV_URL);
+        if (!res.ok) return [];
+        const text = await res.text();
+        if (text.includes("<html") || !text.trim()) return [];
+        const rows = parseCsv(text);
+        if (rows.length < 2) return [];
+        const headers = rows[0].map((h) => h.trim().toLowerCase());
+        const getIdx = (name: string) =>
+            headers.findIndex((h) => h.includes(name));
+        const items: AppointmentServiceItem[] = rows
+            .slice(1)
+            .map((r, idx) => {
+                const qty = parseFloat(r[getIdx("qty")]?.trim() || "1") || 1;
+                const price =
+                    parseFloat(
+                        (r[getIdx("price")]?.trim() || "0").replace(
+                            /[^0-9.]/g,
+                            "",
+                        ),
+                    ) || 0;
+                const totalRaw = r[getIdx("total")]?.trim();
+                const total = totalRaw
+                    ? parseFloat(totalRaw.replace(/[^0-9.]/g, "")) || qty * price
+                    : qty * price;
+                return {
+                    id:
+                        r[getIdx("appointment service id")]?.trim() ||
+                        `as-${idx}`,
+                    appointmentId: r[getIdx("appointment id")]?.trim() || "",
+                    serviceId: r[getIdx("service id")]?.trim() || "",
+                    serviceName: r[getIdx("service name")]?.trim() || "",
+                    description: r[getIdx("description")]?.trim() || "",
+                    category: r[getIdx("category")]?.trim() || "Other",
+                    qty,
+                    price,
+                    total,
+                };
+            })
+            .filter((item) => item.appointmentId && item.serviceName);
+
+        if (appointmentId) {
+            return items.filter(
+                (i) =>
+                    i.appointmentId.toLowerCase() ===
+                    appointmentId.trim().toLowerCase(),
+            );
+        }
+        return items;
     } catch {
         return [];
     }
