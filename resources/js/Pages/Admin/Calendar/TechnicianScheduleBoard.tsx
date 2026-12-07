@@ -1,10 +1,12 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
     Technician,
     TechnicianBlockTime,
     TechnicianDaysOff,
     RepairAppointment,
     RepairService,
+    AppointmentServiceItem,
+    fetchAppointmentServices,
 } from "@/Services/repairService";
 import { formatDriveImageUrl } from "@/Services/vehicleService";
 
@@ -59,6 +61,16 @@ export default function TechnicianScheduleBoard({
         return d;
     });
 
+    const [appointmentServices, setAppointmentServices] = useState<
+        AppointmentServiceItem[]
+    >([]);
+
+    useEffect(() => {
+        fetchAppointmentServices()
+            .then(setAppointmentServices)
+            .catch(() => {});
+    }, []);
+
     const todayIso = toIsoDate(new Date());
 
     const serviceNameMap = useMemo(() => {
@@ -69,14 +81,35 @@ export default function TechnicianScheduleBoard({
         return map;
     }, [services]);
 
-    const resolveServiceNames = (raw: string) => {
-        if (!raw) return "Appointment";
-        return raw
+    const appointmentServicesMap = useMemo(() => {
+        const map: Record<string, string[]> = {};
+        appointmentServices.forEach((item) => {
+            const key = item.appointmentId.trim().toLowerCase();
+            if (!key || !item.serviceName) return;
+            if (!map[key]) map[key] = [];
+            map[key].push(item.serviceName);
+        });
+        return map;
+    }, [appointmentServices]);
+
+    const resolveServiceNames = (apt: RepairAppointment) => {
+        const joinNames = appointmentServicesMap[apt.id.trim().toLowerCase()];
+        if (joinNames && joinNames.length > 0) {
+            return joinNames.join(", ");
+        }
+        if (!apt.services) return "Appointment";
+        return apt.services
             .split(",")
             .map((part) => {
-                const key = part.trim().toLowerCase();
-                return serviceNameMap[key] || part.trim();
+                const cleaned = part.trim();
+                const key = cleaned.toLowerCase();
+                if (serviceNameMap[key]) return serviceNameMap[key];
+                const withoutPrice = cleaned.split(/\s+[–-]\s+\$/)[0].trim();
+                return (
+                    serviceNameMap[withoutPrice.toLowerCase()] || withoutPrice
+                );
             })
+            .filter(Boolean)
             .join(", ");
     };
 
@@ -254,7 +287,7 @@ export default function TechnicianScheduleBoard({
                 return {
                     time: slot,
                     type: "booked" as const,
-                    label: resolveServiceNames(apt.services),
+                    label: resolveServiceNames(apt),
                     customer: apt.fullName,
                 };
             }
