@@ -357,6 +357,29 @@ class AppointmentController extends Controller
             }
         }
 
+        if ($status === 'Cancelled' && $request->filled('email')) {
+            $emailData = [
+                'appointmentId' => $appointmentId,
+                'fullName' => $request->input('fullName', 'Valued Customer'),
+                'email' => $request->input('email'),
+                'year' => $request->input('year', ''),
+                'make' => $request->input('make', ''),
+                'model' => $request->input('model', ''),
+                'servicesDisplay' => $request->input('servicesDisplay', ''),
+                'appointmentDate' => $request->input('appointmentDate', ''),
+                'appointmentTime' => $request->input('appointmentTime', ''),
+                'serviceLocation' => $request->input('serviceLocation', ''),
+            ];
+            try {
+                Mail::send('emails.appointment-cancelled', ['data' => $emailData], function ($message) use ($emailData) {
+                    $message->to($emailData['email'], $emailData['fullName'])
+                        ->subject('Repair Appointment Cancelled (' . $emailData['appointmentId'] . ') – Wright Finder Motors');
+                });
+            } catch (\Exception $e) {
+                Log::warning('Could not send appointment cancellation email: ' . $e->getMessage());
+            }
+        }
+
         return response()->json([
             'success' => true,
             'status' => $status,

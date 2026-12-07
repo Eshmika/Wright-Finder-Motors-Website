@@ -55,7 +55,18 @@ export default function Index() {
         try {
             const res = await axios.post(
                 route("admin.appointments.updateStatus", confirmAction.apt.id),
-                { status: confirmAction.targetStatus },
+                {
+                    status: confirmAction.targetStatus,
+                    email: confirmAction.apt.email,
+                    fullName: confirmAction.apt.fullName,
+                    year: confirmAction.apt.year,
+                    make: confirmAction.apt.make,
+                    model: confirmAction.apt.model,
+                    servicesDisplay: resolveServices(confirmAction.apt),
+                    appointmentDate: confirmAction.apt.appointmentDate,
+                    appointmentTime: confirmAction.apt.appointmentTime,
+                    serviceLocation: confirmAction.apt.serviceLocation,
+                },
             );
             if (res.data?.success) {
                 setAppointments((prev) =>
