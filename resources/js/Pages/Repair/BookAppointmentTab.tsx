@@ -397,6 +397,23 @@ export default function BookAppointmentTab({
                 tax: Number(tax.toFixed(2)),
                 estimatedTotal: Number(estimatedTotal.toFixed(2)),
                 technicianId: assignedTechnician ? assignedTechnician.id : "",
+                lineItems: selectedServices.map((s) => {
+                    const p =
+                        typeof s.price === "number"
+                            ? s.price
+                            : parseFloat(
+                                  String(s.price).replace(/[^0-9.]/g, ""),
+                              ) || 0;
+                    return {
+                        serviceId: s.id,
+                        serviceName: s.name,
+                        description: s.description || "",
+                        category: s.category || "General",
+                        qty: 1,
+                        price: Number(p.toFixed(2)),
+                        total: Number(p.toFixed(2)),
+                    };
+                }),
             });
 
             if (res.data?.success) {
@@ -413,6 +430,135 @@ export default function BookAppointmentTab({
             );
         } finally {
             setIsSubmitting(false);
+        }
+    };
+
+    const handlePrintDetails = () => {
+        const rowsHtml = selectedServices
+            .map((s, idx) => {
+                const p =
+                    typeof s.price === "number"
+                        ? s.price
+                        : parseFloat(String(s.price).replace(/[^0-9.]/g, "")) ||
+                          0;
+                return `
+                    <tr>
+                        <td style="padding:8px 6px;border-bottom:1px solid #e2e8f0;">${idx + 1}</td>
+                        <td style="padding:8px 6px;border-bottom:1px solid #e2e8f0;">
+                            <div style="font-weight:700;color:#0f172a;">${s.name}</div>
+                            ${s.description ? `<div style="font-size:11px;color:#64748b;">${s.description}</div>` : ""}
+                        </td>
+                        <td style="padding:8px 6px;border-bottom:1px solid #e2e8f0;color:#475569;">${s.category || "General"}</td>
+                        <td style="padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">$${p.toFixed(2)}</td>
+                    </tr>
+                `;
+            })
+            .join("");
+
+        const html = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Appointment Confirmation - ${appointmentId || ""}</title>
+    <style>
+        @page { size: A4 portrait; margin: 14mm; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 0; padding: 0; font-size: 12px; line-height: 1.5; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2e1065; padding-bottom: 14px; margin-bottom: 18px; }
+        .brand { font-size: 22px; font-weight: 800; color: #2e1065; margin: 0; }
+        .sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+        .badge { background: #2e1065; color: #fff; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 12px; display: inline-block; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+        .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #f8fafc; }
+        .card-title { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #2e1065; letter-spacing: 0.05em; margin-bottom: 6px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+        th { text-align: left; padding: 8px 6px; border-bottom: 2px solid #cbd5e1; font-size: 11px; text-transform: uppercase; color: #475569; }
+        .totals { width: 260px; margin-left: auto; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+        .tot-row { display: flex; justify-content: space-between; padding: 4px 0; }
+        .tot-final { display: flex; justify-content: space-between; padding: 8px 10px; margin-top: 6px; background: #f3e8ff; border-radius: 8px; font-size: 15px; font-weight: 800; color: #2e1065; }
+        .footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <div class="brand">Wright Finder Motors</div>
+            <div class="sub">Avon Lake, OH &bull; Service &amp; Repair Appointment Confirmation</div>
+        </div>
+        <div style="text-align:right;">
+            <div class="badge">Booking ID: ${appointmentId || "CONFIRMED"}</div>
+            <div class="sub" style="margin-top:6px;">Payment Status: <strong>Unpaid</strong></div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="card-title">Customer Information</div>
+            <div style="font-weight:700;">${fullName}</div>
+            <div>${phone}</div>
+            <div>${email}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Vehicle Information</div>
+            <div style="font-weight:700;">${year} ${make} ${model}</div>
+            <div>Mileage: ${mileage ? `${mileage} mi` : "—"}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Appointment Details</div>
+            <div><strong>Date:</strong> ${selectedDate}</div>
+            <div><strong>Time:</strong> ${selectedTime}</div>
+            <div><strong>Location:</strong> ${serviceLocation}</div>
+            ${assignedTechnician ? `<div><strong>Technician:</strong> ${assignedTechnician.name}</div>` : ""}
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width:36px;">#</th>
+                <th>Service</th>
+                <th>Category</th>
+                <th style="text-align:right;width:100px;">Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${rowsHtml}
+        </tbody>
+    </table>
+
+    <div class="totals">
+        <div class="tot-row"><span>Subtotal</span><strong>$${subtotal.toFixed(2)}</strong></div>
+        ${appliedCoupon ? `<div class="tot-row" style="color:#047857;"><span>Discount (${appliedCoupon.code} - ${appliedCoupon.discountPercent}%)</span><strong>-$${discount.toFixed(2)}</strong></div>` : ""}
+        <div class="tot-row"><span>Estimated Tax (7.25%)</span><strong>$${tax.toFixed(2)}</strong></div>
+        <div class="tot-final"><span>Estimated Total</span><span>$${estimatedTotal.toFixed(2)}</span></div>
+    </div>
+
+    <div class="footer">
+        Thank you for choosing Wright Finder Motors! Please bring this confirmation to your appointment.
+    </div>
+</body>
+</html>`;
+
+        const iframe = document.createElement("iframe");
+        iframe.style.position = "fixed";
+        iframe.style.right = "0";
+        iframe.style.bottom = "0";
+        iframe.style.width = "0";
+        iframe.style.height = "0";
+        iframe.style.border = "0";
+        document.body.appendChild(iframe);
+
+        const doc = iframe.contentWindow?.document;
+        if (doc) {
+            doc.open();
+            doc.write(html);
+            doc.close();
+            setTimeout(() => {
+                iframe.contentWindow?.focus();
+                iframe.contentWindow?.print();
+                setTimeout(() => {
+                    document.body.removeChild(iframe);
+                }, 1000);
+            }, 150);
         }
     };
 
@@ -539,7 +685,7 @@ export default function BookAppointmentTab({
                     <div className="flex flex-wrap items-center justify-center gap-3">
                         <button
                             type="button"
-                            onClick={() => window.print()}
+                            onClick={handlePrintDetails}
                             className="px-4 py-2 rounded-xl border border-slate-200 hover:border-dark-purple text-xs font-bold text-dark-purple transition cursor-pointer"
                         >
                             Print Details

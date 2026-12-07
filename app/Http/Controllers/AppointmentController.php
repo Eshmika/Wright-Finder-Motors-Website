@@ -32,6 +32,7 @@ class AppointmentController extends Controller
             'tax' => 'required|numeric|min:0',
             'estimatedTotal' => 'required|numeric|min:0',
             'technicianId' => 'nullable|string|max:50',
+            'lineItems' => 'nullable|array',
         ]);
 
         if ($validator->fails()) {
@@ -67,6 +68,7 @@ class AppointmentController extends Controller
             'technicianId' => $request->input('technicianId', ''),
             'status' => 'Pending',
             'paymentStatus' => $request->input('paymentStatus', 'Unpaid'),
+            'lineItems' => $request->input('lineItems', []),
             'timestamp' => date('Y-m-d H:i:s') . ' EST',
         ];
 
@@ -180,6 +182,141 @@ class AppointmentController extends Controller
 
         return Inertia::render('Repair/AppointmentCancelled', [
             'appointmentId' => $appointmentId,
+        ]);
+    }
+
+    public function saveDetails(Request $request, $appointmentId)
+    {
+        $validator = Validator::make($request->all(), [
+            'status' => 'required|string|max:50',
+            'paymentStatus' => 'required|string|max:50',
+            'services' => 'nullable|string|max:3000',
+            'subtotal' => 'required|numeric|min:0',
+            'couponCode' => 'nullable|string|max:50',
+            'discount' => 'nullable|numeric|min:0',
+            'tax' => 'required|numeric|min:0',
+            'estimatedTotal' => 'required|numeric|min:0',
+            'serviceNote' => 'nullable|string|max:2000',
+            'amountPaid' => 'nullable|numeric|min:0',
+            'lastPaymentDate' => 'nullable|string|max:50',
+            'lastPaymentMethod' => 'nullable|string|max:50',
+            'transactionId' => 'nullable|string|max:150',
+            'lineItems' => 'nullable|array',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $scriptUrl = config('services.google.apps_script_url')
+            ?: env('GOOGLE_APPS_SCRIPT_URL');
+
+        if ($scriptUrl) {
+            try {
+                Http::withoutVerifying()
+                    ->timeout(25)
+                    ->withOptions(['allow_redirects' => true])
+                    ->post($scriptUrl, [
+                        'action' => 'saveAppointmentDetails',
+                        'sheet' => 'Appointment',
+                        'appointmentId' => $appointmentId,
+                        'status' => $request->input('status'),
+                        'paymentStatus' => $request->input('paymentStatus'),
+                        'services' => $request->input('services', ''),
+                        'subtotal' => $request->input('subtotal', 0),
+                        'couponCode' => $request->input('couponCode', ''),
+                        'discount' => $request->input('discount', 0),
+                        'tax' => $request->input('tax', 0),
+                        'estimatedTotal' => $request->input('estimatedTotal', 0),
+                        'serviceNote' => $request->input('serviceNote', ''),
+                        'amountPaid' => $request->input('amountPaid', 0),
+                        'lastPaymentDate' => $request->input('lastPaymentDate', ''),
+                        'lastPaymentMethod' => $request->input('lastPaymentMethod', ''),
+                        'transactionId' => $request->input('transactionId', ''),
+                        'lineItems' => $request->input('lineItems', []),
+                    ]);
+            } catch (\Exception $e) {
+                Log::warning('Could not save appointment details to Google Apps Script: ' . $e->getMessage());
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to sync with Google Sheets.',
+                ], 500);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Appointment details saved successfully.',
+        ]);
+    }
+
+    public function sendUpdatedEmail(Request $request, $appointmentId)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|max:150',
+            'fullName' => 'required|string|max:150',
+            'phone' => 'nullable|string|max:50',
+            'year' => 'nullable|string|max:20',
+            'make' => 'nullable|string|max:100',
+            'model' => 'nullable|string|max:100',
+            'mileage' => 'nullable|string|max:50',
+            'appointmentDate' => 'nullable|string|max:30',
+            'appointmentTime' => 'nullable|string|max:30',
+            'serviceLocation' => 'nullable|string|max:100',
+            'servicesDisplay' => 'nullable|string|max:3000',
+            'subtotal' => 'nullable|numeric|min:0',
+            'couponCode' => 'nullable|string|max:50',
+            'discount' => 'nullable|numeric|min:0',
+            'tax' => 'nullable|numeric|min:0',
+            'estimatedTotal' => 'nullable|numeric|min:0',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $data = [
+            'appointmentId' => $appointmentId,
+            'fullName' => $request->input('fullName'),
+            'phone' => $request->input('phone', ''),
+            'email' => $request->input('email'),
+            'year' => $request->input('year', ''),
+            'make' => $request->input('make', ''),
+            'model' => $request->input('model', ''),
+            'mileage' => $request->input('mileage', ''),
+            'appointmentDate' => $request->input('appointmentDate', ''),
+            'appointmentTime' => $request->input('appointmentTime', ''),
+            'serviceLocation' => $request->input('serviceLocation', ''),
+            'servicesDisplay' => $request->input('servicesDisplay', ''),
+            'subtotal' => $request->input('subtotal', 0),
+            'couponCode' => $request->input('couponCode', ''),
+            'discount' => $request->input('discount', 0),
+            'tax' => $request->input('tax', 0),
+            'estimatedTotal' => $request->input('estimatedTotal', 0),
+        ];
+
+        try {
+            Mail::send('emails.appointment-user', ['data' => $data], function ($message) use ($data) {
+                $message->to($data['email'], $data['fullName'])
+                    ->subject('Updated Repair Appointment Details (' . $data['appointmentId'] . ') – Wright Finder Motors');
+            });
+        } catch (\Exception $e) {
+            Log::warning('Could not send updated appointment email: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Could not send email: ' . $e->getMessage(),
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Updated appointment email sent to ' . $data['email'],
         ]);
     }
 }

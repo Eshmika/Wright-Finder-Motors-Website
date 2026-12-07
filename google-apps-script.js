@@ -722,6 +722,54 @@ function doPost(e) {
                 data.technicianId || "",
                 data.paymentStatus || "Unpaid",
             ]);
+
+            // Also save selected services into many-to-many join table: "Appointment Services"
+            if (Array.isArray(data.lineItems) && data.lineItems.length > 0) {
+                var newAptId = (data.appointmentId || "").toString().trim();
+                var joinSheetAdd = ss.getSheetByName("Appointment Services");
+                if (!joinSheetAdd) {
+                    joinSheetAdd = ss.insertSheet("Appointment Services");
+                }
+                if (joinSheetAdd.getLastRow() === 0) {
+                    joinSheetAdd.appendRow([
+                        "Appointment Service ID",
+                        "Appointment ID",
+                        "Service ID",
+                        "Service Name",
+                        "Description",
+                        "Category",
+                        "Qty",
+                        "Price",
+                        "Total",
+                    ]);
+                }
+                for (var ali = 0; ali < data.lineItems.length; ali++) {
+                    var aItem = data.lineItems[ali];
+                    var aQty = Number(aItem.qty || 1);
+                    var aPrice = Number(aItem.price || 0);
+                    var aTotal = Number(
+                        aItem.total !== undefined ? aItem.total : aQty * aPrice,
+                    );
+                    joinSheetAdd.appendRow([
+                        aItem.id ||
+                            "AS-" +
+                                newAptId +
+                                "-" +
+                                (ali + 1) +
+                                "-" +
+                                new Date().getTime(),
+                        newAptId,
+                        aItem.serviceId || "",
+                        aItem.serviceName || "",
+                        aItem.description || "",
+                        aItem.category || "Other",
+                        aQty,
+                        aPrice,
+                        aTotal,
+                    ]);
+                }
+            }
+
             return ContentService.createTextOutput(
                 JSON.stringify({
                     status: "success",
@@ -801,6 +849,202 @@ function doPost(e) {
                 JSON.stringify({
                     status: "success",
                     message: "Appointment updated.",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        // Action: SAVE APPOINTMENT DETAILS & CHECKOUT (Appointment tab + Appointment Services join table)
+        if (data.action === "saveAppointmentDetails") {
+            var aptSheet = ss.getSheetByName("Appointment");
+            var targetAptId = (data.appointmentId || "").toString().trim();
+            if (aptSheet && aptSheet.getLastRow() >= 2 && targetAptId) {
+                var aLastCol = aptSheet.getLastColumn();
+                var aHeadersRaw = aptSheet
+                    .getRange(1, 1, 1, aLastCol)
+                    .getValues()[0];
+                var aHeaders = aHeadersRaw.map(function (h) {
+                    return h.toString().trim().toLowerCase();
+                });
+
+                var ensureAptCol = function (headerName) {
+                    var idx = aHeaders.indexOf(headerName.toLowerCase());
+                    if (idx !== -1) return idx + 1;
+                    aLastCol++;
+                    aptSheet.getRange(1, aLastCol).setValue(headerName);
+                    aHeaders.push(headerName.toLowerCase());
+                    return aLastCol;
+                };
+
+                var aIdCol = aHeaders.indexOf("appointment id") + 1;
+                if (aIdCol > 0) {
+                    var aLastRow = aptSheet.getLastRow();
+                    var aVals = aptSheet
+                        .getRange(2, aIdCol, aLastRow - 1, 1)
+                        .getValues();
+                    for (var ar = 0; ar < aVals.length; ar++) {
+                        if (
+                            aVals[ar][0] &&
+                            aVals[ar][0].toString().trim().toLowerCase() ===
+                                targetAptId.toLowerCase()
+                        ) {
+                            var rowNum = ar + 2;
+                            if (data.status !== undefined)
+                                aptSheet
+                                    .getRange(rowNum, ensureAptCol("Status"))
+                                    .setValue(data.status);
+                            if (data.paymentStatus !== undefined)
+                                aptSheet
+                                    .getRange(
+                                        rowNum,
+                                        ensureAptCol("Payment Status"),
+                                    )
+                                    .setValue(data.paymentStatus);
+                            if (data.services !== undefined)
+                                aptSheet
+                                    .getRange(rowNum, ensureAptCol("Services"))
+                                    .setValue(data.services);
+                            if (data.subtotal !== undefined)
+                                aptSheet
+                                    .getRange(rowNum, ensureAptCol("Subtotal"))
+                                    .setValue(data.subtotal);
+                            if (data.couponCode !== undefined)
+                                aptSheet
+                                    .getRange(
+                                        rowNum,
+                                        ensureAptCol("Coupon Code"),
+                                    )
+                                    .setValue(data.couponCode);
+                            if (data.discount !== undefined)
+                                aptSheet
+                                    .getRange(rowNum, ensureAptCol("Discount"))
+                                    .setValue(data.discount);
+                            if (data.tax !== undefined) {
+                                var taxIdx = aHeaders.indexOf("tax (7.25%)");
+                                if (taxIdx === -1)
+                                    taxIdx = aHeaders.indexOf("tax");
+                                var taxCol =
+                                    taxIdx !== -1
+                                        ? taxIdx + 1
+                                        : ensureAptCol("Tax (7.25%)");
+                                aptSheet
+                                    .getRange(rowNum, taxCol)
+                                    .setValue(data.tax);
+                            }
+                            if (data.estimatedTotal !== undefined)
+                                aptSheet
+                                    .getRange(
+                                        rowNum,
+                                        ensureAptCol("Estimated Total"),
+                                    )
+                                    .setValue(data.estimatedTotal);
+                            if (data.serviceNote !== undefined)
+                                aptSheet
+                                    .getRange(
+                                        rowNum,
+                                        ensureAptCol("Service Note"),
+                                    )
+                                    .setValue(data.serviceNote);
+                            if (data.amountPaid !== undefined)
+                                aptSheet
+                                    .getRange(
+                                        rowNum,
+                                        ensureAptCol("Amount Paid"),
+                                    )
+                                    .setValue(data.amountPaid);
+                            if (data.lastPaymentDate !== undefined)
+                                aptSheet
+                                    .getRange(
+                                        rowNum,
+                                        ensureAptCol("Last Payment Date"),
+                                    )
+                                    .setValue(data.lastPaymentDate);
+                            if (data.lastPaymentMethod !== undefined)
+                                aptSheet
+                                    .getRange(
+                                        rowNum,
+                                        ensureAptCol("Last Payment Method"),
+                                    )
+                                    .setValue(data.lastPaymentMethod);
+                            if (data.transactionId !== undefined)
+                                aptSheet
+                                    .getRange(
+                                        rowNum,
+                                        ensureAptCol("Transaction ID"),
+                                    )
+                                    .setValue(data.transactionId);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Sync many-to-many join table: "Appointment Services"
+            if (Array.isArray(data.lineItems) && targetAptId) {
+                var joinSheet = ss.getSheetByName("Appointment Services");
+                if (!joinSheet) {
+                    joinSheet = ss.insertSheet("Appointment Services");
+                }
+                if (joinSheet.getLastRow() === 0) {
+                    joinSheet.appendRow([
+                        "Appointment Service ID",
+                        "Appointment ID",
+                        "Service ID",
+                        "Service Name",
+                        "Description",
+                        "Category",
+                        "Qty",
+                        "Price",
+                        "Total",
+                    ]);
+                }
+                // Remove existing rows for this Appointment ID (bottom-up)
+                var jLastRow = joinSheet.getLastRow();
+                if (jLastRow >= 2) {
+                    var jVals = joinSheet
+                        .getRange(2, 2, jLastRow - 1, 1)
+                        .getValues();
+                    for (var jr = jVals.length - 1; jr >= 0; jr--) {
+                        if (
+                            jVals[jr][0] &&
+                            jVals[jr][0].toString().trim().toLowerCase() ===
+                                targetAptId.toLowerCase()
+                        ) {
+                            joinSheet.deleteRow(jr + 2);
+                        }
+                    }
+                }
+                // Append updated line items
+                for (var li = 0; li < data.lineItems.length; li++) {
+                    var item = data.lineItems[li];
+                    var qty = Number(item.qty || 1);
+                    var price = Number(item.price || 0);
+                    var total = Number(
+                        item.total !== undefined ? item.total : qty * price,
+                    );
+                    joinSheet.appendRow([
+                        item.id ||
+                            "AS-" +
+                                targetAptId +
+                                "-" +
+                                (li + 1) +
+                                "-" +
+                                new Date().getTime(),
+                        targetAptId,
+                        item.serviceId || "",
+                        item.serviceName || "",
+                        item.description || "",
+                        item.category || "Other",
+                        qty,
+                        price,
+                        total,
+                    ]);
+                }
+            }
+
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    message: "Appointment details and services saved.",
                 }),
             ).setMimeType(ContentService.MimeType.JSON);
         }
