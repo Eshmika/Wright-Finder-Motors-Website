@@ -319,4 +319,71 @@ class AppointmentController extends Controller
             'message' => 'Updated appointment email sent to ' . $data['email'],
         ]);
     }
+
+    public function updateStatus(Request $request, $appointmentId)
+    {
+        $validator = Validator::make($request->all(), [
+            'status' => 'required|string|in:Pending,Confirmed,Rescheduled,Completed,Cancelled',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $status = $request->input('status');
+        $scriptUrl = config('services.google.apps_script_url')
+            ?: env('GOOGLE_APPS_SCRIPT_URL');
+
+        if ($scriptUrl) {
+            try {
+                Http::withoutVerifying()
+                    ->timeout(25)
+                    ->withOptions(['allow_redirects' => true])
+                    ->post($scriptUrl, [
+                        'action' => 'updateAppointmentStatus',
+                        'sheet' => 'Appointment',
+                        'appointmentId' => $appointmentId,
+                        'status' => $status,
+                    ]);
+            } catch (\Exception $e) {
+                Log::warning('Could not update appointment status in Google Apps Script: ' . $e->getMessage());
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to sync status with Google Sheets.',
+                ], 500);
+            }
+        }
+
+        if ($status === 'Cancelled' && $request->filled('email')) {
+            $emailData = [
+                'appointmentId' => $appointmentId,
+                'fullName' => $request->input('fullName', 'Valued Customer'),
+                'email' => $request->input('email'),
+                'year' => $request->input('year', ''),
+                'make' => $request->input('make', ''),
+                'model' => $request->input('model', ''),
+                'servicesDisplay' => $request->input('servicesDisplay', ''),
+                'appointmentDate' => $request->input('appointmentDate', ''),
+                'appointmentTime' => $request->input('appointmentTime', ''),
+                'serviceLocation' => $request->input('serviceLocation', ''),
+            ];
+            try {
+                Mail::send('emails.appointment-cancelled', ['data' => $emailData], function ($message) use ($emailData) {
+                    $message->to($emailData['email'], $emailData['fullName'])
+                        ->subject('Repair Appointment Cancelled (' . $emailData['appointmentId'] . ') – Wright Finder Motors');
+                });
+            } catch (\Exception $e) {
+                Log::warning('Could not send appointment cancellation email: ' . $e->getMessage());
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'status' => $status,
+            'message' => 'Appointment status updated to ' . $status . '.',
+        ]);
+    }
 }

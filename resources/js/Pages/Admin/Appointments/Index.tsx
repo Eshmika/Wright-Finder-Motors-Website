@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link } from "@inertiajs/react";
+import axios from "axios";
 import {
     RepairAppointment,
     RepairService,
@@ -38,6 +39,58 @@ export default function Index() {
     // Pagination (10 rows)
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
+
+    // Creative confirmation modal state for Complete / Cancel
+    const [confirmAction, setConfirmAction] = useState<{
+        apt: RepairAppointment;
+        targetStatus: "Completed" | "Cancelled";
+    } | null>(null);
+    const [updatingStatus, setUpdatingStatus] = useState(false);
+    const [statusError, setStatusError] = useState<string | null>(null);
+
+    const handleConfirmStatusUpdate = async () => {
+        if (!confirmAction) return;
+        setUpdatingStatus(true);
+        setStatusError(null);
+        try {
+            const res = await axios.post(
+                route("admin.appointments.updateStatus", confirmAction.apt.id),
+                {
+                    status: confirmAction.targetStatus,
+                    email: confirmAction.apt.email,
+                    fullName: confirmAction.apt.fullName,
+                    year: confirmAction.apt.year,
+                    make: confirmAction.apt.make,
+                    model: confirmAction.apt.model,
+                    servicesDisplay: resolveServices(confirmAction.apt),
+                    appointmentDate: confirmAction.apt.appointmentDate,
+                    appointmentTime: confirmAction.apt.appointmentTime,
+                    serviceLocation: confirmAction.apt.serviceLocation,
+                },
+            );
+            if (res.data?.success) {
+                setAppointments((prev) =>
+                    prev.map((a) =>
+                        a.id === confirmAction.apt.id
+                            ? { ...a, status: confirmAction.targetStatus }
+                            : a,
+                    ),
+                );
+                setConfirmAction(null);
+            } else {
+                setStatusError(
+                    res.data?.message || "Failed to update appointment status.",
+                );
+            }
+        } catch (err: any) {
+            setStatusError(
+                err?.response?.data?.message ||
+                    "Error updating appointment status.",
+            );
+        } finally {
+            setUpdatingStatus(false);
+        }
+    };
 
     useEffect(() => {
         const load = async () => {
@@ -640,6 +693,16 @@ export default function Index() {
                                                     <button
                                                         type="button"
                                                         title="Complete"
+                                                        onClick={() => {
+                                                            setStatusError(
+                                                                null,
+                                                            );
+                                                            setConfirmAction({
+                                                                apt,
+                                                                targetStatus:
+                                                                    "Completed",
+                                                            });
+                                                        }}
                                                         className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 transition cursor-pointer"
                                                     >
                                                         <svg
@@ -661,6 +724,16 @@ export default function Index() {
                                                     <button
                                                         type="button"
                                                         title="Cancel"
+                                                        onClick={() => {
+                                                            setStatusError(
+                                                                null,
+                                                            );
+                                                            setConfirmAction({
+                                                                apt,
+                                                                targetStatus:
+                                                                    "Cancelled",
+                                                            });
+                                                        }}
                                                         className="p-1.5 rounded-lg bg-red-50 hover:bg-vivid-red hover:text-white text-vivid-red transition cursor-pointer"
                                                     >
                                                         <svg
@@ -759,6 +832,148 @@ export default function Index() {
                     </div>
                 </div>
             </div>
+
+            {/* Creative Confirmation Modal for Complete / Cancel */}
+            {confirmAction && (
+                <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden animate-fade-in">
+                        <div
+                            className={`px-6 py-5 text-white flex items-center gap-3.5 ${
+                                confirmAction.targetStatus === "Completed"
+                                    ? "bg-gradient-to-r from-emerald-600 to-teal-600"
+                                    : "bg-gradient-to-r from-vivid-red to-rose-700"
+                            }`}
+                        >
+                            <div className="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                                {confirmAction.targetStatus === "Completed" ? (
+                                    <svg
+                                        className="w-6 h-6 text-white"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        strokeWidth={2.5}
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            d="M5 13l4 4L19 7"
+                                        />
+                                    </svg>
+                                ) : (
+                                    <svg
+                                        className="w-6 h-6 text-white"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        strokeWidth={2.5}
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                                        />
+                                    </svg>
+                                )}
+                            </div>
+                            <div>
+                                <h3 className="text-base font-extrabold tracking-tight">
+                                    {confirmAction.targetStatus === "Completed"
+                                        ? "Mark Appointment Completed?"
+                                        : "Cancel This Appointment?"}
+                                </h3>
+                                <p className="text-xs text-white/85 mt-0.5">
+                                    {confirmAction.targetStatus === "Completed"
+                                        ? "This will update the appointment status to Completed in Google Sheets."
+                                        : "This will mark the appointment as Cancelled and free up the technician slot."}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="p-6 space-y-4">
+                            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-slate-500 font-semibold">
+                                        Booking ID
+                                    </span>
+                                    <span className="font-extrabold text-dark-purple">
+                                        {confirmAction.apt.id}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-slate-500 font-semibold">
+                                        Customer
+                                    </span>
+                                    <span className="font-bold text-slate-900">
+                                        {confirmAction.apt.fullName}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-slate-500 font-semibold">
+                                        Vehicle
+                                    </span>
+                                    <span className="font-semibold text-slate-800">
+                                        {confirmAction.apt.year}{" "}
+                                        {confirmAction.apt.make}{" "}
+                                        {confirmAction.apt.model}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-slate-500 font-semibold">
+                                        Schedule
+                                    </span>
+                                    <span className="font-semibold text-slate-800">
+                                        {confirmAction.apt.appointmentDate} •{" "}
+                                        {confirmAction.apt.appointmentTime}
+                                    </span>
+                                </div>
+                                <div className="pt-1 border-t border-slate-200">
+                                    <span className="text-slate-500 font-semibold block mb-0.5">
+                                        Services
+                                    </span>
+                                    <span className="font-semibold text-slate-800">
+                                        {resolveServices(confirmAction.apt)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {statusError && (
+                                <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-vivid-red">
+                                    {statusError}
+                                </div>
+                            )}
+
+                            <div className="flex items-center justify-end gap-2.5 pt-1">
+                                <button
+                                    type="button"
+                                    disabled={updatingStatus}
+                                    onClick={() => setConfirmAction(null)}
+                                    className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer"
+                                >
+                                    Keep Current Status
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={updatingStatus}
+                                    onClick={handleConfirmStatusUpdate}
+                                    className={`px-5 py-2.5 rounded-xl text-white text-xs font-bold shadow-md transition disabled:opacity-50 cursor-pointer ${
+                                        confirmAction.targetStatus ===
+                                        "Completed"
+                                            ? "bg-emerald-600 hover:bg-emerald-700"
+                                            : "bg-vivid-red hover:bg-rose-700"
+                                    }`}
+                                >
+                                    {updatingStatus
+                                        ? "Updating..."
+                                        : confirmAction.targetStatus ===
+                                            "Completed"
+                                          ? "✓ Yes, Mark Completed"
+                                          : "✕ Yes, Cancel Appointment"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </AuthenticatedLayout>
     );
 }

@@ -1,4 +1,42 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+
+function computeFingerprintHash(input: string): string {
+    let hash = 2166136261;
+    for (let i = 0; i < input.length; i++) {
+        hash ^= input.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+    return `FP-${(hash >>> 0).toString(16).toUpperCase().padStart(8, "0")}`;
+}
+
+function collectClientFingerprint() {
+    if (typeof window === "undefined") {
+        return {
+            hash: "",
+            timezone: "",
+            screen: "",
+            language: "",
+            platform: "",
+            webdriver: false,
+        };
+    }
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const scr = `${window.screen?.width || 0}x${window.screen?.height || 0} (${window.screen?.colorDepth || 0}-bit)`;
+    const lang = navigator.language || "";
+    const plat = navigator.platform || "";
+    const ua = navigator.userAgent || "";
+    const cores = navigator.hardwareConcurrency || 0;
+    const webdriver = Boolean((navigator as any).webdriver);
+    const raw = `${ua}|${lang}|${scr}|${tz}|${cores}|${plat}|${webdriver}`;
+    return {
+        hash: computeFingerprintHash(raw),
+        timezone: tz,
+        screen: scr,
+        language: lang,
+        platform: plat,
+        webdriver,
+    };
+}
 
 const formatPhoneNumber = (value: string): string => {
     // Keep only numbers up to standard 10-digit US format (XXX) XXX-XXXX
@@ -33,6 +71,10 @@ export default function ContactContentSection() {
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    // Spam detection: honeypot & form-load timestamp
+    const [honeypot, setHoneypot] = useState("");
+    const formLoadedAt = useRef<number>(Date.now());
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const formatted = formatPhoneNumber(e.target.value);
@@ -71,15 +113,21 @@ export default function ContactContentSection() {
         setErrorMessage(null);
 
         try {
+            const fingerprint = collectClientFingerprint();
             const payload = {
                 ...formData,
                 car_id: inquiryVehicle?.id || null,
                 car_title: inquiryVehicle?.title || null,
+                website: honeypot,
+                form_fill_ms: Date.now() - formLoadedAt.current,
+                fingerprint,
             };
 
             await window.axios.post("/contact", payload);
 
             setIsSubmitted(true);
+            setHoneypot("");
+            formLoadedAt.current = Date.now();
             setFormData({
                 name: "",
                 email: "",
@@ -352,8 +400,37 @@ export default function ContactContentSection() {
                             ) : (
                                 <form
                                     onSubmit={handleSubmit}
-                                    className="space-y-5"
+                                    className="space-y-5 relative"
                                 >
+                                    {/* Honeypot field for bot/spam detection (hidden from human users) */}
+                                    <div
+                                        aria-hidden="true"
+                                        style={{
+                                            position: "absolute",
+                                            left: "-9999px",
+                                            top: "auto",
+                                            width: "1px",
+                                            height: "1px",
+                                            overflow: "hidden",
+                                            opacity: 0,
+                                            pointerEvents: "none",
+                                        }}
+                                    >
+                                        <label htmlFor="contact-website">
+                                            Website
+                                        </label>
+                                        <input
+                                            id="contact-website"
+                                            name="website"
+                                            type="text"
+                                            tabIndex={-1}
+                                            autoComplete="off"
+                                            value={honeypot}
+                                            onChange={(e) =>
+                                                setHoneypot(e.target.value)
+                                            }
+                                        />
+                                    </div>
                                     {errorMessage && (
                                         <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium flex items-center gap-2">
                                             <svg
