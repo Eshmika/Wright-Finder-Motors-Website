@@ -147,12 +147,59 @@
                             </table>
 
                             <!-- Message Section -->
-                            <div style="margin-bottom: 28px;">
+                            <div style="margin-bottom: 24px;">
                                 <h4 style="margin: 0 0 10px 0; color: #170a3d; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;">
                                     Message Content
                                 </h4>
                                 <div style="background-color: #ffffff; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 18px 20px; font-size: 14px; line-height: 1.7; color: #1e293b; white-space: pre-wrap;">{{ $data['message'] }}</div>
                             </div>
+
+                            @if(!empty($data['security']))
+                            <!-- Spam & Fingerprint Detection Card -->
+                            <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: {{ !empty($data['security']['is_spam']) ? '#fff1f2' : '#f0fdf4' }}; border: 1px solid {{ !empty($data['security']['is_spam']) ? '#fecdd3' : '#bbf7d0' }}; border-radius: 14px; margin-bottom: 24px;">
+                                <tr>
+                                    <td style="padding: 18px 20px;">
+                                        <h4 style="margin: 0 0 12px 0; color: {{ !empty($data['security']['is_spam']) ? '#be123c' : '#166534' }}; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;">
+                                            Spam &amp; Fingerprint Detection — {{ $data['security']['status'] ?? 'Unknown' }}
+                                        </h4>
+                                        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="font-size: 12px; color: #334155;">
+                                            <tr>
+                                                <td style="padding: 4px 0; color: #64748b; width: 35%; font-weight: 600;">Honeypot Check:</td>
+                                                <td style="padding: 4px 0; font-weight: 700; color: {{ ($data['security']['honeypot'] ?? '') === 'Triggered' ? '#be123c' : '#166534' }};">{{ $data['security']['honeypot'] ?? 'N/A' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Detection Flags:</td>
+                                                <td style="padding: 4px 0; font-weight: 600; color: #0f172a;">{{ $data['security']['reasons'] ?? 'None' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Form Fill Time:</td>
+                                                <td style="padding: 4px 0; font-weight: 600; color: #0f172a;">{{ $data['security']['form_fill_time'] ?? 'N/A' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Fingerprint ID:</td>
+                                                <td style="padding: 4px 0; font-family: monospace; font-weight: 700; color: #170a3d;">{{ $data['security']['fingerprint_hash'] ?? 'N/A' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">IP Address:</td>
+                                                <td style="padding: 4px 0; font-family: monospace; color: #0f172a;">{{ $data['security']['ip_address'] ?? 'Unknown' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Timezone / Screen:</td>
+                                                <td style="padding: 4px 0; color: #0f172a;">{{ $data['security']['timezone'] ?? 'N/A' }} &bull; {{ $data['security']['screen'] ?? 'N/A' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Platform / Lang:</td>
+                                                <td style="padding: 4px 0; color: #0f172a;">{{ $data['security']['platform'] ?? 'N/A' }} &bull; {{ $data['security']['language'] ?? 'N/A' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">WebDriver (Bot):</td>
+                                                <td style="padding: 4px 0; font-weight: 600; color: #0f172a;">{{ $data['security']['webdriver'] ?? 'No' }}</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                            @endif
 
                             <!-- Fast Action CTA -->
                             <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
