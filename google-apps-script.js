@@ -779,10 +779,11 @@ function doPost(e) {
             ).setMimeType(ContentService.MimeType.JSON);
         }
 
-        // Action: UPDATE APPOINTMENT OR STATUS
+        // Action: UPDATE APPOINTMENT OR STATUS OR RESCHEDULE
         if (
             data.action === "updateAppointment" ||
-            data.action === "updateAppointmentStatus"
+            data.action === "updateAppointmentStatus" ||
+            data.action === "rescheduleAppointment"
         ) {
             var aptSheet = ss.getSheetByName("Appointment");
             if (aptSheet && aptSheet.getLastRow() >= 2) {
@@ -815,6 +816,35 @@ function doPost(e) {
                                     aptSheet
                                         .getRange(rowNum, stCol)
                                         .setValue(data.status || "Cancelled");
+                            } else if (
+                                data.action === "rescheduleAppointment"
+                            ) {
+                                var rDtCol =
+                                    aHeaders.indexOf("appointment date") + 1;
+                                var rTmCol =
+                                    aHeaders.indexOf("appointment time") + 1;
+                                var rTechCol =
+                                    aHeaders.indexOf("technician id") + 1;
+                                var rStCol = aHeaders.indexOf("status") + 1;
+                                if (rDtCol > 0 && data.appointmentDate)
+                                    aptSheet
+                                        .getRange(rowNum, rDtCol)
+                                        .setValue(data.appointmentDate);
+                                if (rTmCol > 0 && data.appointmentTime)
+                                    aptSheet
+                                        .getRange(rowNum, rTmCol)
+                                        .setValue(data.appointmentTime);
+                                if (
+                                    rTechCol > 0 &&
+                                    data.technicianId !== undefined
+                                )
+                                    aptSheet
+                                        .getRange(rowNum, rTechCol)
+                                        .setValue(data.technicianId || "");
+                                if (rStCol > 0)
+                                    aptSheet
+                                        .getRange(rowNum, rStCol)
+                                        .setValue(data.status || "Rescheduled");
                             } else {
                                 var dtCol =
                                     aHeaders.indexOf("appointment date") + 1;

@@ -192,6 +192,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/admin/appointments/{id}/save', [\App\Http\Controllers\AppointmentController::class, 'saveDetails'])->name('admin.appointments.saveDetails');
     Route::post('/admin/appointments/{id}/status', [\App\Http\Controllers\AppointmentController::class, 'updateStatus'])->name('admin.appointments.updateStatus');
+    Route::post('/admin/appointments/{id}/reschedule', [\App\Http\Controllers\AppointmentController::class, 'reschedule'])->name('admin.appointments.reschedule');
     Route::post('/admin/appointments/{id}/send-updated-email', [\App\Http\Controllers\AppointmentController::class, 'sendUpdatedEmail'])->name('admin.appointments.sendUpdatedEmail');
 
     Route::get('/admin/calendar', function () {

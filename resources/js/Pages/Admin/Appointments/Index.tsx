@@ -6,12 +6,45 @@ import {
     RepairAppointment,
     RepairService,
     Technician,
+    TechnicianBlockTime,
+    TechnicianDaysOff,
     AppointmentServiceItem,
     fetchAllAppointments,
     fetchAllServices,
     fetchAllTechnicians,
+    fetchTechnicianBlockTimes,
+    fetchTechnicianDaysOff,
     fetchAppointmentServices,
+    getAvailableTechniciansForSlot,
 } from "@/Services/repairService";
+
+const TIME_SLOTS = [
+    "8:00 AM",
+    "9:00 AM",
+    "10:00 AM",
+    "11:00 AM",
+    "12:00 PM",
+    "1:00 PM",
+    "2:00 PM",
+    "3:00 PM",
+    "4:00 PM",
+    "5:00 PM",
+];
+
+const MONTH_NAMES = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
 
 const STATUS_OPTIONS = [
     "Pending",
@@ -25,6 +58,8 @@ export default function Index() {
     const [appointments, setAppointments] = useState<RepairAppointment[]>([]);
     const [services, setServices] = useState<RepairService[]>([]);
     const [technicians, setTechnicians] = useState<Technician[]>([]);
+    const [blockTimes, setBlockTimes] = useState<TechnicianBlockTime[]>([]);
+    const [daysOff, setDaysOff] = useState<TechnicianDaysOff[]>([]);
     const [appointmentServices, setAppointmentServices] = useState<
         AppointmentServiceItem[]
     >([]);
@@ -92,20 +127,155 @@ export default function Index() {
         }
     };
 
+    // Reschedule modal state
+    const today = useMemo(() => {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }, []);
+    const [schedApt, setSchedApt] = useState<RepairAppointment | null>(null);
+    const [schedDate, setSchedDate] = useState("");
+    const [schedTime, setSchedTime] = useState("");
+    const [calMonth, setCalMonth] = useState(today.getMonth());
+    const [calYear, setCalYear] = useState(today.getFullYear());
+    const [savingSched, setSavingSched] = useState(false);
+    const [schedError, setSchedError] = useState<string | null>(null);
+
+    const openScheduleModal = (apt: RepairAppointment) => {
+        setSchedError(null);
+        setSchedApt(apt);
+        const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        const parsed = apt.appointmentDate
+            ? new Date(`${apt.appointmentDate}T00:00:00`)
+            : null;
+        if (parsed && !isNaN(parsed.getTime()) && parsed >= today) {
+            setSchedDate(apt.appointmentDate);
+            setCalMonth(parsed.getMonth());
+            setCalYear(parsed.getFullYear());
+        } else {
+            setSchedDate(todayIso);
+            setCalMonth(today.getMonth());
+            setCalYear(today.getFullYear());
+        }
+        setSchedTime(apt.appointmentTime || "10:00 AM");
+    };
+
+    const schedSlotAvailability = useMemo(() => {
+        const map: Record<string, Technician[]> = {};
+        if (!schedApt || !schedDate) return map;
+        const otherApts = appointments.filter((a) => a.id !== schedApt.id);
+        TIME_SLOTS.forEach((slot) => {
+            map[slot] = getAvailableTechniciansForSlot(
+                schedDate,
+                slot,
+                technicians,
+                blockTimes,
+                daysOff,
+                otherApts,
+            );
+        });
+        return map;
+    }, [schedApt, schedDate, technicians, blockTimes, daysOff, appointments]);
+
+    useEffect(() => {
+        if (!schedApt || technicians.length === 0) return;
+        const curAvail = schedSlotAvailability[schedTime] || [];
+        if (curAvail.length === 0) {
+            const firstAvail = TIME_SLOTS.find(
+                (s) => (schedSlotAvailability[s] || []).length > 0,
+            );
+            setSchedTime(firstAvail || "");
+        }
+    }, [schedApt, schedDate, schedSlotAvailability, technicians.length]);
+
+    const assignedSchedTech = useMemo(() => {
+        if (!schedTime) return null;
+        const list = schedSlotAvailability[schedTime] || [];
+        return list.length > 0 ? list[0] : null;
+    }, [schedTime, schedSlotAvailability]);
+
+    const handleSaveSchedule = async () => {
+        if (!schedApt) return;
+        if (!schedDate || !schedTime) {
+            setSchedError("Please select an available date and time.");
+            return;
+        }
+        if (technicians.length > 0 && !assignedSchedTech) {
+            setSchedError("No technician is available for the selected slot.");
+            return;
+        }
+        setSavingSched(true);
+        setSchedError(null);
+        try {
+            const newTechId = assignedSchedTech ? assignedSchedTech.id : "";
+            const res = await axios.post(
+                route("admin.appointments.reschedule", schedApt.id),
+                {
+                    appointmentDate: schedDate,
+                    appointmentTime: schedTime,
+                    technicianId: newTechId,
+                    email: schedApt.email,
+                    fullName: schedApt.fullName,
+                    year: schedApt.year,
+                    make: schedApt.make,
+                    model: schedApt.model,
+                    servicesDisplay: resolveServices(schedApt),
+                    previousDate: schedApt.appointmentDate,
+                    previousTime: schedApt.appointmentTime,
+                    serviceLocation: schedApt.serviceLocation,
+                },
+            );
+            if (res.data?.success) {
+                setAppointments((prev) =>
+                    prev.map((a) =>
+                        a.id === schedApt.id
+                            ? {
+                                  ...a,
+                                  appointmentDate: schedDate,
+                                  appointmentTime: schedTime,
+                                  technicianId: newTechId,
+                                  status: "Rescheduled",
+                              }
+                            : a,
+                    ),
+                );
+                setSchedApt(null);
+            } else {
+                setSchedError(
+                    res.data?.message || "Failed to reschedule appointment.",
+                );
+            }
+        } catch (err: any) {
+            setSchedError(
+                err?.response?.data?.message ||
+                    "Error rescheduling appointment.",
+            );
+        } finally {
+            setSavingSched(false);
+        }
+    };
+
+    const firstDayOfMonth = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
     useEffect(() => {
         const load = async () => {
             setLoading(true);
             try {
-                const [aptList, srvList, techList, joinList] =
+                const [aptList, srvList, techList, blkList, offList, joinList] =
                     await Promise.all([
                         fetchAllAppointments(),
                         fetchAllServices(),
                         fetchAllTechnicians(),
+                        fetchTechnicianBlockTimes(),
+                        fetchTechnicianDaysOff(),
                         fetchAppointmentServices(),
                     ]);
                 setAppointments(aptList.reverse());
                 setServices(srvList);
                 setTechnicians(techList);
+                setBlockTimes(blkList);
+                setDaysOff(offList);
                 setAppointmentServices(joinList);
             } catch (err) {
                 console.error("Failed to load appointments:", err);
@@ -674,6 +844,11 @@ export default function Index() {
                                                     <button
                                                         type="button"
                                                         title="Schedule"
+                                                        onClick={() =>
+                                                            openScheduleModal(
+                                                                apt,
+                                                            )
+                                                        }
                                                         className="p-1.5 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-600 transition cursor-pointer"
                                                     >
                                                         <svg
@@ -832,6 +1007,212 @@ export default function Index() {
                     </div>
                 </div>
             </div>
+
+            {/* Reschedule Appointment Modal */}
+            {schedApt && (
+                <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden animate-fade-in">
+                        <div className="bg-gradient-to-r from-dark-purple to-purple px-6 py-4 text-white flex items-center justify-between gap-3">
+                            <div>
+                                <h3 className="text-base font-extrabold tracking-tight">
+                                    Reschedule Appointment
+                                </h3>
+                                <p className="text-xs text-white/80 mt-0.5">
+                                    {schedApt.id} &bull; {schedApt.fullName} (
+                                    {schedApt.year} {schedApt.make}{" "}
+                                    {schedApt.model})
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setSchedApt(null)}
+                                className="text-white/80 hover:text-white text-xl font-bold cursor-pointer"
+                            >
+                                &times;
+                            </button>
+                        </div>
+
+                        <div className="p-5 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                                <div>
+                                    <span className="text-slate-500 font-semibold">
+                                        Current Schedule:{" "}
+                                    </span>
+                                    <span className="font-bold text-slate-900">
+                                        {schedApt.appointmentDate} at{" "}
+                                        {schedApt.appointmentTime}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-slate-500 font-semibold">
+                                        Auto-Assigned Tech:{" "}
+                                    </span>
+                                    <span
+                                        className={`font-extrabold ${assignedSchedTech ? "text-emerald-700" : "text-vivid-red"}`}
+                                    >
+                                        {assignedSchedTech
+                                            ? assignedSchedTech.name
+                                            : "No technician available"}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                {/* Interactive Calendar */}
+                                <div className="border border-slate-200 rounded-xl p-3">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                calMonth === 0
+                                                    ? (setCalMonth(11),
+                                                      setCalYear((y) => y - 1))
+                                                    : setCalMonth((m) => m - 1)
+                                            }
+                                            className="p-1 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+                                        >
+                                            &lt;
+                                        </button>
+                                        <span className="text-xs font-extrabold text-slate-900">
+                                            {MONTH_NAMES[calMonth]} {calYear}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                calMonth === 11
+                                                    ? (setCalMonth(0),
+                                                      setCalYear((y) => y + 1))
+                                                    : setCalMonth((m) => m + 1)
+                                            }
+                                            className="p-1 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+                                        >
+                                            &gt;
+                                        </button>
+                                    </div>
+                                    <div className="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">
+                                        {[
+                                            "Sun",
+                                            "Mon",
+                                            "Tue",
+                                            "Wed",
+                                            "Thu",
+                                            "Fri",
+                                            "Sat",
+                                        ].map((d) => (
+                                            <div key={d}>{d}</div>
+                                        ))}
+                                    </div>
+                                    <div className="grid grid-cols-7 gap-1 text-center text-[11px]">
+                                        {Array.from({
+                                            length: firstDayOfMonth,
+                                        }).map((_, i) => (
+                                            <div key={`se-${i}`} />
+                                        ))}
+                                        {Array.from({
+                                            length: daysInMonth,
+                                        }).map((_, idx) => {
+                                            const dayNum = idx + 1;
+                                            const cellDate = new Date(
+                                                calYear,
+                                                calMonth,
+                                                dayNum,
+                                            );
+                                            const isPast = cellDate < today;
+                                            const iso = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+                                            return (
+                                                <button
+                                                    key={dayNum}
+                                                    type="button"
+                                                    disabled={isPast}
+                                                    onClick={() =>
+                                                        setSchedDate(iso)
+                                                    }
+                                                    className={`py-1 rounded-lg font-semibold transition ${
+                                                        isPast
+                                                            ? "text-slate-300 cursor-not-allowed"
+                                                            : schedDate === iso
+                                                              ? "bg-vivid-red text-white shadow-sm cursor-pointer"
+                                                              : "text-slate-700 hover:bg-purple/10 cursor-pointer"
+                                                    }`}
+                                                >
+                                                    {dayNum}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                {/* Time Slots */}
+                                <div className="grid grid-cols-2 gap-2 content-start">
+                                    {TIME_SLOTS.map((slot) => {
+                                        const availCount =
+                                            technicians.length === 0
+                                                ? 1
+                                                : (
+                                                      schedSlotAvailability[
+                                                          slot
+                                                      ] || []
+                                                  ).length;
+                                        const isUnavailable = availCount === 0;
+                                        return (
+                                            <button
+                                                key={slot}
+                                                type="button"
+                                                disabled={isUnavailable}
+                                                onClick={() =>
+                                                    setSchedTime(slot)
+                                                }
+                                                className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition ${
+                                                    isUnavailable
+                                                        ? "bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed line-through"
+                                                        : schedTime === slot
+                                                          ? "bg-vivid-red text-white border-vivid-red shadow-sm cursor-pointer"
+                                                          : "bg-white text-slate-700 border-slate-200 hover:border-slate-300 cursor-pointer"
+                                                }`}
+                                            >
+                                                {slot}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {schedError && (
+                                <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-vivid-red">
+                                    {schedError}
+                                </div>
+                            )}
+
+                            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    disabled={savingSched}
+                                    onClick={() => setSchedApt(null)}
+                                    className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={
+                                        savingSched ||
+                                        !schedDate ||
+                                        !schedTime ||
+                                        (technicians.length > 0 &&
+                                            !assignedSchedTech)
+                                    }
+                                    onClick={handleSaveSchedule}
+                                    className="px-5 py-2.5 rounded-xl bg-dark-purple hover:bg-purple text-white text-xs font-bold shadow-md transition disabled:opacity-50 cursor-pointer"
+                                >
+                                    {savingSched
+                                        ? "Saving & Notifying..."
+                                        : "Save New Schedule"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Creative Confirmation Modal for Complete / Cancel */}
             {confirmAction && (

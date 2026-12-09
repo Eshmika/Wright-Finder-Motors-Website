@@ -386,4 +386,76 @@ class AppointmentController extends Controller
             'message' => 'Appointment status updated to ' . $status . '.',
         ]);
     }
+
+    public function reschedule(Request $request, $appointmentId)
+    {
+        $validator = Validator::make($request->all(), [
+            'appointmentDate' => 'required|string|max:30',
+            'appointmentTime' => 'required|string|max:30',
+            'technicianId' => 'nullable|string|max:50',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $scriptUrl = config('services.google.apps_script_url')
+            ?: env('GOOGLE_APPS_SCRIPT_URL');
+
+        if ($scriptUrl) {
+            try {
+                Http::withoutVerifying()
+                    ->timeout(25)
+                    ->withOptions(['allow_redirects' => true])
+                    ->post($scriptUrl, [
+                        'action' => 'rescheduleAppointment',
+                        'sheet' => 'Appointment',
+                        'appointmentId' => $appointmentId,
+                        'appointmentDate' => $request->input('appointmentDate'),
+                        'appointmentTime' => $request->input('appointmentTime'),
+                        'technicianId' => $request->input('technicianId', ''),
+                        'status' => 'Rescheduled',
+                    ]);
+            } catch (\Exception $e) {
+                Log::warning('Could not reschedule appointment in Google Apps Script: ' . $e->getMessage());
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to sync rescheduled appointment with Google Sheets.',
+                ], 500);
+            }
+        }
+
+        if ($request->filled('email')) {
+            $emailData = [
+                'appointmentId' => $appointmentId,
+                'fullName' => $request->input('fullName', 'Valued Customer'),
+                'email' => $request->input('email'),
+                'year' => $request->input('year', ''),
+                'make' => $request->input('make', ''),
+                'model' => $request->input('model', ''),
+                'servicesDisplay' => $request->input('servicesDisplay', ''),
+                'previousDate' => $request->input('previousDate', ''),
+                'previousTime' => $request->input('previousTime', ''),
+                'appointmentDate' => $request->input('appointmentDate'),
+                'appointmentTime' => $request->input('appointmentTime'),
+                'serviceLocation' => $request->input('serviceLocation', ''),
+            ];
+            try {
+                Mail::send('emails.appointment-rescheduled', ['data' => $emailData], function ($message) use ($emailData) {
+                    $message->to($emailData['email'], $emailData['fullName'])
+                        ->subject('Repair Appointment Rescheduled (' . $emailData['appointmentId'] . ') – Wright Finder Motors');
+                });
+            } catch (\Exception $e) {
+                Log::warning('Could not send rescheduled appointment email: ' . $e->getMessage());
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Appointment rescheduled successfully.',
+        ]);
+    }
 }
