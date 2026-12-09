@@ -2013,9 +2013,11 @@ function doPost(e) {
                 }
 
                 var catFoundRow = -1;
+                var oldCatName = "";
+                var oldCatStatus = "";
                 if (catTotalRows > 1) {
                     var catSearch = catSheet
-                        .getRange(2, 1, catTotalRows - 1, 2)
+                        .getRange(2, 1, catTotalRows - 1, 5)
                         .getValues();
                     for (var r = 0; r < catSearch.length; r++) {
                         var cid = (catSearch[r][0] || "").toString().trim();
@@ -2029,18 +2031,23 @@ function doPost(e) {
                                     targetCatName.toLowerCase())
                         ) {
                             catFoundRow = r + 2;
+                            oldCatName = cname;
+                            oldCatStatus = (catSearch[r][4] || "")
+                                .toString()
+                                .trim();
                             break;
                         }
                     }
                 }
 
                 var finalCatId = targetCatId || "CAT-" + catTotalRows;
+                var newCatStatus = data.status || "Active";
                 var catRow = [
                     finalCatId,
                     targetCatName,
                     catIconUrlOrSvg,
                     data.description || "",
-                    data.status || "Active",
+                    newCatStatus,
                     new Date().toISOString(),
                 ];
 
@@ -2048,6 +2055,128 @@ function doPost(e) {
                     catSheet
                         .getRange(catFoundRow, 1, 1, catRow.length)
                         .setValues([catRow]);
+
+                    // Cascade category name & status changes to all matching services in "Service" tab
+                    var nameChanged =
+                        oldCatName &&
+                        oldCatName.toLowerCase() !==
+                            targetCatName.toLowerCase();
+                    var statusChanged =
+                        oldCatStatus &&
+                        oldCatStatus.toLowerCase() !==
+                            newCatStatus.toLowerCase();
+
+                    if (oldCatName && (nameChanged || statusChanged)) {
+                        var srvSheetCascade = ss.getSheetByName("Service");
+                        if (
+                            srvSheetCascade &&
+                            srvSheetCascade.getLastRow() >= 2
+                        ) {
+                            var sLastRow = srvSheetCascade.getLastRow();
+                            var sHeaders = srvSheetCascade
+                                .getRange(
+                                    1,
+                                    1,
+                                    1,
+                                    srvSheetCascade.getLastColumn(),
+                                )
+                                .getValues()[0]
+                                .map(function (h) {
+                                    return h.toString().trim().toLowerCase();
+                                });
+                            var sCatCol = sHeaders.indexOf("category") + 1;
+                            var sStatusCol = sHeaders.indexOf("status") + 1;
+                            if (sCatCol > 0) {
+                                var sRows = srvSheetCascade
+                                    .getRange(
+                                        2,
+                                        1,
+                                        sLastRow - 1,
+                                        srvSheetCascade.getLastColumn(),
+                                    )
+                                    .getValues();
+                                for (var sr = 0; sr < sRows.length; sr++) {
+                                    var rowCat = (sRows[sr][sCatCol - 1] || "")
+                                        .toString()
+                                        .trim();
+                                    if (
+                                        rowCat.toLowerCase() ===
+                                        oldCatName.toLowerCase()
+                                    ) {
+                                        if (nameChanged) {
+                                            srvSheetCascade
+                                                .getRange(sr + 2, sCatCol)
+                                                .setValue(targetCatName);
+                                        }
+                                        if (statusChanged && sStatusCol > 0) {
+                                            var curSrvStatus = (
+                                                sRows[sr][sStatusCol - 1] || ""
+                                            )
+                                                .toString()
+                                                .trim();
+                                            if (
+                                                curSrvStatus.toLowerCase() !==
+                                                "built estimate"
+                                            ) {
+                                                srvSheetCascade
+                                                    .getRange(
+                                                        sr + 2,
+                                                        sStatusCol,
+                                                    )
+                                                    .setValue(newCatStatus);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Also update Category name in "Appointment Services" join table if renamed
+                        if (nameChanged) {
+                            var joinSheetCascade = ss.getSheetByName(
+                                "Appointment Services",
+                            );
+                            if (
+                                joinSheetCascade &&
+                                joinSheetCascade.getLastRow() >= 2
+                            ) {
+                                var jLast = joinSheetCascade.getLastRow();
+                                var jHeaders = joinSheetCascade
+                                    .getRange(
+                                        1,
+                                        1,
+                                        1,
+                                        joinSheetCascade.getLastColumn(),
+                                    )
+                                    .getValues()[0]
+                                    .map(function (h) {
+                                        return h
+                                            .toString()
+                                            .trim()
+                                            .toLowerCase();
+                                    });
+                                var jCatCol = jHeaders.indexOf("category") + 1;
+                                if (jCatCol > 0) {
+                                    var jCats = joinSheetCascade
+                                        .getRange(2, jCatCol, jLast - 1, 1)
+                                        .getValues();
+                                    for (var jc = 0; jc < jCats.length; jc++) {
+                                        if (
+                                            (jCats[jc][0] || "")
+                                                .toString()
+                                                .trim()
+                                                .toLowerCase() ===
+                                            oldCatName.toLowerCase()
+                                        ) {
+                                            joinSheetCascade
+                                                .getRange(jc + 2, jCatCol)
+                                                .setValue(targetCatName);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 } else {
                     catSheet.appendRow(catRow);
                 }
