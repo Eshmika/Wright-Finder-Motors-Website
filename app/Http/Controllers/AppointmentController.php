@@ -122,6 +122,12 @@ class AppointmentController extends Controller
             'appointmentTime' => 'required|string|max:30',
             'serviceLocation' => 'required|string|max:100',
             'services' => 'required|string|max:2000',
+            'technicianId' => 'nullable|string|max:50',
+            'subtotal' => 'nullable|numeric|min:0',
+            'discount' => 'nullable|numeric|min:0',
+            'tax' => 'nullable|numeric|min:0',
+            'estimatedTotal' => 'nullable|numeric|min:0',
+            'lineItems' => 'nullable|array',
         ]);
 
         if ($validator->fails()) {
@@ -147,6 +153,12 @@ class AppointmentController extends Controller
                         'appointmentTime' => $request->input('appointmentTime'),
                         'serviceLocation' => $request->input('serviceLocation'),
                         'services' => $request->input('services'),
+                        'technicianId' => $request->input('technicianId'),
+                        'subtotal' => $request->input('subtotal'),
+                        'discount' => $request->input('discount'),
+                        'tax' => $request->input('tax'),
+                        'estimatedTotal' => $request->input('estimatedTotal'),
+                        'lineItems' => $request->input('lineItems', []),
                     ]);
             } catch (\Exception $e) {
                 Log::warning('Could not update appointment in Google Apps Script: ' . $e->getMessage());

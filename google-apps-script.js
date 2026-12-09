@@ -869,10 +869,124 @@ function doPost(e) {
                                     aptSheet
                                         .getRange(rowNum, srvCol)
                                         .setValue(data.services);
+                                var uTechCol =
+                                    aHeaders.indexOf("technician id") + 1;
+                                if (
+                                    uTechCol > 0 &&
+                                    data.technicianId !== undefined
+                                )
+                                    aptSheet
+                                        .getRange(rowNum, uTechCol)
+                                        .setValue(data.technicianId || "");
+                                var uSubCol = aHeaders.indexOf("subtotal") + 1;
+                                if (
+                                    uSubCol > 0 &&
+                                    data.subtotal !== undefined &&
+                                    data.subtotal !== null
+                                )
+                                    aptSheet
+                                        .getRange(rowNum, uSubCol)
+                                        .setValue(data.subtotal);
+                                var uDiscCol = aHeaders.indexOf("discount") + 1;
+                                if (
+                                    uDiscCol > 0 &&
+                                    data.discount !== undefined &&
+                                    data.discount !== null
+                                )
+                                    aptSheet
+                                        .getRange(rowNum, uDiscCol)
+                                        .setValue(data.discount);
+                                var uTaxCol =
+                                    aHeaders.indexOf("tax (7.25%)") + 1;
+                                if (uTaxCol === 0)
+                                    uTaxCol = aHeaders.indexOf("tax") + 1;
+                                if (
+                                    uTaxCol > 0 &&
+                                    data.tax !== undefined &&
+                                    data.tax !== null
+                                )
+                                    aptSheet
+                                        .getRange(rowNum, uTaxCol)
+                                        .setValue(data.tax);
+                                var uTotCol =
+                                    aHeaders.indexOf("estimated total") + 1;
+                                if (
+                                    uTotCol > 0 &&
+                                    data.estimatedTotal !== undefined &&
+                                    data.estimatedTotal !== null
+                                )
+                                    aptSheet
+                                        .getRange(rowNum, uTotCol)
+                                        .setValue(data.estimatedTotal);
                             }
                             break;
                         }
                     }
+                }
+            }
+            if (
+                data.action === "updateAppointment" &&
+                Array.isArray(data.lineItems) &&
+                data.lineItems.length > 0 &&
+                data.appointmentId
+            ) {
+                var uAptId = data.appointmentId.toString().trim();
+                var uJoinSheet = ss.getSheetByName("Appointment Services");
+                if (!uJoinSheet) {
+                    uJoinSheet = ss.insertSheet("Appointment Services");
+                }
+                if (uJoinSheet.getLastRow() === 0) {
+                    uJoinSheet.appendRow([
+                        "Appointment Service ID",
+                        "Appointment ID",
+                        "Service ID",
+                        "Service Name",
+                        "Description",
+                        "Category",
+                        "Qty",
+                        "Price",
+                        "Total",
+                    ]);
+                }
+                var ujLastRow = uJoinSheet.getLastRow();
+                if (ujLastRow >= 2) {
+                    var ujVals = uJoinSheet
+                        .getRange(2, 2, ujLastRow - 1, 1)
+                        .getValues();
+                    for (var ujr = ujVals.length - 1; ujr >= 0; ujr--) {
+                        if (
+                            ujVals[ujr][0] &&
+                            ujVals[ujr][0].toString().trim().toLowerCase() ===
+                                uAptId.toLowerCase()
+                        ) {
+                            uJoinSheet.deleteRow(ujr + 2);
+                        }
+                    }
+                }
+                for (var uli = 0; uli < data.lineItems.length; uli++) {
+                    var uItem = data.lineItems[uli];
+                    var uQty = Number(uItem.qty || 1);
+                    var uPrice = Number(uItem.price || 0);
+                    var uTotal = Number(
+                        uItem.total !== undefined ? uItem.total : uQty * uPrice,
+                    );
+                    uJoinSheet.appendRow([
+                        uItem.id ||
+                            "AS-" +
+                                uAptId +
+                                "-" +
+                                (uli + 1) +
+                                "-" +
+                                new Date().getTime(),
+                        uAptId,
+                        uItem.serviceId || "",
+                        uItem.serviceName || "",
+                        uItem.description || "",
+                        uItem.category || "General",
+                        uQty,
+                        uPrice,
+                        uTotal,
+                    ]);
                 }
             }
             return ContentService.createTextOutput(
