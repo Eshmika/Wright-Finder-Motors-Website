@@ -460,6 +460,7 @@ export default function AppointmentManage({
     const firstDayOfMonth = new Date(calYear, calMonth, 1).getDay();
     const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
     const status = appointment?.status || "Pending";
+    const isPending = status.trim().toLowerCase() === "pending";
     const paymentStatus = appointment?.paymentStatus || "Unpaid";
 
     return (
@@ -490,6 +491,67 @@ export default function AppointmentManage({
                             >
                                 Return to Repair Page
                             </Link>
+                        </div>
+                    ) : !isPending ? (
+                        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 max-w-xl mx-auto text-center space-y-4">
+                            <div className="w-14 h-14 rounded-2xl bg-purple/10 text-dark-purple flex items-center justify-center mx-auto">
+                                <svg
+                                    className="w-7 h-7"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    strokeWidth={2}
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                                    />
+                                </svg>
+                            </div>
+                            <div className="space-y-1.5">
+                                <span className="inline-flex px-3 py-1 rounded-full text-[11px] font-bold bg-purple/10 text-dark-purple border border-purple/20">
+                                    Booking ID: {appointment.id} &bull; Status:{" "}
+                                    {status}
+                                </span>
+                                <h1 className="text-xl font-extrabold text-slate-900 pt-1">
+                                    Appointment Cannot Be Modified
+                                </h1>
+                                <p className="text-xs text-slate-500 leading-relaxed">
+                                    Online changes are only available while an
+                                    appointment is in{" "}
+                                    <strong className="text-slate-700">
+                                        Pending
+                                    </strong>{" "}
+                                    status. Because this appointment is
+                                    currently{" "}
+                                    <strong className="text-slate-700">
+                                        {status}
+                                    </strong>
+                                    , please contact Wright Finder Motors at{" "}
+                                    <strong className="text-dark-purple">
+                                        +1 937-475-4737
+                                    </strong>{" "}
+                                    for any assistance.
+                                </p>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                                <Link
+                                    href={route(
+                                        "repair.appointment.show",
+                                        appointment.id,
+                                    )}
+                                    className="px-5 py-2.5 rounded-xl bg-dark-purple hover:bg-purple text-white text-xs font-bold shadow-sm transition"
+                                >
+                                    View Appointment Details
+                                </Link>
+                                <Link
+                                    href={route("repair")}
+                                    className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition"
+                                >
+                                    &larr; Back to Repair
+                                </Link>
+                            </div>
                         </div>
                     ) : (
                         <form
