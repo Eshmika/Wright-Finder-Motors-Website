@@ -40,6 +40,15 @@
             color: #334155;
         }
     </style>
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <style>
+        :root { color-scheme: light only; supported-color-schemes: light only; }
+        @media (prefers-color-scheme: dark) {
+            :root { color-scheme: light only !important; }
+            body, .email-bg { background-color: #0b041c !important; color: #334155 !important; }
+        }
+    </style>
 </head>
 
 <body style="margin: 0; padding: 24px 0; background-color: #0d071d;">
@@ -52,11 +61,7 @@
                     <!-- Header with Brand Accent -->
                     <tr>
                         <td style="background: linear-gradient(135deg, #170a3d 0%, #232754 50%, #3a1f62 100%); padding: 40px 32px 32px 32px; text-align: center; border-bottom: 4px solid #fd2a29;">
-                            <div style="display: inline-block; padding: 6px 16px; background-color: rgba(253, 42, 41, 0.18); border: 1px solid rgba(253, 42, 41, 0.4); border-radius: 9999px; margin-bottom: 14px;">
-                                <span style="color: #fd2a29; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;">
-                                    Message Confirmation
-                                </span>
-                            </div>
+                           
                             <h1 style="color: #ffffff; font-size: 28px; font-weight: 800; margin: 0 0 8px 0; letter-spacing: -0.5px;">
                                 Wright Finder <span style="color: #fd2a29;">Motors</span>
                             </h1>

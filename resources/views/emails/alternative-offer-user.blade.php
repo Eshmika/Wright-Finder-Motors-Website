@@ -89,6 +89,15 @@
             }
         }
     </style>
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <style>
+        :root { color-scheme: light only; supported-color-schemes: light only; }
+        @media (prefers-color-scheme: dark) {
+            :root { color-scheme: light only !important; }
+            body, .email-bg { background-color: #0b041c !important; color: #334155 !important; }
+        }
+    </style>
 </head>
 
 <body style="margin: 0; padding: 20px 0; background-color: #0b041c;">
