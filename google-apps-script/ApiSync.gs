@@ -40,6 +40,103 @@ function doPost(e) {
 
         var data = JSON.parse(rawData);
 
+        // ==========================================
+        // FINANCE & EXPENSES API BRIDGE (Calls Code.gs functions)
+        // All Expenses, Payment, WFM Business Expenses, Other Expenses
+        // ==========================================
+        if (data.action === "get_expenses") {
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", data: getExpenses() }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "save_expense") {
+            var resSaveExp = saveExpense(data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resSaveExp }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "update_expense") {
+            var resUpdExp = updateExpense(data.rowNumber, data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resUpdExp }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "delete_expense") {
+            var resDelExp = deleteExpense(data.rowNumber);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resDelExp }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "get_payments") {
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", data: getPayments() }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "save_payment") {
+            var resSavePay = savePayment(data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resSavePay }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "update_payment") {
+            var resUpdPay = updatePayment(data.rowNumber, data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resUpdPay }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "delete_payment") {
+            var resDelPay = deletePayment(data.rowNumber);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resDelPay }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "get_wfm_expenses") {
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", data: getWfmExpenses() }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "save_wfm_expense") {
+            var resSaveWfm = saveWfmExpense(data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resSaveWfm }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "update_wfm_expense") {
+            var resUpdWfm = updateWfmExpense(data.rowNumber, data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resUpdWfm }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "delete_wfm_expense") {
+            var resDelWfm = deleteWfmExpense(data.rowNumber);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resDelWfm }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "get_other_expenses") {
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", data: getOtherExpenses() }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "save_other_expense") {
+            var resSaveOth = saveOtherExpense(data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resSaveOth }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "update_other_expense") {
+            var resUpdOth = updateOtherExpense(data.rowNumber, data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resUpdOth }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "delete_other_expense") {
+            var resDelOth = deleteOtherExpense(data.rowNumber);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resDelOth }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
         // Target Google Drive Folder ID
         var FOLDER_ID = "1EUPGHZPwovNhVOsIc-AEEJqUinAqEZKK";
         var folder;

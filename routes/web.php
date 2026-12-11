@@ -193,6 +193,25 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/appointments/{id}/save', [\App\Http\Controllers\AppointmentController::class, 'saveDetails'])->name('admin.appointments.saveDetails');
     Route::post('/admin/appointments/{id}/status', [\App\Http\Controllers\AppointmentController::class, 'updateStatus'])->name('admin.appointments.updateStatus');
     Route::post('/admin/appointments/{id}/reschedule', [\App\Http\Controllers\AppointmentController::class, 'reschedule'])->name('admin.appointments.reschedule');
+
+    // Admin Finance & Expenses (Migrated from Google Apps Script)
+    Route::get('/admin/finance/all-expenses', function () {
+        return Inertia::render('Admin/Finance/AllExpenses');
+    })->name('admin.finance.allExpenses');
+
+    Route::get('/admin/finance/payments', function () {
+        return Inertia::render('Admin/Finance/Payments');
+    })->name('admin.finance.payments');
+
+    Route::get('/admin/finance/wfm-expenses', function () {
+        return Inertia::render('Admin/Finance/WfmBusinessExpenses');
+    })->name('admin.finance.wfmExpenses');
+
+    Route::get('/admin/finance/other-expenses', function () {
+        return Inertia::render('Admin/Finance/OtherExpenses');
+    })->name('admin.finance.otherExpenses');
+
+    Route::post('/admin/finance/proxy', [\App\Http\Controllers\FinanceController::class, 'proxy'])->name('admin.finance.proxy');
     Route::post('/admin/appointments/{id}/send-updated-email', [\App\Http\Controllers\AppointmentController::class, 'sendUpdatedEmail'])->name('admin.appointments.sendUpdatedEmail');
 
     Route::get('/admin/calendar', function () {
