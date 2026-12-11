@@ -78,7 +78,15 @@ export default function CouponsIndex() {
     useEffect(() => {
         if (!modalOpen || editingCoupon) return;
         const cleanTitle = formTitle.replace(/[^a-zA-Z]/g, "").toUpperCase();
-        const cleanCat = formCategory.replace(/[^a-zA-Z]/g, "").toUpperCase();
+        const catPrefixMap: Record<string, string> = {
+            major_holiday: "HLD",
+            monthly: "MON",
+            observance: "OBS",
+            custom: "CUS",
+        };
+        const cleanCat =
+            catPrefixMap[formCategory] ||
+            formCategory.replace(/[^a-zA-Z]/g, "").toUpperCase();
         const prefix3 = (
             cleanTitle.length >= 3 ? cleanTitle : cleanCat || "CUS"
         ).slice(0, 3);
