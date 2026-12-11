@@ -5,11 +5,16 @@ import {
     fetchAllCoupons,
     getAllAutoCoupons,
 } from "@/Services/couponService";
+import { fetchAllAppointments } from "@/Services/repairService";
+import { fetchAllReservations } from "@/Services/vehicleService";
 import { Head } from "@inertiajs/react";
 import { useEffect, useMemo, useState } from "react";
 
 export default function CouponsIndex() {
     const [coupons, setCoupons] = useState<Coupon[]>([]);
+    const [usageCountMap, setUsageCountMap] = useState<Record<string, number>>(
+        {},
+    );
     const [loading, setLoading] = useState<boolean>(true);
     const [searchQuery, setSearchQuery] = useState<string>("");
     const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -78,7 +83,15 @@ export default function CouponsIndex() {
     useEffect(() => {
         if (!modalOpen || editingCoupon) return;
         const cleanTitle = formTitle.replace(/[^a-zA-Z]/g, "").toUpperCase();
-        const cleanCat = formCategory.replace(/[^a-zA-Z]/g, "").toUpperCase();
+        const catPrefixMap: Record<string, string> = {
+            major_holiday: "HLD",
+            monthly: "MON",
+            observance: "OBS",
+            custom: "CUS",
+        };
+        const cleanCat =
+            catPrefixMap[formCategory] ||
+            formCategory.replace(/[^a-zA-Z]/g, "").toUpperCase();
         const prefix3 = (
             cleanTitle.length >= 3 ? cleanTitle : cleanCat || "CUS"
         ).slice(0, 3);
@@ -94,8 +107,23 @@ export default function CouponsIndex() {
     async function loadAllCoupons() {
         setLoading(true);
         try {
-            const list = await fetchAllCoupons();
+            const [list, apts, reservations] = await Promise.all([
+                fetchAllCoupons(),
+                fetchAllAppointments().catch(() => []),
+                fetchAllReservations().catch(() => []),
+            ]);
             setCoupons(list);
+
+            const counts: Record<string, number> = {};
+            apts.forEach((a) => {
+                const code = (a.couponCode || "").trim().toUpperCase();
+                if (code) counts[code] = (counts[code] || 0) + 1;
+            });
+            reservations.forEach((r) => {
+                const code = (r.couponCode || "").trim().toUpperCase();
+                if (code) counts[code] = (counts[code] || 0) + 1;
+            });
+            setUsageCountMap(counts);
         } catch (e) {
             console.error("Failed to load coupons:", e);
             setCoupons(getAllAutoCoupons());
@@ -833,6 +861,9 @@ export default function CouponsIndex() {
                                     </th>
                                     <th className="py-3.5 px-4">Category</th>
                                     <th className="py-3.5 px-4">Discount</th>
+                                    <th className="py-3.5 px-4 text-center">
+                                        Used
+                                    </th>
                                     <th className="py-3.5 px-4 min-w-[170px]">
                                         Valid Window (USA EST)
                                     </th>
@@ -1007,6 +1038,36 @@ export default function CouponsIndex() {
                                                     </span>
                                                 </td>
 
+                                                {/* Usage Count */}
+                                                <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                                                    {(() => {
+                                                        const count =
+                                                            usageCountMap[
+                                                                coupon.code
+                                                                    .trim()
+                                                                    .toUpperCase()
+                                                            ] || 0;
+                                                        return (
+                                                            <span
+                                                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                                                                    count > 0
+                                                                        ? "bg-purple/10 text-dark-purple border-purple/20"
+                                                                        : "bg-slate-50 text-slate-500 border-slate-200"
+                                                                }`}
+                                                            >
+                                                                <span>
+                                                                    {count}
+                                                                </span>
+                                                                <span className="text-[10px] font-semibold">
+                                                                    {count === 1
+                                                                        ? "user"
+                                                                        : "users"}
+                                                                </span>
+                                                            </span>
+                                                        );
+                                                    })()}
+                                                </td>
+
                                                 {/* Date Window */}
                                                 <td className="py-3.5 px-4 font-mono text-[11px] text-slate-600 whitespace-nowrap">
                                                     <div>
@@ -1173,7 +1234,7 @@ export default function CouponsIndex() {
                                             Math.max(1, p - 1),
                                         )
                                     }
-                                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition"
+                                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition cursor-pointer disabled:cursor-not-allowed"
                                 >
                                     &larr; Prev
                                 </button>
@@ -1185,7 +1246,7 @@ export default function CouponsIndex() {
                                         key={pg}
                                         type="button"
                                         onClick={() => setCurrentPage(pg)}
-                                        className={`w-7 h-7 rounded-lg font-bold transition ${
+                                        className={`w-7 h-7 rounded-lg font-bold transition cursor-pointer ${
                                             currentPage === pg
                                                 ? "bg-dark-purple text-white shadow-sm"
                                                 : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
@@ -1202,7 +1263,7 @@ export default function CouponsIndex() {
                                             Math.min(totalPages, p + 1),
                                         )
                                     }
-                                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition"
+                                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition cursor-pointer disabled:cursor-not-allowed"
                                 >
                                     Next &rarr;
                                 </button>
@@ -1493,10 +1554,12 @@ export default function CouponsIndex() {
                 className={`fixed bottom-6 right-6 z-50 transition-all duration-300 transform pointer-events-none ${
                     toastVisible && copiedCode
                         ? "translate-y-0 opacity-100 scale-100"
-                        : "translate-y-4 opacity-0 scale-95"
+                        : "translate-y-4 opacity-0 scale-95 invisible"
                 }`}
             >
-                <div className="pointer-events-auto flex items-center gap-3.5 bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-2xl border border-white/10 ring-1 ring-black/10">
+                <div
+                    className={`${toastVisible && copiedCode ? "pointer-events-auto" : "pointer-events-none"} flex items-center gap-3.5 bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-2xl border border-white/10 ring-1 ring-black/10`}
+                >
                     <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                         <svg
                             className="w-4 h-4"

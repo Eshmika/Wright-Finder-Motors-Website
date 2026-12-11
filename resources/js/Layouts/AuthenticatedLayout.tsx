@@ -67,6 +67,22 @@ export default function AuthenticatedLayout({
         route().current("admin.calendar.*") ||
         route().current("admin.technicians.*");
 
+    const isFinanceAllExpenses =
+        url.startsWith("/admin/finance/all-expenses") ||
+        route().current("admin.finance.allExpenses");
+
+    const isFinancePayments =
+        url.startsWith("/admin/finance/payments") ||
+        route().current("admin.finance.payments");
+
+    const isFinanceWfmExpenses =
+        url.startsWith("/admin/finance/wfm-expenses") ||
+        route().current("admin.finance.wfmExpenses");
+
+    const isFinanceOtherExpenses =
+        url.startsWith("/admin/finance/other-expenses") ||
+        route().current("admin.finance.otherExpenses");
+
     const isProfile =
         url.startsWith("/profile") || route().current("profile.edit");
 
@@ -589,7 +605,76 @@ export default function AuthenticatedLayout({
                                 </div>
                             </div>
 
-                            {/* 5. Profile */}
+                            {/* 6. Expenses & Payments */}
+                            <div className="pt-2">
+                                <div className="flex items-center space-x-3 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-black">
+                                    <svg
+                                        className="w-4 h-4 text-vivid-red shrink-0"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                        />
+                                    </svg>
+                                    <span>Expenses &amp; Payments</span>
+                                </div>
+
+                                <div className="mt-1 ml-4 pl-3 border-l-2 border-purple/40 space-y-1">
+                                    <Link
+                                        href={route(
+                                            "admin.finance.allExpenses",
+                                        )}
+                                        className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                                            isFinanceAllExpenses
+                                                ? "bg-vivid-red text-white shadow-lg shadow-vivid-red/30"
+                                                : "text-black hover:text-black/60 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        <span>All Expenses</span>
+                                    </Link>
+                                    <Link
+                                        href={route("admin.finance.payments")}
+                                        className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                                            isFinancePayments
+                                                ? "bg-vivid-red text-white shadow-lg shadow-vivid-red/30"
+                                                : "text-black hover:text-black/60 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        <span>Payment</span>
+                                    </Link>
+                                    <Link
+                                        href={route(
+                                            "admin.finance.wfmExpenses",
+                                        )}
+                                        className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                                            isFinanceWfmExpenses
+                                                ? "bg-vivid-red text-white shadow-lg shadow-vivid-red/30"
+                                                : "text-black hover:text-black/60 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        <span>WFM Business Expenses</span>
+                                    </Link>
+                                    <Link
+                                        href={route(
+                                            "admin.finance.otherExpenses",
+                                        )}
+                                        className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                                            isFinanceOtherExpenses
+                                                ? "bg-vivid-red text-white shadow-lg shadow-vivid-red/30"
+                                                : "text-black hover:text-black/60 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        <span>Other Expenses</span>
+                                    </Link>
+                                </div>
+                            </div>
+
+                            {/* 7. Profile */}
                             <div className="pt-2">
                                 <Link
                                     href={route("profile.edit")}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <base target="_top" />
+    <?!= include('Stylesheet'); ?>
+    <!-- Import Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Sidebar Component -->
+      <?!= include('Sidebar'); ?>
+
+      <!-- Main Content Area -->
+      <div class="main-content" id="main-content">
+        <header class="topbar">
+          <button class="toggle-btn" id="sidebarToggle" style="display: none">
+            <i class="fas fa-bars"></i>
+          </button>
+          <h2>Dashboard</h2>
+        </header>
+
+        <main class="content-area">
+          <div id="view-dashboard" class="view active">
+            <h1>Welcome to Wright Finder Motors</h1>
+            <p>Select an option from the menu to get started.</p>
+          </div>
+
+          <?!= include('AddVehicle'); ?> <?!= include('ViewCars'); ?> <?!=
+          include('AllExpenses'); ?> <?!= include('Payment'); ?> <?!=
+          include('WfmBusinessExpenses'); ?> <?!= include('OtherExpenses'); ?>
+          <?!= include('Communication'); ?> <?!= include('DataInput'); ?> <?!=
+          include('UpdateCarList'); ?>
+
+          <!-- Additional views would go here -->
+          <div id="view-placeholder" class="view">
+            <h1 id="placeholder-title">Content</h1>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div id="imageLightbox" class="lightbox-overlay" onclick="closeLightbox()">
+      <span
+        style="
+          position: absolute;
+          top: 20px;
+          right: 30px;
+          color: white;
+          font-size: 40px;
+          font-weight: bold;
+          cursor: pointer;
+        "
+        >&times;</span
+      >
+      <img id="lightboxImg" src="" />
+    </div>
+
+    <?!= include('JavaScript'); ?>
+  </body>
+</html>

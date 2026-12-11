@@ -1,0 +1,353 @@
+<!-- Payment View -->
+<div id="view-payment" class="view form-view">
+  <!-- Modern Payment Header -->
+  <div
+    class="creative-expenses-header"
+    style="background: linear-gradient(135deg, #170a3d 0%, #3a1f62 100%)"
+  >
+    <div class="bg-shape shape1"></div>
+    <div class="bg-shape shape2"></div>
+    <div class="expenses-header-content">
+      <h1>
+        <i class="fas fa-money-check-alt"></i>
+        Payment Management
+      </h1>
+      <p>Seamlessly log, track, and monitor incoming client payments.</p>
+    </div>
+  </div>
+
+  <!-- Add Payment Card -->
+  <div class="expenses-card">
+    <div class="expenses-card-header">
+      <h3>
+        <span class="icon-square bg-emerald-light" id="paymentFormIcon"
+          ><i class="fas fa-plus"></i
+        ></span>
+        <span id="paymentFormTitle">Log New Payment</span>
+      </h3>
+      <div class="expense-info-badge" id="paymentFormBadge">
+        <i class="fas fa-magic"></i> Auto-matching enabled
+      </div>
+    </div>
+
+    <form id="add-payment-form" class="creative-form">
+      <div class="grid-responsive" style="gap: 25px">
+        <div class="input-group">
+          <label class="required-label">Stock #</label>
+          <div class="modern-input-wrapper">
+            <select
+              name="payCarId"
+              id="pay-car-id"
+              class="form-control"
+              required
+            >
+              <option value="">Select Stock #...</option>
+            </select>
+            <i class="fas fa-fingerprint"></i>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Car Name</label>
+          <div class="modern-input-wrapper">
+            <input
+              type="text"
+              name="payCarName"
+              id="pay-car-name"
+              class="form-control readonly-field"
+              readonly
+              placeholder="Car Name"
+            />
+            <i class="fas fa-tag"></i>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="required-label">Car Model</label>
+          <div class="modern-input-wrapper">
+            <input
+              type="text"
+              name="payCarModel"
+              id="pay-car-model"
+              class="form-control readonly-field"
+              readonly
+              placeholder="Car Model"
+              required
+            />
+            <i class="fas fa-car-side"></i>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Car Year</label>
+          <div class="modern-input-wrapper">
+            <input
+              type="text"
+              name="payCarYear"
+              id="pay-car-year"
+              class="form-control readonly-field"
+              readonly
+              placeholder="Car Year"
+            />
+            <i class="fas fa-calendar"></i>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="required-label">Client Name</label>
+          <div class="modern-input-wrapper">
+            <input
+              type="text"
+              name="payClientName"
+              id="pay-client-name"
+              class="form-control"
+              placeholder="Enter Client Name..."
+              required
+            />
+            <i class="fas fa-user-tie"></i>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="required-label">Payment Date</label>
+          <div class="modern-input-wrapper">
+            <input
+              type="date"
+              name="payDate"
+              id="pay-date"
+              class="form-control"
+              required
+            />
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="required-label">Payment Option</label>
+          <div class="modern-input-wrapper">
+            <select
+              name="payOption"
+              id="pay-option"
+              class="form-control"
+              required
+            >
+              <option value="">Select Option...</option>
+              <option value="Bank deposit">Bank deposit</option>
+              <option value="In person cash">In person cash</option>
+              <option value="Zelle/Cashapp/Apple Pay etc">
+                Zelle/Cashapp/Apple Pay etc
+              </option>
+              <option value="Check">Check</option>
+              <option value="Cashier check/Money order">
+                Cashier check/Money order
+              </option>
+              <option value="Credit card">Credit card</option>
+            </select>
+            <i class="fas fa-credit-card"></i>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="required-label">Amount ($)</label>
+          <div class="modern-input-wrapper">
+            <input
+              type="number"
+              name="payAmount"
+              id="pay-amount"
+              step="0.01"
+              min="0"
+              class="form-control"
+              placeholder="0.00"
+              required
+            />
+            <i class="fas fa-dollar-sign"></i>
+          </div>
+        </div>
+
+        <div class="input-group" style="grid-column: span 2">
+          <label>Notes</label>
+          <div class="modern-input-wrapper">
+            <input
+              type="text"
+              name="payNotes"
+              id="pay-notes"
+              class="form-control"
+              placeholder="Additional notes..."
+            />
+            <i class="fas fa-comment-alt"></i>
+          </div>
+        </div>
+      </div>
+
+      <div
+        style="
+          margin-top: 30px;
+          display: flex;
+          justify-content: flex-end;
+          gap: 15px;
+        "
+      >
+        <button
+          type="button"
+          id="btnCancelPaymentEdit"
+          class="btn-secondary"
+          style="
+            padding: 14px 25px;
+            border-radius: 30px;
+            display: none;
+            background: #e74a3b;
+            color: white;
+            border: none;
+            margin-right: auto;
+          "
+          onclick="window.cancelPaymentEdit()"
+        >
+          Cancel Edit
+        </button>
+        <button
+          type="reset"
+          class="btn-secondary"
+          style="padding: 14px 25px; border-radius: 30px"
+        >
+          <i class="fas fa-undo"></i> Clear
+        </button>
+        <button
+          type="submit"
+          id="btnSubmitPayment"
+          class="btn-gradient-submit"
+          style="
+            background: linear-gradient(to right, #232754, #232754);
+            box-shadow: 0 4px 15px rgba(78, 115, 223, 0.4);
+            display: inline-flex;
+          "
+        >
+          <i class="fas fa-check-circle"></i> Save Payment
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Recent Payments History Card -->
+  <div class="expenses-card">
+    <div
+      class="expenses-card-header"
+      style="
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        align-items: center;
+        justify-content: space-between;
+      "
+    >
+      <h3 style="margin: 0">
+        <span class="icon-square bg-indigo-light"
+          ><i class="fas fa-history"></i
+        ></span>
+        All Payments History
+      </h3>
+      <div
+        style="
+          display: flex;
+          gap: 10px;
+          flex-grow: 1;
+          justify-content: flex-end;
+          align-items: center;
+        "
+      >
+        <div style="position: relative; max-width: 250px; width: 100%">
+          <i
+            class="fas fa-search"
+            style="
+              position: absolute;
+              left: 12px;
+              top: 50%;
+              transform: translateY(-50%);
+              color: #aaa;
+            "
+          ></i>
+          <input
+            type="text"
+            id="paymentSearchInput"
+            class="form-control"
+            placeholder="Search all columns..."
+            onkeydown="if (event.key === 'Enter') filterPayments();"
+            style="
+              padding-left: 35px;
+              border-radius: 20px;
+              box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            "
+          />
+        </div>
+        <button
+          onclick="filterPayments()"
+          class="btn-secondary"
+          style="
+            border-radius: 20px;
+            font-size: 0.9rem;
+            padding: 8px 18px;
+            cursor: pointer;
+          "
+        >
+          <i class="fas fa-search"></i> Search
+        </button>
+        <button
+          onclick="resetPayments()"
+          class="btn-secondary"
+          style="
+            border-radius: 20px;
+            font-size: 0.9rem;
+            padding: 8px 18px;
+            cursor: pointer;
+          "
+        >
+          <i class="fas fa-undo"></i> Reset
+        </button>
+        <button
+          id="refresh-payments"
+          class="btn btn-secondary"
+          style="
+            border-radius: 20px;
+            font-size: 0.9rem;
+            padding: 8px 15px;
+            cursor: pointer;
+          "
+        >
+          <i class="fas fa-sync-alt"></i> Refresh Data
+        </button>
+      </div>
+    </div>
+
+    <div class="expenses-table-wrapper">
+      <table class="creative-table">
+        <thead>
+          <tr>
+            <th>CAR MODEL</th>
+            <th>Stock #</th>
+            <th>CLIENT NAME</th>
+            <th>PAYMENT OPTION</th>
+            <th>NOTES</th>
+            <th>AMOUNT</th>
+            <th>PAYMENT DATE</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="payments-tbody">
+          <tr>
+            <td colspan="7" class="text-center" style="padding: 30px">
+              <i
+                class="fas fa-spinner fa-spin"
+                style="
+                  font-size: 24px;
+                  color: #3498db;
+                  margin-bottom: 10px;
+                  display: block;
+                "
+              ></i>
+              Loading records...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
