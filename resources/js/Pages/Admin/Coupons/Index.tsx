@@ -5,11 +5,16 @@ import {
     fetchAllCoupons,
     getAllAutoCoupons,
 } from "@/Services/couponService";
+import { fetchAllAppointments } from "@/Services/repairService";
+import { fetchAllReservations } from "@/Services/vehicleService";
 import { Head } from "@inertiajs/react";
 import { useEffect, useMemo, useState } from "react";
 
 export default function CouponsIndex() {
     const [coupons, setCoupons] = useState<Coupon[]>([]);
+    const [usageCountMap, setUsageCountMap] = useState<Record<string, number>>(
+        {},
+    );
     const [loading, setLoading] = useState<boolean>(true);
     const [searchQuery, setSearchQuery] = useState<string>("");
     const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -102,8 +107,23 @@ export default function CouponsIndex() {
     async function loadAllCoupons() {
         setLoading(true);
         try {
-            const list = await fetchAllCoupons();
+            const [list, apts, reservations] = await Promise.all([
+                fetchAllCoupons(),
+                fetchAllAppointments().catch(() => []),
+                fetchAllReservations().catch(() => []),
+            ]);
             setCoupons(list);
+
+            const counts: Record<string, number> = {};
+            apts.forEach((a) => {
+                const code = (a.couponCode || "").trim().toUpperCase();
+                if (code) counts[code] = (counts[code] || 0) + 1;
+            });
+            reservations.forEach((r) => {
+                const code = (r.couponCode || "").trim().toUpperCase();
+                if (code) counts[code] = (counts[code] || 0) + 1;
+            });
+            setUsageCountMap(counts);
         } catch (e) {
             console.error("Failed to load coupons:", e);
             setCoupons(getAllAutoCoupons());
@@ -841,6 +861,9 @@ export default function CouponsIndex() {
                                     </th>
                                     <th className="py-3.5 px-4">Category</th>
                                     <th className="py-3.5 px-4">Discount</th>
+                                    <th className="py-3.5 px-4 text-center">
+                                        Used
+                                    </th>
                                     <th className="py-3.5 px-4 min-w-[170px]">
                                         Valid Window (USA EST)
                                     </th>
@@ -1013,6 +1036,36 @@ export default function CouponsIndex() {
                                                         {coupon.discountPercent}
                                                         % OFF
                                                     </span>
+                                                </td>
+
+                                                {/* Usage Count */}
+                                                <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                                                    {(() => {
+                                                        const count =
+                                                            usageCountMap[
+                                                                coupon.code
+                                                                    .trim()
+                                                                    .toUpperCase()
+                                                            ] || 0;
+                                                        return (
+                                                            <span
+                                                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                                                                    count > 0
+                                                                        ? "bg-purple/10 text-dark-purple border-purple/20"
+                                                                        : "bg-slate-50 text-slate-500 border-slate-200"
+                                                                }`}
+                                                            >
+                                                                <span>
+                                                                    {count}
+                                                                </span>
+                                                                <span className="text-[10px] font-semibold">
+                                                                    {count === 1
+                                                                        ? "user"
+                                                                        : "users"}
+                                                                </span>
+                                                            </span>
+                                                        );
+                                                    })()}
                                                 </td>
 
                                                 {/* Date Window */}
