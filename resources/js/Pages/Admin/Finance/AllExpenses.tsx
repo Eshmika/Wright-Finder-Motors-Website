@@ -3,6 +3,7 @@ import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
 import axios from "axios";
 import { fetchAllVehicles } from "@/Services/vehicleService";
+import DeleteConfirmModal from "@/Components/Admin/DeleteConfirmModal";
 
 type VehicleItem = Awaited<ReturnType<typeof fetchAllVehicles>>[number];
 
@@ -59,6 +60,10 @@ export default function AllExpenses() {
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
+
+    // Delete modal
+    const [deleteTarget, setDeleteTarget] = useState<ExpenseRow | null>(null);
+    const [deleting, setDeleting] = useState(false);
 
     const loadData = async () => {
         setLoading(true);
@@ -196,19 +201,21 @@ export default function AllExpenses() {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    const handleDelete = async (rowNumber: number) => {
-        if (!window.confirm("Are you sure you want to delete this expense?")) {
-            return;
-        }
+    const handleConfirmDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
         try {
             await axios.post(route("admin.finance.proxy"), {
                 action: "delete_expense",
-                rowNumber,
+                rowNumber: deleteTarget.rowNumber,
             });
             setBanner({ type: "success", text: "Expense deleted." });
+            setDeleteTarget(null);
             await loadData();
         } catch {
             setBanner({ type: "error", text: "Failed to delete expense." });
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -609,9 +616,7 @@ export default function AllExpenses() {
                                                     <button
                                                         type="button"
                                                         onClick={() =>
-                                                            handleDelete(
-                                                                row.rowNumber,
-                                                            )
+                                                            setDeleteTarget(row)
                                                         }
                                                         className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-vivid-red hover:text-white text-vivid-red font-bold transition cursor-pointer"
                                                     >
@@ -695,6 +700,48 @@ export default function AllExpenses() {
                     </div>
                 </div>
             </div>
+
+            <DeleteConfirmModal
+                open={Boolean(deleteTarget)}
+                title="Delete Expense Record?"
+                deleting={deleting}
+                onCancel={() => setDeleteTarget(null)}
+                onConfirm={handleConfirmDelete}
+                details={
+                    deleteTarget
+                        ? [
+                              {
+                                  label: "Stock #",
+                                  value: getVal(
+                                      deleteTarget,
+                                      "Car ID",
+                                      "Stock #",
+                                  ),
+                              },
+                              {
+                                  label: "Description",
+                                  value: getVal(deleteTarget, "Description"),
+                              },
+                              {
+                                  label: "Amount",
+                                  value: getVal(
+                                      deleteTarget,
+                                      "Amount",
+                                      "Amount ($)",
+                                  ),
+                              },
+                              {
+                                  label: "Date",
+                                  value: getVal(
+                                      deleteTarget,
+                                      "Expense Date",
+                                      "Date",
+                                  ),
+                              },
+                          ]
+                        : []
+                }
+            />
         </AuthenticatedLayout>
     );
 }

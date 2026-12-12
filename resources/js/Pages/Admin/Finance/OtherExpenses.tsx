@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
 import axios from "axios";
+import DeleteConfirmModal from "@/Components/Admin/DeleteConfirmModal";
 
 interface OtherRow {
     rowNumber: number;
@@ -49,6 +50,9 @@ export default function OtherExpenses() {
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
+
+    const [deleteTarget, setDeleteTarget] = useState<OtherRow | null>(null);
+    const [deleting, setDeleting] = useState(false);
 
     const loadData = async () => {
         setLoading(true);
@@ -166,20 +170,24 @@ export default function OtherExpenses() {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    const handleDelete = async (rowNumber: number) => {
-        if (!window.confirm("Delete this other expense?")) return;
+    const handleConfirmDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
         try {
             await axios.post(route("admin.finance.proxy"), {
                 action: "delete_other_expense",
-                rowNumber,
+                rowNumber: deleteTarget.rowNumber,
             });
             setBanner({ type: "success", text: "Other expense deleted." });
+            setDeleteTarget(null);
             await loadData();
         } catch {
             setBanner({
                 type: "error",
                 text: "Failed to delete other expense.",
             });
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -488,9 +496,7 @@ export default function OtherExpenses() {
                                                     <button
                                                         type="button"
                                                         onClick={() =>
-                                                            handleDelete(
-                                                                row.rowNumber,
-                                                            )
+                                                            setDeleteTarget(row)
                                                         }
                                                         className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-vivid-red hover:text-white text-vivid-red font-bold transition cursor-pointer"
                                                     >
@@ -574,6 +580,39 @@ export default function OtherExpenses() {
                     </div>
                 </div>
             </div>
+
+            <DeleteConfirmModal
+                open={Boolean(deleteTarget)}
+                title="Delete Other Expense?"
+                deleting={deleting}
+                onCancel={() => setDeleteTarget(null)}
+                onConfirm={handleConfirmDelete}
+                details={
+                    deleteTarget
+                        ? [
+                              {
+                                  label: "Details",
+                                  value: getVal(deleteTarget, "Details"),
+                              },
+                              {
+                                  label: "Value After Tax",
+                                  value: getVal(
+                                      deleteTarget,
+                                      "Value After Tax",
+                                  ),
+                              },
+                              {
+                                  label: "Paid By",
+                                  value: getVal(deleteTarget, "Paid By"),
+                              },
+                              {
+                                  label: "Date",
+                                  value: getVal(deleteTarget, "Date"),
+                              },
+                          ]
+                        : []
+                }
+            />
         </AuthenticatedLayout>
     );
 }
