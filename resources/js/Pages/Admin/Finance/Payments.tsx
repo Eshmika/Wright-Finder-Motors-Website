@@ -180,7 +180,15 @@ export default function Payments() {
         setPayCarYear(getVal(row, "Car Year", "Year", "payCarYear"));
         setPayClientName(getVal(row, "Client Name", "payClientName"));
         setPayDate(getVal(row, "Payment Date", "Date", "payDate"));
-        setPayOption(getVal(row, "Payment Option", "payOption"));
+        setPayOption(
+            getVal(
+                row,
+                "PAYMENT OPTION / NOTES",
+                "Payment Option",
+                "PAYMENT OPTION",
+                "payOption",
+            ),
+        );
         setPayAmount(
             getVal(row, "Amount", "Amount ($)", "payAmount").replace(
                 /[^0-9.]/g,
@@ -552,7 +560,9 @@ export default function Payments() {
                                             <td className="py-3 px-4 text-slate-700">
                                                 {getVal(
                                                     row,
+                                                    "PAYMENT OPTION / NOTES",
                                                     "Payment Option",
+                                                    "PAYMENT OPTION",
                                                 ) || "—"}
                                             </td>
                                             <td className="py-3 px-4 text-slate-600 max-w-xs">
