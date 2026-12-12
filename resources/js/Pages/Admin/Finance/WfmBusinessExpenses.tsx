@@ -105,12 +105,12 @@ export default function WfmBusinessExpenses() {
             const res = await axios.post(route("admin.finance.proxy"), {
                 action: editingRow ? "update_wfm_expense" : "save_wfm_expense",
                 rowNumber: editingRow,
-                wfmDetails: details,
-                wfmValueBeforeTax: valueBeforeTax,
-                wfmValueAfterTax: valueAfterTax,
-                wfmDate: date,
-                wfmPaidBy: finalPaidBy,
-                wfmAssociateName: associateName,
+                details,
+                valueBeforeTax,
+                valueAfterTax,
+                date,
+                paidBy: finalPaidBy,
+                associateName,
             });
             if (res.data?.status === "success") {
                 setBanner({
@@ -503,12 +503,29 @@ export default function WfmBusinessExpenses() {
                         </table>
                     </div>
 
-                    {totalPages > 1 && (
-                        <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span className="text-slate-500">
-                                Page {currentPage} of {totalPages}
-                            </span>
-                            <div className="flex items-center gap-1.5">
+                    <div className="px-5 py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+                        <span className="text-slate-600 font-medium">
+                            Showing{" "}
+                            <strong className="text-slate-900">
+                                {filteredRows.length === 0
+                                    ? 0
+                                    : (currentPage - 1) * itemsPerPage + 1}
+                            </strong>{" "}
+                            to{" "}
+                            <strong className="text-slate-900">
+                                {Math.min(
+                                    currentPage * itemsPerPage,
+                                    filteredRows.length,
+                                )}
+                            </strong>{" "}
+                            of{" "}
+                            <strong className="text-slate-900">
+                                {filteredRows.length}
+                            </strong>{" "}
+                            expenses
+                        </span>
+                        {totalPages > 1 && (
+                            <div className="flex items-center gap-1.5 flex-wrap">
                                 <button
                                     type="button"
                                     disabled={currentPage === 1}
@@ -517,10 +534,27 @@ export default function WfmBusinessExpenses() {
                                             Math.max(1, p - 1),
                                         )
                                     }
-                                    className="px-3 py-1 rounded-lg border border-slate-200 bg-white disabled:opacity-40 font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 text-slate-700 font-semibold transition cursor-pointer disabled:cursor-not-allowed"
                                 >
-                                    Prev
+                                    Previous
                                 </button>
+                                {Array.from(
+                                    { length: totalPages },
+                                    (_, i) => i + 1,
+                                ).map((pg) => (
+                                    <button
+                                        key={pg}
+                                        type="button"
+                                        onClick={() => setCurrentPage(pg)}
+                                        className={`w-8 h-8 rounded-lg font-bold transition cursor-pointer ${
+                                            currentPage === pg
+                                                ? "bg-dark-purple text-white shadow-sm"
+                                                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                                        }`}
+                                    >
+                                        {pg}
+                                    </button>
+                                ))}
                                 <button
                                     type="button"
                                     disabled={currentPage === totalPages}
@@ -529,13 +563,13 @@ export default function WfmBusinessExpenses() {
                                             Math.min(totalPages, p + 1),
                                         )
                                     }
-                                    className="px-3 py-1 rounded-lg border border-slate-200 bg-white disabled:opacity-40 font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 text-slate-700 font-semibold transition cursor-pointer disabled:cursor-not-allowed"
                                 >
                                     Next
                                 </button>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
             </div>
         </AuthenticatedLayout>
