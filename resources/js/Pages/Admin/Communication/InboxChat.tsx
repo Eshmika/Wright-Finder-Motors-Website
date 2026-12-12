@@ -2,10 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
 import axios from "axios";
-import {
-    fetchAllVehicles,
-    fetchAllReservations,
-} from "@/Services/vehicleService";
+import { fetchAllReservations } from "@/Services/vehicleService";
 
 interface DocumentRequestRow {
     timestamp: string;
@@ -125,11 +122,15 @@ export default function InboxChat() {
     const loadData = async () => {
         setLoading(true);
         try {
-            const [reqRes, vehList, resList] = await Promise.all([
+            const [reqRes, vehRes, resList] = await Promise.all([
                 axios.post(route("admin.finance.proxy"), {
                     action: "get_document_requests",
                 }),
-                fetchAllVehicles().catch(() => []),
+                axios
+                    .post(route("admin.finance.proxy"), {
+                        action: "get_vehicles",
+                    })
+                    .catch(() => ({ data: { data: [] } })),
                 fetchAllReservations().catch(() => []),
             ]);
 
@@ -144,28 +145,46 @@ export default function InboxChat() {
 
             const opts: ClientOption[] = [];
             const seen = new Set<string>();
+
+            // 1. Loan / Client Vehicles from Vehicle details (via Code.gs getVehicles)
+            const rawVehicles = Array.isArray(vehRes.data?.data)
+                ? vehRes.data.data
+                : [];
+            rawVehicles.forEach((car: any, idx: number) => {
+                const cId = String(car["Car ID"] || "").trim();
+                const cEmail = String(car["Client Email"] || "").trim();
+                const cName = String(car["Client Name"] || "").trim();
+                const dp = String(car["DOWN PAYMENT"] || "").trim();
+                const hasDownPayment =
+                    dp !== "" && dp !== "0" && dp !== "0.00" && dp !== "$0.00";
+                if (!hasDownPayment && !cEmail) return;
+                const k = `loan-${cId || idx}`;
+                if (seen.has(k)) return;
+                seen.add(k);
+                const carTitle = [car["Year"], car["Car Name"], car["Model"]]
+                    .filter(Boolean)
+                    .join(" ");
+                opts.push({
+                    key: k,
+                    carId: cId,
+                    label: `${cName || "Client"}${cId ? ` • Stock #${cId}` : ""}${carTitle ? ` (${carTitle})` : ""}${cEmail ? ` - ${cEmail}` : ""}`,
+                    email: cEmail,
+                });
+            });
+
+            // 2. Also include Reservations with email
             resList.forEach((r: any, idx: number) => {
                 const name = r.customerName || r.fullName || r.name || "";
-                if (!r.email && !name) return;
+                const email = String(r.email || "").trim();
+                if (!email && !name) return;
                 const k = `res-${r.reservationId || r.id || idx}`;
                 if (seen.has(k)) return;
                 seen.add(k);
                 opts.push({
                     key: k,
                     carId: r.carId || "",
-                    label: `${name || "Client"}${r.carId ? ` • Stock #${r.carId}` : ""}${r.carTitle ? ` (${r.carTitle})` : ""}`,
-                    email: r.email || "",
-                });
-            });
-            vehList.forEach((v) => {
-                const k = `veh-${v.id}`;
-                if (seen.has(k)) return;
-                seen.add(k);
-                opts.push({
-                    key: k,
-                    carId: v.id,
-                    label: `Stock #${v.id} • ${v.year} ${v.make} ${v.model}`,
-                    email: "",
+                    label: `${name || "Client"}${r.carId ? ` • Stock #${r.carId}` : ""}${r.carTitle ? ` (${r.carTitle})` : ""}${email ? ` - ${email}` : ""}`,
+                    email,
                 });
             });
             setClientOptions(opts);
@@ -185,9 +204,10 @@ export default function InboxChat() {
         const found = clientOptions.find((o) => o.key === key);
         if (found) {
             setCarId(found.carId);
-            if (found.email) setClientEmail(found.email);
+            setClientEmail(found.email || "");
         } else {
             setCarId("");
+            setClientEmail("");
         }
     };
 

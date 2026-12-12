@@ -148,6 +148,14 @@ function doPost(e) {
                 }),
             ).setMimeType(ContentService.MimeType.JSON);
         }
+        if (data.action === "get_vehicles") {
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    data: getVehicles(),
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
         if (data.action === "send_document_request") {
             var resDocReq = sendClientDocumentRequestEmail(
                 data.email || "",
