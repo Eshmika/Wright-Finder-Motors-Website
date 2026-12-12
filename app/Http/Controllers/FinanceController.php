@@ -25,6 +25,8 @@ class FinanceController extends Controller
         'save_other_expense',
         'update_other_expense',
         'delete_other_expense',
+        'get_document_requests',
+        'send_document_request',
     ];
 
     public function proxy(Request $request)

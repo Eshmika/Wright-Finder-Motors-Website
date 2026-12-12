@@ -137,6 +137,30 @@ function doPost(e) {
             ).setMimeType(ContentService.MimeType.JSON);
         }
 
+        // ==========================================
+        // INBOX CHAT / CLIENT DOCUMENT REQUESTS API BRIDGE
+        // ==========================================
+        if (data.action === "get_document_requests") {
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    data: getDocumentRequests(),
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "send_document_request") {
+            var resDocReq = sendClientDocumentRequestEmail(
+                data.email || "",
+                data.subject || "",
+                data.message || "",
+                data.adminFiles || [],
+                data.carId || "",
+            );
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resDocReq }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+
         // Target Google Drive Folder ID
         var FOLDER_ID = "1EUPGHZPwovNhVOsIc-AEEJqUinAqEZKK";
         var folder;

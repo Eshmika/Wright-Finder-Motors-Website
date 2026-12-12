@@ -212,6 +212,11 @@ Route::middleware('auth')->group(function () {
     })->name('admin.finance.otherExpenses');
 
     Route::post('/admin/finance/proxy', [\App\Http\Controllers\FinanceController::class, 'proxy'])->name('admin.finance.proxy');
+
+    // Admin Communication (Migrated from Google Apps Script)
+    Route::get('/admin/communication/inbox-chat', function () {
+        return Inertia::render('Admin/Communication/InboxChat');
+    })->name('admin.communication.inboxChat');
     Route::post('/admin/appointments/{id}/send-updated-email', [\App\Http\Controllers\AppointmentController::class, 'sendUpdatedEmail'])->name('admin.appointments.sendUpdatedEmail');
 
     Route::get('/admin/calendar', function () {
