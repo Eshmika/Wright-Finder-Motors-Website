@@ -1,64 +1,71 @@
 {
-  "_AuthenticatedLayout-CiD1T_-J.js": {
-    "file": "assets/AuthenticatedLayout-CiD1T_-J.js",
+  "_AuthenticatedLayout-DrxJsOKp.js": {
+    "file": "assets/AuthenticatedLayout-DrxJsOKp.js",
     "name": "AuthenticatedLayout",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_BookAppointmentTab-fXNxuq84.js": {
-    "file": "assets/BookAppointmentTab-fXNxuq84.js",
+  "_BookAppointmentTab-9aj4FZXF.js": {
+    "file": "assets/BookAppointmentTab-9aj4FZXF.js",
     "name": "BookAppointmentTab",
     "imports": [
       "resources/js/app.tsx",
       "_repairService-Cnpp1v98.js"
     ]
   },
-  "_Footer-BxiCe5xj.js": {
-    "file": "assets/Footer-BxiCe5xj.js",
+  "_DeleteConfirmModal-ugLP3XIx.js": {
+    "file": "assets/DeleteConfirmModal-ugLP3XIx.js",
+    "name": "DeleteConfirmModal",
+    "imports": [
+      "resources/js/app.tsx"
+    ]
+  },
+  "_Footer-DfeM3OQV.js": {
+    "file": "assets/Footer-DfeM3OQV.js",
     "name": "Footer",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_GuestLayout-DkgLUb7M.js": {
-    "file": "assets/GuestLayout-DkgLUb7M.js",
+  "_GuestLayout-BS6bSQBV.js": {
+    "file": "assets/GuestLayout-BS6bSQBV.js",
     "name": "GuestLayout",
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js"
+      "_Footer-DfeM3OQV.js"
     ]
   },
-  "_InputError-CEu15S8c.js": {
-    "file": "assets/InputError-CEu15S8c.js",
+  "_InputError-BK7k9yHe.js": {
+    "file": "assets/InputError-BK7k9yHe.js",
     "name": "InputError",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_InputLabel-3flbTq5d.js": {
-    "file": "assets/InputLabel-3flbTq5d.js",
+  "_InputLabel-BhBzopMx.js": {
+    "file": "assets/InputLabel-BhBzopMx.js",
     "name": "InputLabel",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_PrimaryButton-C9Y8eOeS.js": {
-    "file": "assets/PrimaryButton-C9Y8eOeS.js",
+  "_PrimaryButton-C89ri5uc.js": {
+    "file": "assets/PrimaryButton-C89ri5uc.js",
     "name": "PrimaryButton",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_RentalReceipt-DGrdOWU7.js": {
-    "file": "assets/RentalReceipt-DGrdOWU7.js",
+  "_RentalReceipt-h5NU_mW8.js": {
+    "file": "assets/RentalReceipt-h5NU_mW8.js",
     "name": "RentalReceipt",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_TextInput-B9nNNFs9.js": {
-    "file": "assets/TextInput-B9nNNFs9.js",
+  "_TextInput-m1IRrilc.js": {
+    "file": "assets/TextInput-m1IRrilc.js",
     "name": "TextInput",
     "imports": [
       "resources/js/app.tsx"
@@ -79,8 +86,8 @@
       "_vehicleService-D6t4-yCC.js"
     ]
   },
-  "_transition-ClLF2IT6.js": {
-    "file": "assets/transition-ClLF2IT6.js",
+  "_transition-B-CWTrd4.js": {
+    "file": "assets/transition-B-CWTrd4.js",
     "name": "transition",
     "imports": [
       "resources/js/app.tsx"
@@ -91,78 +98,78 @@
     "name": "vehicleService"
   },
   "resources/js/Pages/Admin/Appointments/Create.tsx": {
-    "file": "assets/Create-DwKN80fV.js",
+    "file": "assets/Create-TQSfwnpF.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Appointments/Create.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
       "_repairService-Cnpp1v98.js",
       "_couponService-BqHX8Qu4.js"
     ]
   },
   "resources/js/Pages/Admin/Appointments/Edit.tsx": {
-    "file": "assets/Edit-BtSvAyTt.js",
+    "file": "assets/Edit-BikMCT8h.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Appointments/Edit.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_repairService-Cnpp1v98.js",
       "_couponService-BqHX8Qu4.js"
     ]
   },
   "resources/js/Pages/Admin/Appointments/Index.tsx": {
-    "file": "assets/Index-CQO1E-8H.js",
+    "file": "assets/Index-CsoBVUgQ.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Appointments/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_repairService-Cnpp1v98.js"
     ]
   },
   "resources/js/Pages/Admin/Appointments/Show.tsx": {
-    "file": "assets/Show-9_BHZg76.js",
+    "file": "assets/Show-xDQYLzWI.js",
     "name": "Show",
     "src": "resources/js/Pages/Admin/Appointments/Show.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_repairService-Cnpp1v98.js",
       "_couponService-BqHX8Qu4.js"
     ]
   },
   "resources/js/Pages/Admin/Calendar/CreateTechnician.tsx": {
-    "file": "assets/CreateTechnician-rbKSbo26.js",
+    "file": "assets/CreateTechnician-BpdtdJnV.js",
     "name": "CreateTechnician",
     "src": "resources/js/Pages/Admin/Calendar/CreateTechnician.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js"
+      "_AuthenticatedLayout-DrxJsOKp.js"
     ]
   },
   "resources/js/Pages/Admin/Calendar/Index.tsx": {
-    "file": "assets/Index-VREg3CMc.js",
+    "file": "assets/Index-BO8h3XDX.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Calendar/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
       "_repairService-Cnpp1v98.js",
       "resources/js/Pages/Admin/Calendar/TechnicianScheduleBoard.tsx"
     ]
   },
   "resources/js/Pages/Admin/Calendar/TechnicianScheduleBoard.tsx": {
-    "file": "assets/TechnicianScheduleBoard-CbGOX7p2.js",
+    "file": "assets/TechnicianScheduleBoard-CKubG_NX.js",
     "name": "TechnicianScheduleBoard",
     "src": "resources/js/Pages/Admin/Calendar/TechnicianScheduleBoard.tsx",
     "isDynamicEntry": true,
@@ -173,347 +180,362 @@
     ]
   },
   "resources/js/Pages/Admin/Cars/Create.tsx": {
-    "file": "assets/Create-xHdlQyAt.js",
+    "file": "assets/Create-BL0MsYLC.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Cars/Create.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_mileage-CTAijiwg.js"
     ]
   },
   "resources/js/Pages/Admin/Cars/Edit.tsx": {
-    "file": "assets/Edit-CEu3WISB.js",
+    "file": "assets/Edit-C1APHBm3.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Cars/Edit.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
       "_mileage-CTAijiwg.js"
     ]
   },
   "resources/js/Pages/Admin/Cars/Index.tsx": {
-    "file": "assets/Index-BpwguhzY.js",
+    "file": "assets/Index-XzfYpdZ0.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Cars/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
       "_mileage-CTAijiwg.js"
     ]
   },
   "resources/js/Pages/Admin/Cars/Show.tsx": {
-    "file": "assets/Show-BWG8pEBp.js",
+    "file": "assets/Show-CUwLz90O.js",
     "name": "Show",
     "src": "resources/js/Pages/Admin/Cars/Show.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
       "_mileage-CTAijiwg.js"
     ]
   },
   "resources/js/Pages/Admin/Categories/Create.tsx": {
-    "file": "assets/Create-Fx38TsFD.js",
+    "file": "assets/Create-qjMijZ1b.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Categories/Create.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_repairService-Cnpp1v98.js"
     ]
   },
   "resources/js/Pages/Admin/Categories/Edit.tsx": {
-    "file": "assets/Edit-6vc3Jwq2.js",
+    "file": "assets/Edit-MhvFc5Vg.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Categories/Edit.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_repairService-Cnpp1v98.js"
     ]
   },
+  "resources/js/Pages/Admin/Communication/InboxChat.tsx": {
+    "file": "assets/InboxChat-qZegF_Fu.js",
+    "name": "InboxChat",
+    "src": "resources/js/Pages/Admin/Communication/InboxChat.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.tsx",
+      "_AuthenticatedLayout-DrxJsOKp.js",
+      "_vehicleService-D6t4-yCC.js"
+    ]
+  },
   "resources/js/Pages/Admin/Coupons/Index.tsx": {
-    "file": "assets/Index-DIZJnvtW.js",
+    "file": "assets/Index-BxkJ_e4z.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Coupons/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
       "_repairService-Cnpp1v98.js",
       "_couponService-BqHX8Qu4.js"
     ]
   },
   "resources/js/Pages/Admin/Estimates/Create.tsx": {
-    "file": "assets/Create-BbqXayPM.js",
+    "file": "assets/Create-DJC4K_9E.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Estimates/Create.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
       "_repairService-Cnpp1v98.js"
     ]
   },
   "resources/js/Pages/Admin/Estimates/Edit.tsx": {
-    "file": "assets/Edit-BJFGco_E.js",
+    "file": "assets/Edit-CpzMg4d7.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Estimates/Edit.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_repairService-Cnpp1v98.js"
     ]
   },
   "resources/js/Pages/Admin/Estimates/Index.tsx": {
-    "file": "assets/Index-cac2DOfn.js",
+    "file": "assets/Index-0bklg_-P.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Estimates/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_repairService-Cnpp1v98.js"
     ]
   },
   "resources/js/Pages/Admin/Estimates/Show.tsx": {
-    "file": "assets/Show-Nab4wfIP.js",
+    "file": "assets/Show-CEE1RyxL.js",
     "name": "Show",
     "src": "resources/js/Pages/Admin/Estimates/Show.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_repairService-Cnpp1v98.js"
     ]
   },
   "resources/js/Pages/Admin/Finance/AllExpenses.tsx": {
-    "file": "assets/AllExpenses-CGhDwsCM.js",
+    "file": "assets/AllExpenses-ELR8ZHGI.js",
     "name": "AllExpenses",
     "src": "resources/js/Pages/Admin/Finance/AllExpenses.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
-      "_vehicleService-D6t4-yCC.js"
+      "_AuthenticatedLayout-DrxJsOKp.js",
+      "_vehicleService-D6t4-yCC.js",
+      "_DeleteConfirmModal-ugLP3XIx.js"
     ]
   },
   "resources/js/Pages/Admin/Finance/OtherExpenses.tsx": {
-    "file": "assets/OtherExpenses-DVcUlzj8.js",
+    "file": "assets/OtherExpenses-Do9AO1uE.js",
     "name": "OtherExpenses",
     "src": "resources/js/Pages/Admin/Finance/OtherExpenses.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js"
+      "_AuthenticatedLayout-DrxJsOKp.js",
+      "_DeleteConfirmModal-ugLP3XIx.js"
     ]
   },
   "resources/js/Pages/Admin/Finance/Payments.tsx": {
-    "file": "assets/Payments-rvI-fIhA.js",
+    "file": "assets/Payments-Cy252Pil.js",
     "name": "Payments",
     "src": "resources/js/Pages/Admin/Finance/Payments.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
-      "_vehicleService-D6t4-yCC.js"
+      "_AuthenticatedLayout-DrxJsOKp.js",
+      "_vehicleService-D6t4-yCC.js",
+      "_DeleteConfirmModal-ugLP3XIx.js"
     ]
   },
   "resources/js/Pages/Admin/Finance/WfmBusinessExpenses.tsx": {
-    "file": "assets/WfmBusinessExpenses-BgAOTi6h.js",
+    "file": "assets/WfmBusinessExpenses-C5RSWFN-.js",
     "name": "WfmBusinessExpenses",
     "src": "resources/js/Pages/Admin/Finance/WfmBusinessExpenses.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js"
+      "_AuthenticatedLayout-DrxJsOKp.js",
+      "_DeleteConfirmModal-ugLP3XIx.js"
     ]
   },
   "resources/js/Pages/Admin/RentCars/Index.tsx": {
-    "file": "assets/Index-DytFB_u8.js",
+    "file": "assets/Index-bNwTgHK9.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/RentCars/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
       "_mileage-CTAijiwg.js"
     ]
   },
   "resources/js/Pages/Admin/Reservations/Edit.tsx": {
-    "file": "assets/Edit-DpncA3iT.js",
+    "file": "assets/Edit-DYii5YKv.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Reservations/Edit.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js"
     ]
   },
   "resources/js/Pages/Admin/Reservations/Index.tsx": {
-    "file": "assets/Index-3yYdkn1g.js",
+    "file": "assets/Index-DnAtLo7D.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Reservations/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
-      "_RentalReceipt-DGrdOWU7.js"
+      "_RentalReceipt-h5NU_mW8.js"
     ]
   },
   "resources/js/Pages/Admin/Reservations/Show.tsx": {
-    "file": "assets/Show-D_XB_0EG.js",
+    "file": "assets/Show-B-IIgphd.js",
     "name": "Show",
     "src": "resources/js/Pages/Admin/Reservations/Show.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
-      "_RentalReceipt-DGrdOWU7.js"
+      "_RentalReceipt-h5NU_mW8.js"
     ]
   },
   "resources/js/Pages/Admin/Services/Create.tsx": {
-    "file": "assets/Create-Bwa2STvi.js",
+    "file": "assets/Create-D1_3hNy0.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Services/Create.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_repairService-Cnpp1v98.js"
     ]
   },
   "resources/js/Pages/Admin/Services/Edit.tsx": {
-    "file": "assets/Edit-BYlW9N7Z.js",
+    "file": "assets/Edit-ng4-iTjT.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Services/Edit.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
       "_repairService-Cnpp1v98.js"
     ]
   },
   "resources/js/Pages/Admin/Services/Index.tsx": {
-    "file": "assets/Index-KcBaJngh.js",
+    "file": "assets/Index-CL-U1ELT.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Services/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "_vehicleService-D6t4-yCC.js",
       "_repairService-Cnpp1v98.js"
     ]
   },
   "resources/js/Pages/Auth/ConfirmPassword.tsx": {
-    "file": "assets/ConfirmPassword-CcPbHyZr.js",
+    "file": "assets/ConfirmPassword-CRPwgD5t.js",
     "name": "ConfirmPassword",
     "src": "resources/js/Pages/Auth/ConfirmPassword.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-CEu15S8c.js",
-      "_InputLabel-3flbTq5d.js",
-      "_PrimaryButton-C9Y8eOeS.js",
-      "_TextInput-B9nNNFs9.js",
-      "_GuestLayout-DkgLUb7M.js"
+      "_InputError-BK7k9yHe.js",
+      "_InputLabel-BhBzopMx.js",
+      "_PrimaryButton-C89ri5uc.js",
+      "_TextInput-m1IRrilc.js",
+      "_GuestLayout-BS6bSQBV.js"
     ]
   },
   "resources/js/Pages/Auth/ForgotPassword.tsx": {
-    "file": "assets/ForgotPassword-CBkr1f39.js",
+    "file": "assets/ForgotPassword-Bt5Qs1PV.js",
     "name": "ForgotPassword",
     "src": "resources/js/Pages/Auth/ForgotPassword.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-CEu15S8c.js",
-      "_PrimaryButton-C9Y8eOeS.js",
-      "_TextInput-B9nNNFs9.js",
-      "_GuestLayout-DkgLUb7M.js"
+      "_InputError-BK7k9yHe.js",
+      "_PrimaryButton-C89ri5uc.js",
+      "_TextInput-m1IRrilc.js",
+      "_GuestLayout-BS6bSQBV.js"
     ]
   },
   "resources/js/Pages/Auth/Login.tsx": {
-    "file": "assets/Login-Cyqpm69E.js",
+    "file": "assets/Login-ttVl-9o0.js",
     "name": "Login",
     "src": "resources/js/Pages/Auth/Login.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-CEu15S8c.js",
-      "_InputLabel-3flbTq5d.js",
-      "_TextInput-B9nNNFs9.js"
+      "_InputError-BK7k9yHe.js",
+      "_InputLabel-BhBzopMx.js",
+      "_TextInput-m1IRrilc.js"
     ]
   },
   "resources/js/Pages/Auth/Register.tsx": {
-    "file": "assets/Register-D7gcCNDm.js",
+    "file": "assets/Register-D64mBjWa.js",
     "name": "Register",
     "src": "resources/js/Pages/Auth/Register.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-CEu15S8c.js",
-      "_InputLabel-3flbTq5d.js",
-      "_TextInput-B9nNNFs9.js",
-      "_GuestLayout-DkgLUb7M.js"
+      "_InputError-BK7k9yHe.js",
+      "_InputLabel-BhBzopMx.js",
+      "_TextInput-m1IRrilc.js",
+      "_GuestLayout-BS6bSQBV.js"
     ]
   },
   "resources/js/Pages/Auth/ResetPassword.tsx": {
-    "file": "assets/ResetPassword-DzIHwOBV.js",
+    "file": "assets/ResetPassword-BSbbG1mT.js",
     "name": "ResetPassword",
     "src": "resources/js/Pages/Auth/ResetPassword.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-CEu15S8c.js",
-      "_InputLabel-3flbTq5d.js",
-      "_PrimaryButton-C9Y8eOeS.js",
-      "_TextInput-B9nNNFs9.js",
-      "_GuestLayout-DkgLUb7M.js"
+      "_InputError-BK7k9yHe.js",
+      "_InputLabel-BhBzopMx.js",
+      "_PrimaryButton-C89ri5uc.js",
+      "_TextInput-m1IRrilc.js",
+      "_GuestLayout-BS6bSQBV.js"
     ]
   },
   "resources/js/Pages/Auth/VerifyEmail.tsx": {
-    "file": "assets/VerifyEmail-BE3IpZBu.js",
+    "file": "assets/VerifyEmail-Bw0iCln4.js",
     "name": "VerifyEmail",
     "src": "resources/js/Pages/Auth/VerifyEmail.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_PrimaryButton-C9Y8eOeS.js",
-      "_GuestLayout-DkgLUb7M.js"
+      "_PrimaryButton-C89ri5uc.js",
+      "_GuestLayout-BS6bSQBV.js"
     ]
   },
   "resources/js/Pages/Buy.tsx": {
-    "file": "assets/Buy-C7NIvuLB.js",
+    "file": "assets/Buy-UE8SOCz4.js",
     "name": "Buy",
     "src": "resources/js/Pages/Buy.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js",
+      "_Footer-DfeM3OQV.js",
       "resources/js/Pages/Buy/VehicleCatalog.tsx",
       "resources/js/Pages/Home/CallToActionSection.tsx"
     ]
   },
   "resources/js/Pages/Buy/BuyHeroSection.tsx": {
-    "file": "assets/BuyHeroSection-CE28hgQ7.js",
+    "file": "assets/BuyHeroSection-HYIjl_Xd.js",
     "name": "BuyHeroSection",
     "src": "resources/js/Pages/Buy/BuyHeroSection.tsx",
     "isDynamicEntry": true,
@@ -522,7 +544,7 @@
     ]
   },
   "resources/js/Pages/Buy/VehicleCatalog.tsx": {
-    "file": "assets/VehicleCatalog-CdcOi8Wv.js",
+    "file": "assets/VehicleCatalog-DfJL5bxd.js",
     "name": "VehicleCatalog",
     "src": "resources/js/Pages/Buy/VehicleCatalog.tsx",
     "isDynamicEntry": true,
@@ -532,19 +554,19 @@
     ]
   },
   "resources/js/Pages/Contact.tsx": {
-    "file": "assets/Contact-C5F6aYSd.js",
+    "file": "assets/Contact-P5UoYTPU.js",
     "name": "Contact",
     "src": "resources/js/Pages/Contact.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js",
+      "_Footer-DfeM3OQV.js",
       "resources/js/Pages/Contact/ContactHeroSection.tsx",
       "resources/js/Pages/Contact/ContactContentSection.tsx"
     ]
   },
   "resources/js/Pages/Contact/ContactContentSection.tsx": {
-    "file": "assets/ContactContentSection-wN30eCrR.js",
+    "file": "assets/ContactContentSection-C7d5bA49.js",
     "name": "ContactContentSection",
     "src": "resources/js/Pages/Contact/ContactContentSection.tsx",
     "isDynamicEntry": true,
@@ -553,7 +575,7 @@
     ]
   },
   "resources/js/Pages/Contact/ContactHeroSection.tsx": {
-    "file": "assets/ContactHeroSection-Cq2Eje1m.js",
+    "file": "assets/ContactHeroSection-CTJCPzP3.js",
     "name": "ContactHeroSection",
     "src": "resources/js/Pages/Contact/ContactHeroSection.tsx",
     "isDynamicEntry": true,
@@ -562,49 +584,49 @@
     ]
   },
   "resources/js/Pages/CookieSettings.tsx": {
-    "file": "assets/CookieSettings-DCMKITeU.js",
+    "file": "assets/CookieSettings-B6aTRIHx.js",
     "name": "CookieSettings",
     "src": "resources/js/Pages/CookieSettings.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js"
+      "_Footer-DfeM3OQV.js"
     ]
   },
   "resources/js/Pages/Dashboard.tsx": {
-    "file": "assets/Dashboard-CAbjnTj8.js",
+    "file": "assets/Dashboard-CmOt50p1.js",
     "name": "Dashboard",
     "src": "resources/js/Pages/Dashboard.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js"
+      "_AuthenticatedLayout-DrxJsOKp.js"
     ]
   },
   "resources/js/Pages/Errors/NotFound.tsx": {
-    "file": "assets/NotFound-B64O8nWR.js",
+    "file": "assets/NotFound-BzclgS4a.js",
     "name": "NotFound",
     "src": "resources/js/Pages/Errors/NotFound.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js"
+      "_Footer-DfeM3OQV.js"
     ]
   },
   "resources/js/Pages/Home.tsx": {
-    "file": "assets/Home-DhbkCgo_.js",
+    "file": "assets/Home-Dbnlqsrb.js",
     "name": "Home",
     "src": "resources/js/Pages/Home.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js",
+      "_Footer-DfeM3OQV.js",
       "resources/js/Pages/Home/CallToActionSection.tsx",
       "resources/js/Pages/Home/ServicesSection.tsx"
     ]
   },
   "resources/js/Pages/Home/CallToActionSection.tsx": {
-    "file": "assets/CallToActionSection-CdiDUD03.js",
+    "file": "assets/CallToActionSection-BcU5AH9-.js",
     "name": "CallToActionSection",
     "src": "resources/js/Pages/Home/CallToActionSection.tsx",
     "isDynamicEntry": true,
@@ -613,7 +635,7 @@
     ]
   },
   "resources/js/Pages/Home/ServicesSection.tsx": {
-    "file": "assets/ServicesSection-CjWKzFvi.js",
+    "file": "assets/ServicesSection-Cmp3ew8F.js",
     "name": "ServicesSection",
     "src": "resources/js/Pages/Home/ServicesSection.tsx",
     "isDynamicEntry": true,
@@ -622,85 +644,85 @@
     ]
   },
   "resources/js/Pages/PrivacyPolicy.tsx": {
-    "file": "assets/PrivacyPolicy-CAzjy1WA.js",
+    "file": "assets/PrivacyPolicy-DnEMHdvS.js",
     "name": "PrivacyPolicy",
     "src": "resources/js/Pages/PrivacyPolicy.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js"
+      "_Footer-DfeM3OQV.js"
     ]
   },
   "resources/js/Pages/Profile/Edit.tsx": {
-    "file": "assets/Edit-eIr1mtdE.js",
+    "file": "assets/Edit-BEnORmRj.js",
     "name": "Edit",
     "src": "resources/js/Pages/Profile/Edit.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-CiD1T_-J.js",
+      "_AuthenticatedLayout-DrxJsOKp.js",
       "resources/js/Pages/Profile/Partials/DeleteUserForm.tsx",
       "resources/js/Pages/Profile/Partials/UpdatePasswordForm.tsx",
       "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx"
     ]
   },
   "resources/js/Pages/Profile/Partials/DeleteUserForm.tsx": {
-    "file": "assets/DeleteUserForm-CQRh7z-E.js",
+    "file": "assets/DeleteUserForm-C8x6fL4u.js",
     "name": "DeleteUserForm",
     "src": "resources/js/Pages/Profile/Partials/DeleteUserForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-CEu15S8c.js",
-      "_transition-ClLF2IT6.js"
+      "_InputError-BK7k9yHe.js",
+      "_transition-B-CWTrd4.js"
     ]
   },
   "resources/js/Pages/Profile/Partials/UpdatePasswordForm.tsx": {
-    "file": "assets/UpdatePasswordForm-CV6XcdE_.js",
+    "file": "assets/UpdatePasswordForm-B5RhwsIO.js",
     "name": "UpdatePasswordForm",
     "src": "resources/js/Pages/Profile/Partials/UpdatePasswordForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-CEu15S8c.js",
-      "_transition-ClLF2IT6.js"
+      "_InputError-BK7k9yHe.js",
+      "_transition-B-CWTrd4.js"
     ]
   },
   "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx": {
-    "file": "assets/UpdateProfileInformationForm-DmvoxXka.js",
+    "file": "assets/UpdateProfileInformationForm-H0jQ5zXG.js",
     "name": "UpdateProfileInformationForm",
     "src": "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-CEu15S8c.js",
-      "_transition-ClLF2IT6.js"
+      "_InputError-BK7k9yHe.js",
+      "_transition-B-CWTrd4.js"
     ]
   },
   "resources/js/Pages/Rent.tsx": {
-    "file": "assets/Rent-CogT_ETr.js",
+    "file": "assets/Rent-g_i_Gma0.js",
     "name": "Rent",
     "src": "resources/js/Pages/Rent.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js",
+      "_Footer-DfeM3OQV.js",
       "resources/js/Pages/Home/CallToActionSection.tsx",
       "resources/js/Pages/Rent/RentVehicleCatalog.tsx"
     ]
   },
   "resources/js/Pages/Rent/AlternativeAccepted.tsx": {
-    "file": "assets/AlternativeAccepted-Djaf9bgO.js",
+    "file": "assets/AlternativeAccepted-f0ityOC1.js",
     "name": "AlternativeAccepted",
     "src": "resources/js/Pages/Rent/AlternativeAccepted.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js"
+      "_Footer-DfeM3OQV.js"
     ]
   },
   "resources/js/Pages/Rent/RentReservation.tsx": {
-    "file": "assets/RentReservation-DQCLprSO.js",
+    "file": "assets/RentReservation-DCa4QPjv.js",
     "name": "RentReservation",
     "src": "resources/js/Pages/Rent/RentReservation.tsx",
     "isDynamicEntry": true,
@@ -708,11 +730,11 @@
       "resources/js/app.tsx",
       "_vehicleService-D6t4-yCC.js",
       "_couponService-BqHX8Qu4.js",
-      "_Footer-BxiCe5xj.js"
+      "_Footer-DfeM3OQV.js"
     ]
   },
   "resources/js/Pages/Rent/RentVehicleCatalog.tsx": {
-    "file": "assets/RentVehicleCatalog-BF13fNjS.js",
+    "file": "assets/RentVehicleCatalog-C74-zp2m.js",
     "name": "RentVehicleCatalog",
     "src": "resources/js/Pages/Rent/RentVehicleCatalog.tsx",
     "isDynamicEntry": true,
@@ -721,30 +743,30 @@
     ]
   },
   "resources/js/Pages/Rent/ReservationCancelled.tsx": {
-    "file": "assets/ReservationCancelled-DeDAJ6v2.js",
+    "file": "assets/ReservationCancelled-Irnlisx5.js",
     "name": "ReservationCancelled",
     "src": "resources/js/Pages/Rent/ReservationCancelled.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js"
+      "_Footer-DfeM3OQV.js"
     ]
   },
   "resources/js/Pages/Repair.tsx": {
-    "file": "assets/Repair-BA3cH6sf.js",
+    "file": "assets/Repair-uE1PZegJ.js",
     "name": "Repair",
     "src": "resources/js/Pages/Repair.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js",
+      "_Footer-DfeM3OQV.js",
       "resources/js/Pages/Home/CallToActionSection.tsx",
       "resources/js/Pages/Repair/RepairHeroSection.tsx",
       "resources/js/Pages/Repair/RepairServicesSection.tsx"
     ]
   },
   "resources/js/Pages/Repair/AppointmentCancelled.tsx": {
-    "file": "assets/AppointmentCancelled-DsTqPcZ1.js",
+    "file": "assets/AppointmentCancelled-D7LRkuXO.js",
     "name": "AppointmentCancelled",
     "src": "resources/js/Pages/Repair/AppointmentCancelled.tsx",
     "isDynamicEntry": true,
@@ -753,7 +775,7 @@
     ]
   },
   "resources/js/Pages/Repair/AppointmentManage.tsx": {
-    "file": "assets/AppointmentManage-CKLdKrRU.js",
+    "file": "assets/AppointmentManage-CHLEcVy1.js",
     "name": "AppointmentManage",
     "src": "resources/js/Pages/Repair/AppointmentManage.tsx",
     "isDynamicEntry": true,
@@ -761,11 +783,11 @@
       "resources/js/app.tsx",
       "_repairService-Cnpp1v98.js",
       "_couponService-BqHX8Qu4.js",
-      "_Footer-BxiCe5xj.js"
+      "_Footer-DfeM3OQV.js"
     ]
   },
   "resources/js/Pages/Repair/AppointmentStatus.tsx": {
-    "file": "assets/AppointmentStatus-C8rhgP_v.js",
+    "file": "assets/AppointmentStatus-oECV6a8P.js",
     "name": "AppointmentStatus",
     "src": "resources/js/Pages/Repair/AppointmentStatus.tsx",
     "isDynamicEntry": true,
@@ -773,11 +795,11 @@
       "resources/js/app.tsx",
       "_repairService-Cnpp1v98.js",
       "_couponService-BqHX8Qu4.js",
-      "_Footer-BxiCe5xj.js"
+      "_Footer-DfeM3OQV.js"
     ]
   },
   "resources/js/Pages/Repair/EstimateCancelled.tsx": {
-    "file": "assets/EstimateCancelled-Dm3pEqWo.js",
+    "file": "assets/EstimateCancelled-ri1VuaDC.js",
     "name": "EstimateCancelled",
     "src": "resources/js/Pages/Repair/EstimateCancelled.tsx",
     "isDynamicEntry": true,
@@ -786,7 +808,7 @@
     ]
   },
   "resources/js/Pages/Repair/EstimateResponse.tsx": {
-    "file": "assets/EstimateResponse-DT3imnwk.js",
+    "file": "assets/EstimateResponse-VbI1_FuP.js",
     "name": "EstimateResponse",
     "src": "resources/js/Pages/Repair/EstimateResponse.tsx",
     "isDynamicEntry": true,
@@ -795,7 +817,7 @@
     ]
   },
   "resources/js/Pages/Repair/EstimateStatus.tsx": {
-    "file": "assets/EstimateStatus-CAnM0s25.js",
+    "file": "assets/EstimateStatus-r9I5oiUN.js",
     "name": "EstimateStatus",
     "src": "resources/js/Pages/Repair/EstimateStatus.tsx",
     "isDynamicEntry": true,
@@ -805,7 +827,7 @@
     ]
   },
   "resources/js/Pages/Repair/RepairHeroSection.tsx": {
-    "file": "assets/RepairHeroSection-bcpPUFxn.js",
+    "file": "assets/RepairHeroSection-DZyNIHaI.js",
     "name": "RepairHeroSection",
     "src": "resources/js/Pages/Repair/RepairHeroSection.tsx",
     "isDynamicEntry": true,
@@ -814,7 +836,7 @@
     ]
   },
   "resources/js/Pages/Repair/RepairServicesSection.tsx": {
-    "file": "assets/RepairServicesSection-DoZQEaW6.js",
+    "file": "assets/RepairServicesSection-BijISMzq.js",
     "name": "RepairServicesSection",
     "src": "resources/js/Pages/Repair/RepairServicesSection.tsx",
     "isDynamicEntry": true,
@@ -823,21 +845,21 @@
       "_vehicleService-D6t4-yCC.js",
       "_repairService-Cnpp1v98.js",
       "_couponService-BqHX8Qu4.js",
-      "_BookAppointmentTab-fXNxuq84.js"
+      "_BookAppointmentTab-9aj4FZXF.js"
     ]
   },
   "resources/js/Pages/TermsOfService.tsx": {
-    "file": "assets/TermsOfService-CUpyWQ4g.js",
+    "file": "assets/TermsOfService-DIFjj6Ka.js",
     "name": "TermsOfService",
     "src": "resources/js/Pages/TermsOfService.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_Footer-BxiCe5xj.js"
+      "_Footer-DfeM3OQV.js"
     ]
   },
   "resources/js/Pages/VehicleDetail.tsx": {
-    "file": "assets/VehicleDetail-BM3Puup6.js",
+    "file": "assets/VehicleDetail-7GDlReYt.js",
     "name": "VehicleDetail",
     "src": "resources/js/Pages/VehicleDetail.tsx",
     "isDynamicEntry": true,
@@ -845,12 +867,12 @@
       "resources/js/app.tsx",
       "_vehicleService-D6t4-yCC.js",
       "_mileage-CTAijiwg.js",
-      "_Footer-BxiCe5xj.js",
+      "_Footer-DfeM3OQV.js",
       "resources/js/Pages/Home/CallToActionSection.tsx"
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-DCZAtDZ9.js",
+    "file": "assets/app-CLqaWSWN.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -868,6 +890,7 @@
       "resources/js/Pages/Admin/Cars/Show.tsx",
       "resources/js/Pages/Admin/Categories/Create.tsx",
       "resources/js/Pages/Admin/Categories/Edit.tsx",
+      "resources/js/Pages/Admin/Communication/InboxChat.tsx",
       "resources/js/Pages/Admin/Coupons/Index.tsx",
       "resources/js/Pages/Admin/Estimates/Create.tsx",
       "resources/js/Pages/Admin/Estimates/Edit.tsx",
@@ -915,7 +938,7 @@
       "resources/js/Pages/Repair/AppointmentCancelled.tsx",
       "resources/js/Pages/Repair/AppointmentManage.tsx",
       "resources/js/Pages/Repair/AppointmentStatus.tsx",
-      "_BookAppointmentTab-fXNxuq84.js",
+      "_BookAppointmentTab-9aj4FZXF.js",
       "resources/js/Pages/Repair/EstimateCancelled.tsx",
       "resources/js/Pages/Repair/EstimateResponse.tsx",
       "resources/js/Pages/Repair/EstimateStatus.tsx",
