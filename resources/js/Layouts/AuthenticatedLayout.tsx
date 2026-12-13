@@ -83,6 +83,10 @@ export default function AuthenticatedLayout({
         url.startsWith("/admin/finance/other-expenses") ||
         route().current("admin.finance.otherExpenses");
 
+    const isCommunicationInboxChat =
+        url.startsWith("/admin/communication/inbox-chat") ||
+        route().current("admin.communication.inboxChat");
+
     const isProfile =
         url.startsWith("/profile") || route().current("profile.edit");
 
@@ -670,6 +674,41 @@ export default function AuthenticatedLayout({
                                         }`}
                                     >
                                         <span>Other Expenses</span>
+                                    </Link>
+                                </div>
+                            </div>
+
+                            {/* 6. Communication */}
+                            <div className="pt-2">
+                                <div className="flex items-center space-x-3 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-black">
+                                    <svg
+                                        className="w-4 h-4 text-vivid-red shrink-0"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+                                        />
+                                    </svg>
+                                    <span>Communication</span>
+                                </div>
+
+                                <div className="mt-1 ml-4 pl-3 border-l-2 border-purple/40 space-y-1">
+                                    <Link
+                                        href={route(
+                                            "admin.communication.inboxChat",
+                                        )}
+                                        className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                                            isCommunicationInboxChat
+                                                ? "bg-vivid-red text-white shadow-lg shadow-vivid-red/30"
+                                                : "text-black hover:text-black/60 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        <span>Inbox Chat</span>
                                     </Link>
                                 </div>
                             </div>

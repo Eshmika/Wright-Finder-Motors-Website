@@ -3,6 +3,7 @@ import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
 import axios from "axios";
 import { fetchAllVehicles } from "@/Services/vehicleService";
+import DeleteConfirmModal from "@/Components/Admin/DeleteConfirmModal";
 
 type VehicleItem = Awaited<ReturnType<typeof fetchAllVehicles>>[number];
 
@@ -59,6 +60,10 @@ export default function AllExpenses() {
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
+
+    // Delete modal
+    const [deleteTarget, setDeleteTarget] = useState<ExpenseRow | null>(null);
+    const [deleting, setDeleting] = useState(false);
 
     const loadData = async () => {
         setLoading(true);
@@ -196,19 +201,21 @@ export default function AllExpenses() {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    const handleDelete = async (rowNumber: number) => {
-        if (!window.confirm("Are you sure you want to delete this expense?")) {
-            return;
-        }
+    const handleConfirmDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
         try {
             await axios.post(route("admin.finance.proxy"), {
                 action: "delete_expense",
-                rowNumber,
+                rowNumber: deleteTarget.rowNumber,
             });
             setBanner({ type: "success", text: "Expense deleted." });
+            setDeleteTarget(null);
             await loadData();
         } catch {
             setBanner({ type: "error", text: "Failed to delete expense." });
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -609,9 +616,7 @@ export default function AllExpenses() {
                                                     <button
                                                         type="button"
                                                         onClick={() =>
-                                                            handleDelete(
-                                                                row.rowNumber,
-                                                            )
+                                                            setDeleteTarget(row)
                                                         }
                                                         className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-vivid-red hover:text-white text-vivid-red font-bold transition cursor-pointer"
                                                     >
@@ -626,12 +631,29 @@ export default function AllExpenses() {
                         </table>
                     </div>
 
-                    {totalPages > 1 && (
-                        <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span className="text-slate-500">
-                                Page {currentPage} of {totalPages}
-                            </span>
-                            <div className="flex items-center gap-1.5">
+                    <div className="px-5 py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+                        <span className="text-slate-600 font-medium">
+                            Showing{" "}
+                            <strong className="text-slate-900">
+                                {filteredRows.length === 0
+                                    ? 0
+                                    : (currentPage - 1) * itemsPerPage + 1}
+                            </strong>{" "}
+                            to{" "}
+                            <strong className="text-slate-900">
+                                {Math.min(
+                                    currentPage * itemsPerPage,
+                                    filteredRows.length,
+                                )}
+                            </strong>{" "}
+                            of{" "}
+                            <strong className="text-slate-900">
+                                {filteredRows.length}
+                            </strong>{" "}
+                            expenses
+                        </span>
+                        {totalPages > 1 && (
+                            <div className="flex items-center gap-1.5 flex-wrap">
                                 <button
                                     type="button"
                                     disabled={currentPage === 1}
@@ -640,10 +662,27 @@ export default function AllExpenses() {
                                             Math.max(1, p - 1),
                                         )
                                     }
-                                    className="px-3 py-1 rounded-lg border border-slate-200 bg-white disabled:opacity-40 font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 text-slate-700 font-semibold transition cursor-pointer disabled:cursor-not-allowed"
                                 >
-                                    Prev
+                                    Previous
                                 </button>
+                                {Array.from(
+                                    { length: totalPages },
+                                    (_, i) => i + 1,
+                                ).map((pg) => (
+                                    <button
+                                        key={pg}
+                                        type="button"
+                                        onClick={() => setCurrentPage(pg)}
+                                        className={`w-8 h-8 rounded-lg font-bold transition cursor-pointer ${
+                                            currentPage === pg
+                                                ? "bg-dark-purple text-white shadow-sm"
+                                                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                                        }`}
+                                    >
+                                        {pg}
+                                    </button>
+                                ))}
                                 <button
                                     type="button"
                                     disabled={currentPage === totalPages}
@@ -652,15 +691,57 @@ export default function AllExpenses() {
                                             Math.min(totalPages, p + 1),
                                         )
                                     }
-                                    className="px-3 py-1 rounded-lg border border-slate-200 bg-white disabled:opacity-40 font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 text-slate-700 font-semibold transition cursor-pointer disabled:cursor-not-allowed"
                                 >
                                     Next
                                 </button>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
             </div>
+
+            <DeleteConfirmModal
+                open={Boolean(deleteTarget)}
+                title="Delete Expense Record?"
+                deleting={deleting}
+                onCancel={() => setDeleteTarget(null)}
+                onConfirm={handleConfirmDelete}
+                details={
+                    deleteTarget
+                        ? [
+                              {
+                                  label: "Stock #",
+                                  value: getVal(
+                                      deleteTarget,
+                                      "Car ID",
+                                      "Stock #",
+                                  ),
+                              },
+                              {
+                                  label: "Description",
+                                  value: getVal(deleteTarget, "Description"),
+                              },
+                              {
+                                  label: "Amount",
+                                  value: getVal(
+                                      deleteTarget,
+                                      "Amount",
+                                      "Amount ($)",
+                                  ),
+                              },
+                              {
+                                  label: "Date",
+                                  value: getVal(
+                                      deleteTarget,
+                                      "Expense Date",
+                                      "Date",
+                                  ),
+                              },
+                          ]
+                        : []
+                }
+            />
         </AuthenticatedLayout>
     );
 }

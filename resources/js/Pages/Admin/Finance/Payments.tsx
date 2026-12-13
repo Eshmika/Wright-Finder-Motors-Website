@@ -3,6 +3,7 @@ import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
 import axios from "axios";
 import { fetchAllVehicles } from "@/Services/vehicleService";
+import DeleteConfirmModal from "@/Components/Admin/DeleteConfirmModal";
 
 type VehicleItem = Awaited<ReturnType<typeof fetchAllVehicles>>[number];
 
@@ -65,6 +66,9 @@ export default function Payments() {
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
+
+    const [deleteTarget, setDeleteTarget] = useState<PaymentRow | null>(null);
+    const [deleting, setDeleting] = useState(false);
 
     const loadData = async () => {
         setLoading(true);
@@ -133,15 +137,15 @@ export default function Payments() {
             const res = await axios.post(route("admin.finance.proxy"), {
                 action: editingRow ? "update_payment" : "save_payment",
                 rowNumber: editingRow,
-                payCarId,
-                payCarName,
-                payCarModel,
-                payCarYear,
-                payClientName,
-                payDate,
-                payOption,
-                payAmount,
-                payNotes,
+                carId: payCarId,
+                carName: payCarName,
+                carModel: payCarModel,
+                carYear: payCarYear,
+                clientName: payClientName,
+                paymentDate: payDate,
+                paymentOption: payOption,
+                amount: payAmount,
+                notes: payNotes,
             });
             if (res.data?.status === "success") {
                 setBanner({
@@ -176,7 +180,15 @@ export default function Payments() {
         setPayCarYear(getVal(row, "Car Year", "Year", "payCarYear"));
         setPayClientName(getVal(row, "Client Name", "payClientName"));
         setPayDate(getVal(row, "Payment Date", "Date", "payDate"));
-        setPayOption(getVal(row, "Payment Option", "payOption"));
+        setPayOption(
+            getVal(
+                row,
+                "PAYMENT OPTION / NOTES",
+                "Payment Option",
+                "PAYMENT OPTION",
+                "payOption",
+            ),
+        );
         setPayAmount(
             getVal(row, "Amount", "Amount ($)", "payAmount").replace(
                 /[^0-9.]/g,
@@ -187,19 +199,21 @@ export default function Payments() {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    const handleDelete = async (rowNumber: number) => {
-        if (!window.confirm("Are you sure you want to delete this payment?")) {
-            return;
-        }
+    const handleConfirmDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
         try {
             await axios.post(route("admin.finance.proxy"), {
                 action: "delete_payment",
-                rowNumber,
+                rowNumber: deleteTarget.rowNumber,
             });
             setBanner({ type: "success", text: "Payment deleted." });
+            setDeleteTarget(null);
             await loadData();
         } catch {
             setBanner({ type: "error", text: "Failed to delete payment." });
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -546,7 +560,9 @@ export default function Payments() {
                                             <td className="py-3 px-4 text-slate-700">
                                                 {getVal(
                                                     row,
+                                                    "PAYMENT OPTION / NOTES",
                                                     "Payment Option",
+                                                    "PAYMENT OPTION",
                                                 ) || "—"}
                                             </td>
                                             <td className="py-3 px-4 text-slate-600 max-w-xs">
@@ -580,9 +596,7 @@ export default function Payments() {
                                                     <button
                                                         type="button"
                                                         onClick={() =>
-                                                            handleDelete(
-                                                                row.rowNumber,
-                                                            )
+                                                            setDeleteTarget(row)
                                                         }
                                                         className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-vivid-red hover:text-white text-vivid-red font-bold transition cursor-pointer"
                                                     >
@@ -597,12 +611,29 @@ export default function Payments() {
                         </table>
                     </div>
 
-                    {totalPages > 1 && (
-                        <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span className="text-slate-500">
-                                Page {currentPage} of {totalPages}
-                            </span>
-                            <div className="flex items-center gap-1.5">
+                    <div className="px-5 py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+                        <span className="text-slate-600 font-medium">
+                            Showing{" "}
+                            <strong className="text-slate-900">
+                                {filteredRows.length === 0
+                                    ? 0
+                                    : (currentPage - 1) * itemsPerPage + 1}
+                            </strong>{" "}
+                            to{" "}
+                            <strong className="text-slate-900">
+                                {Math.min(
+                                    currentPage * itemsPerPage,
+                                    filteredRows.length,
+                                )}
+                            </strong>{" "}
+                            of{" "}
+                            <strong className="text-slate-900">
+                                {filteredRows.length}
+                            </strong>{" "}
+                            payments
+                        </span>
+                        {totalPages > 1 && (
+                            <div className="flex items-center gap-1.5 flex-wrap">
                                 <button
                                     type="button"
                                     disabled={currentPage === 1}
@@ -611,10 +642,27 @@ export default function Payments() {
                                             Math.max(1, p - 1),
                                         )
                                     }
-                                    className="px-3 py-1 rounded-lg border border-slate-200 bg-white disabled:opacity-40 font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 text-slate-700 font-semibold transition cursor-pointer disabled:cursor-not-allowed"
                                 >
-                                    Prev
+                                    Previous
                                 </button>
+                                {Array.from(
+                                    { length: totalPages },
+                                    (_, i) => i + 1,
+                                ).map((pg) => (
+                                    <button
+                                        key={pg}
+                                        type="button"
+                                        onClick={() => setCurrentPage(pg)}
+                                        className={`w-8 h-8 rounded-lg font-bold transition cursor-pointer ${
+                                            currentPage === pg
+                                                ? "bg-dark-purple text-white shadow-sm"
+                                                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                                        }`}
+                                    >
+                                        {pg}
+                                    </button>
+                                ))}
                                 <button
                                     type="button"
                                     disabled={currentPage === totalPages}
@@ -623,15 +671,57 @@ export default function Payments() {
                                             Math.min(totalPages, p + 1),
                                         )
                                     }
-                                    className="px-3 py-1 rounded-lg border border-slate-200 bg-white disabled:opacity-40 font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 text-slate-700 font-semibold transition cursor-pointer disabled:cursor-not-allowed"
                                 >
                                     Next
                                 </button>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
             </div>
+
+            <DeleteConfirmModal
+                open={Boolean(deleteTarget)}
+                title="Delete Payment Record?"
+                deleting={deleting}
+                onCancel={() => setDeleteTarget(null)}
+                onConfirm={handleConfirmDelete}
+                details={
+                    deleteTarget
+                        ? [
+                              {
+                                  label: "Stock #",
+                                  value: getVal(
+                                      deleteTarget,
+                                      "Car ID",
+                                      "Stock #",
+                                  ),
+                              },
+                              {
+                                  label: "Client Name",
+                                  value: getVal(deleteTarget, "Client Name"),
+                              },
+                              {
+                                  label: "Amount",
+                                  value: getVal(
+                                      deleteTarget,
+                                      "Amount",
+                                      "Amount ($)",
+                                  ),
+                              },
+                              {
+                                  label: "Date",
+                                  value: getVal(
+                                      deleteTarget,
+                                      "Payment Date",
+                                      "Date",
+                                  ),
+                              },
+                          ]
+                        : []
+                }
+            />
         </AuthenticatedLayout>
     );
 }
