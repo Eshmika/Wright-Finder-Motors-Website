@@ -154,12 +154,12 @@
                     <tr>
                         <td class="content-padding" style="padding: 32px 32px 28px 32px; background-color: #ffffff;">
 
-                            <!-- User Greeting -->
-                            <h2 style="font-size: 18px; color: #170a3d; margin: 0 0 12px 0; font-weight: 700;">
-                                Hello {{ $fullName ?: 'Valued Customer' }},
+                            <!-- Admin Greeting -->
+                            <h2 style="font-size: 18px; color: #170a3d; margin: 0 0 10px 0; font-weight: 700;">
+                                Hello Admin,
                             </h2>
-                            <p style="font-size: 14px; color: #475569; line-height: 1.65; margin: 0 0 20px 0;">
-                                Your rental has been successfully completed. Thank you for choosing Wright Finder Motors!
+                            <p style="font-size: 14px; color: #475569; line-height: 1.65; margin: 0 0 22px 0;">
+                                Rental reservation <strong style="color: #16a34a;">#{{ $confirmationNumber }}</strong> for <strong>{{ $fullName ?: 'a customer' }}</strong> has been marked as <strong style="color: #16a34a;">Completed</strong> (vehicle return processed).
                             </p>
 
                             <!-- Rental Summary Card -->
@@ -237,36 +237,22 @@
                                 </tr>
                             </table>
 
-                            <!-- Notice Callout -->
-                            <div style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 18px 20px; margin-bottom: 24px;">
-                                <p style="margin: 0 0 8px 0; font-size: 13px; color: #334155; line-height: 1.55; font-weight: 600;">
-                                    Your rental is complete, so cancellation is no longer available.
-                                </p>
-                                <p style="margin: 0; font-size: 12px; color: #64748b; line-height: 1.5;">
-                                    For reference, you can review our policy here:<br>
-                                    <a href="{{ $policyUrl }}" style="color: #fd2a29; font-weight: 700; text-decoration: underline;">
-                                        WFM Rental Cancellation Policy
-                                    </a>
-                                </p>
-                            </div>
-
                             <!-- Admin Quick Action: Review in Admin Portal -->
-                            <div style="text-align: center; margin-bottom: 24px;">
-                                <a href="{{ $adminPortalUrl }}" class="action-btn" style="display: inline-block; background-color: #170a3d; color: #ffffff; font-size: 13px; font-weight: 700; padding: 12px 24px; border-radius: 8px; text-decoration: none;">
+                            <div style="text-align: center; margin-bottom: 18px;">
+                                <a href="{{ $adminPortalUrl }}" class="action-btn" style="display: inline-block; background-color: #170a3d; color: #ffffff; font-size: 14px; font-weight: 700; padding: 13px 28px; border-radius: 10px; text-decoration: none; box-shadow: 0 6px 16px rgba(23, 10, 61, 0.28);">
                                     Open Reservation in Admin Dashboard &rarr;
                                 </a>
                             </div>
-
-                            <p style="font-size: 14px; color: #170a3d; font-weight: 600; line-height: 1.6; margin: 0 0 16px 0;">
-                                We appreciate your business and hope to serve you again!
+                            <p style="text-align: center; font-size: 12px; color: #64748b; margin: 0 0 24px 0;">
+                                Or view all reservations at
+                                <a href="{{ url('/admin/rent-reservations') }}" style="color: #fd2a29; font-weight: 700; text-decoration: underline;">
+                                    {{ url('/admin/rent-reservations') }}
+                                </a>
                             </p>
 
                             <!-- Signoff -->
-                            <p style="font-size: 13px; color: #475569; line-height: 1.6; margin: 0 0 4px 0;">
-                                Thank you,<br>
-                                <strong style="color: #170a3d; font-size: 14px;">WFM Team</strong><br>
-                                <span style="color: #64748b;">Wright Finder Motors</span><br>
-                                <a href="{{ $websiteUrl }}" style="color: #fd2a29; text-decoration: none; font-weight: 700;">wrightfindermotors.com</a>
+                            <p style="font-size: 12px; color: #64748b; line-height: 1.6; margin: 0;">
+                                Automated Admin Notification &bull; <strong style="color: #170a3d;">Wright Finder Motors</strong>
                             </p>
 
                         </td>

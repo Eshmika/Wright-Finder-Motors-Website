@@ -43,10 +43,48 @@
     <meta name="color-scheme" content="light only">
     <meta name="supported-color-schemes" content="light only">
     <style>
-        :root { color-scheme: light only; supported-color-schemes: light only; }
+        :root {
+            color-scheme: light only;
+            supported-color-schemes: light only;
+        }
+
         @media (prefers-color-scheme: dark) {
-            :root { color-scheme: light only !important; }
-            body, .email-bg { background-color: #0b041c !important; color: #334155 !important; }
+            :root {
+                color-scheme: light only !important;
+            }
+
+            body,
+            .email-bg {
+                background-color: #0b041c !important;
+                color: #334155 !important;
+            }
+        }
+
+        @media only screen and (max-width: 600px) {
+            .cta-stack-table {
+                width: 100% !important;
+            }
+
+            .cta-stack-td {
+                display: block !important;
+                width: 100% !important;
+                padding-right: 0 !important;
+                padding-bottom: 10px !important;
+            }
+
+            .cta-stack-td-last {
+                display: block !important;
+                width: 100% !important;
+                padding-right: 0 !important;
+                padding-bottom: 0 !important;
+            }
+
+            .cta-stack-btn {
+                display: block !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+                text-align: center !important;
+            }
         }
     </style>
 </head>
@@ -61,7 +99,7 @@
                     <!-- Header with Brand Accent -->
                     <tr>
                         <td style="background: linear-gradient(135deg, #170a3d 0%, #232754 50%, #3a1f62 100%); padding: 40px 32px 32px 32px; text-align: center; border-bottom: 4px solid #fd2a29;">
-                           
+
                             <h1 style="color: #ffffff; font-size: 28px; font-weight: 800; margin: 0 0 8px 0; letter-spacing: -0.5px;">
                                 Wright Finder <span style="color: #fd2a29;">Motors</span>
                             </h1>
@@ -145,15 +183,15 @@
                                         <p style="margin: 0 0 14px 0; font-size: 13px; color: #cbd5e1; line-height: 1.5;">
                                             Our showroom team is available 24/7 to answer calls and discuss our certified pre-owned inventory.
                                         </p>
-                                        <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                                        <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="cta-stack-table">
                                             <tr>
-                                                <td style="padding-right: 12px;">
-                                                    <a href="tel:+19374754737" style="display: inline-block; background-color: #fd2a29; color: #ffffff; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 9999px; text-decoration: none;">
+                                                <td class="cta-stack-td" style="padding-right: 12px;">
+                                                    <a href="tel:+19374754737" class="cta-stack-btn" style="display: inline-block; background-color: #fd2a29; color: #ffffff; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 9999px; text-decoration: none; white-space: nowrap;">
                                                         📞 Call +1 937-475-4737
                                                     </a>
                                                 </td>
-                                                <td>
-                                                    <a href="mailto:contact@wrightfindermotors.com" style="display: inline-block; background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #ffffff; font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: 9999px; text-decoration: none;">
+                                                <td class="cta-stack-td-last">
+                                                    <a href="mailto:contact@wrightfindermotors.com" class="cta-stack-btn" style="display: inline-block; background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #ffffff; font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: 9999px; text-decoration: none; white-space: nowrap;">
                                                         ✉️ Email Us
                                                     </a>
                                                 </td>

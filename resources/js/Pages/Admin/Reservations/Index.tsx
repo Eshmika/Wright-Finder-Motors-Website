@@ -99,7 +99,7 @@ export default function Index() {
         "full" | "partial"
     >("full");
     const [approvalPaymentStatus, setApprovalPaymentStatus] = useState<
-        "Paid" | "Pending" | "Unpaid"
+        "Paid" | "Partial" | "Pending" | "Unpaid"
     >("Paid");
     const [isUpdatingPayment, setIsUpdatingPayment] = useState<boolean>(false);
 
@@ -217,6 +217,32 @@ export default function Index() {
                                 reservationStatus: "Active",
                             }),
                         }).catch((e) => console.error("Auto active error:", e));
+                    }
+                }
+
+                // Auto transition to "Expired" if Pending and Pickup or Return date has passed
+                const isPendingStatus =
+                    currentStatus.trim().toLowerCase() === "pending";
+                const isPickupExpired = Boolean(
+                    res.pickupDate && res.pickupDate < todayStr,
+                );
+                const isReturnExpired = Boolean(
+                    res.returnDate && res.returnDate < todayStr,
+                );
+                if (isPendingStatus && (isPickupExpired || isReturnExpired)) {
+                    currentStatus = "Expired";
+                    if (webhookUrl) {
+                        fetch(webhookUrl, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "text/plain;charset=utf-8",
+                            },
+                            body: JSON.stringify({
+                                action: "update_reservation_status",
+                                confirmationNumber: res.confirmationNumber,
+                                reservationStatus: "Expired",
+                            }),
+                        }).catch((e) => console.error("Auto expire error:", e));
                     }
                 }
 
@@ -439,6 +465,19 @@ export default function Index() {
                 break;
         }
 
+        // Always move Expired reservations to the bottom of the table
+        list.sort((a, b) => {
+            const aExp =
+                (a.reservationStatus || "").trim().toLowerCase() === "expired"
+                    ? 1
+                    : 0;
+            const bExp =
+                (b.reservationStatus || "").trim().toLowerCase() === "expired"
+                    ? 1
+                    : 0;
+            return aExp - bExp;
+        });
+
         return list;
     }, [reservations, searchTerm, sortBy, statusFilter, paymentFilter]);
 
@@ -567,9 +606,10 @@ export default function Index() {
             const pStatus = (
                 resStatusModalRes.paymentStatus || ""
             ).toLowerCase();
-            const isPaid =
-                pStatus.includes("paid") && !pStatus.includes("unpaid");
-            if (!isPaid) {
+            const isPaidOrPartial =
+                (pStatus.includes("paid") && !pStatus.includes("unpaid")) ||
+                pStatus.includes("partial");
+            if (!isPaidOrPartial) {
                 setAlertModal({
                     isOpen: true,
                     type: "error",
@@ -830,9 +870,10 @@ export default function Index() {
         // Validation: Reservation Status can be approved only when Payment Status is Paid
         if (newStatus === "Approved") {
             const pStatus = (res.paymentStatus || "").toLowerCase();
-            const isPaid =
-                pStatus.includes("paid") && !pStatus.includes("unpaid");
-            if (!isPaid) {
+            const isPaidOrPartial =
+                (pStatus.includes("paid") && !pStatus.includes("unpaid")) ||
+                pStatus.includes("partial");
+            if (!isPaidOrPartial) {
                 setAlertModal({
                     isOpen: true,
                     type: "error",
@@ -1290,7 +1331,8 @@ export default function Index() {
             !s.includes("decline") &&
             !s.includes("cancel") &&
             !s.includes("complet") &&
-            s !== "active"
+            s !== "active" &&
+            s !== "expired"
         );
     }).length;
     const approvedReservationsCount = reservations.filter((r) => {
@@ -1868,10 +1910,12 @@ export default function Index() {
                                         const isPaid =
                                             pLower.includes("paid") &&
                                             !pLower.includes("unpaid");
+                                        const isPartial =
+                                            pLower.includes("partial");
                                         const isUnpaid =
                                             pLower.includes("unpaid");
                                         const isPaymentPending =
-                                            !isPaid && !isUnpaid;
+                                            !isPaid && !isPartial && !isUnpaid;
 
                                         // Reservation status
                                         const rLower = (
@@ -1886,12 +1930,14 @@ export default function Index() {
                                             rLower.includes("complet");
                                         const isCancelled =
                                             rLower.includes("cancel");
+                                        const isExpired = rLower === "expired";
                                         const isResPending =
                                             !isApproved &&
                                             !isDeclined &&
                                             !isActive &&
                                             !isCompleted &&
-                                            !isCancelled;
+                                            !isCancelled &&
+                                            !isExpired;
 
                                         // Clean Payment option
                                         const displayPaymentOption =
@@ -2180,6 +2226,11 @@ export default function Index() {
                                                                 Paid
                                                             </span>
                                                         )}
+                                                        {isPartial && (
+                                                            <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                                                                Partial
+                                                            </span>
+                                                        )}
                                                         {isPaymentPending && (
                                                             <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
                                                                 Pending
@@ -2211,6 +2262,10 @@ export default function Index() {
                                                     ) : isCompleted ? (
                                                         <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-purple/10 text-purple border border-purple/20">
                                                             Completed
+                                                        </span>
+                                                    ) : isExpired ? (
+                                                        <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700 border border-slate-300">
+                                                            Expired
                                                         </span>
                                                     ) : isCancelled ||
                                                       isDeclined ? (
@@ -3833,6 +3888,9 @@ export default function Index() {
                                 >
                                     <option value="Paid">
                                         Paid (Payment Received)
+                                    </option>
+                                    <option value="Partial">
+                                        Partial (Deposit / Partial Payment)
                                     </option>
                                     <option value="Pending">
                                         Pending (Awaiting Payment)

@@ -74,6 +74,7 @@ Route::post('/rent/reservations/send-payment-email', [\App\Http\Controllers\Rese
 Route::post('/rent/reservations/send-extended-email', [\App\Http\Controllers\ReservationController::class, 'sendExtendedEmail'])->name('rent.reserve.sendExtendedEmail');
 Route::get('/rent/reservations/{confirmationNumber}/accept-alternative', [\App\Http\Controllers\ReservationController::class, 'acceptAlternative'])->name('rent.reserve.acceptAlternative');
 Route::get('/rent/reservations/{confirmationNumber}/cancel', [\App\Http\Controllers\ReservationController::class, 'cancel'])->name('rent.reserve.cancel');
+Route::post('/rent/reservations/{confirmationNumber}/confirm-cancel', [\App\Http\Controllers\ReservationController::class, 'confirmCancel'])->name('rent.reserve.confirmCancel');
 
 Route::get('/vehicles/{id}', function ($id) {
     return Inertia::render('VehicleDetail', [

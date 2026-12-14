@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Confirmation – WFM</title>
+    <title>Payment Received – WFM Admin</title>
     <style>
         body,
         table,
@@ -86,10 +86,21 @@
     <meta name="color-scheme" content="light only">
     <meta name="supported-color-schemes" content="light only">
     <style>
-        :root { color-scheme: light only; supported-color-schemes: light only; }
+        :root {
+            color-scheme: light only;
+            supported-color-schemes: light only;
+        }
+
         @media (prefers-color-scheme: dark) {
-            :root { color-scheme: light only !important; }
-            body, .email-bg { background-color: #0b041c !important; color: #334155 !important; }
+            :root {
+                color-scheme: light only !important;
+            }
+
+            body,
+            .email-bg {
+                background-color: #0b041c !important;
+                color: #334155 !important;
+            }
         }
     </style>
 </head>
@@ -147,12 +158,12 @@
                     <tr>
                         <td class="content-padding" style="padding: 32px 32px 28px 32px; background-color: #ffffff;">
 
-                            <!-- User Greeting -->
-                            <h2 style="font-size: 18px; color: #170a3d; margin: 0 0 12px 0; font-weight: 700;">
-                                Hello {{ $fullName ?: 'Valued Customer' }},
+                            <!-- Admin Greeting -->
+                            <h2 style="font-size: 18px; color: #170a3d; margin: 0 0 10px 0; font-weight: 700;">
+                                Hello Admin,
                             </h2>
-                            <p style="font-size: 14px; color: #475569; line-height: 1.65; margin: 0 0 20px 0;">
-                                We have successfully received and verified your payment.
+                            <p style="font-size: 14px; color: #475569; line-height: 1.65; margin: 0 0 22px 0;">
+                                A payment of <strong style="color: #16a34a;">{{ $amountReceived }}</strong> has been recorded for reservation <strong style="color: #170a3d;">#{{ $confirmationNumber }}</strong> ({{ $fullName ?: 'Customer' }}). Please review the payment details below.
                             </p>
 
                             <!-- Payment Details Card -->
@@ -173,6 +184,14 @@
                                                 </td>
                                                 <td class="detail-value" style="padding: 8px 0; font-size: 14px; color: #170a3d; font-weight: 800; font-family: monospace;">
                                                     {{ $confirmationNumber }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="detail-label" style="padding: 8px 0; font-size: 13px; color: #64748b; vertical-align: top; font-weight: 600;">
+                                                    &bull; Customer Name:
+                                                </td>
+                                                <td class="detail-value" style="padding: 8px 0; font-size: 14px; color: #0f172a; font-weight: 700;">
+                                                    {{ $fullName ?: 'N/A' }}
                                                 </td>
                                             </tr>
                                             <tr>
@@ -228,39 +247,18 @@
                                 </tr>
                             </table>
 
-                            <!-- Cancellation Section -->
-                            <div style="background: linear-gradient(135deg, #fdf2f2 0%, #fff5f5 100%); border: 1.5px solid #fecdd3; border-radius: 14px; padding: 20px 22px; margin-bottom: 24px;">
-                                <h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: 800; color: #991b1b; text-transform: uppercase; letter-spacing: 0.5px;">
-                                    Need to cancel your reservation?
-                                </h4>
-                                <p style="margin: 0 0 14px 0; font-size: 13px; color: #475569; line-height: 1.5;">
-                                    If your plans have changed, you can cancel your reservation directly using the link below:
-                                </p>
-                                <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                                    <tr>
-                                        <td>
-                                            <a href="{{ $cancellationUrl }}" class="action-btn" style="display: inline-block; background-color: #fd2a29; color: #ffffff; font-size: 13px; font-weight: 700; padding: 11px 22px; border-radius: 8px; text-decoration: none; box-shadow: 0 4px 12px rgba(253, 42, 41, 0.28);">
-                                                Cancel My Reservation
-                                            </a>
-                                        </td>
-                                    </tr>
-                                </table>
-                                <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed #fecdd3;">
-                                    <p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; color: #991b1b;">
-                                        Please review our cancellation policy:
-                                    </p>
-                                    <p style="margin: 0; font-size: 12px; color: #64748b;">
-                                        <a href="{{ $policyUrl }}" style="color: #fd2a29; font-weight: 700; text-decoration: underline;">WFM Rental Cancellation Policy</a>
-                                    </p>
-                                </div>
-                            </div>
-
                             <!-- Admin Quick Action: Review in Admin Portal -->
-                            <div style="text-align: center; margin-bottom: 24px;">
-                                <a href="{{ $adminPortalUrl }}" class="action-btn" style="display: inline-block; background-color: #170a3d; color: #ffffff; font-size: 13px; font-weight: 700; padding: 12px 24px; border-radius: 8px; text-decoration: none;">
+                            <div style="text-align: center; margin-bottom: 18px;">
+                                <a href="{{ $adminPortalUrl }}" class="action-btn" style="display: inline-block; background-color: #170a3d; color: #ffffff; font-size: 14px; font-weight: 700; padding: 13px 28px; border-radius: 10px; text-decoration: none; box-shadow: 0 6px 16px rgba(23, 10, 61, 0.28);">
                                     Open Reservation in Admin Dashboard &rarr;
                                 </a>
                             </div>
+                            <p style="text-align: center; font-size: 12px; color: #64748b; margin: 0 0 24px 0;">
+                                Or view all reservations at
+                                <a href="{{ url('/admin/rent-reservations') }}" style="color: #fd2a29; font-weight: 700; text-decoration: underline;">
+                                    {{ url('/admin/rent-reservations') }}
+                                </a>
+                            </p>
 
                             <!-- Thank you message -->
                             <p style="font-size: 14px; color: #170a3d; font-weight: 700; line-height: 1.6; margin: 0 0 16px 0;">

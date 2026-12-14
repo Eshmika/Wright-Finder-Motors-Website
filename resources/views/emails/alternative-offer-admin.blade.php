@@ -194,12 +194,12 @@
                     <tr>
                         <td class="content-padding" style="padding: 32px 32px 28px 32px; background-color: #ffffff;">
 
-                            <!-- User Greeting -->
-                            <h2 style="font-size: 18px; color: #170a3d; margin: 0 0 12px 0; font-weight: 700;">
-                                Hello {{ $fullName ?: 'Valued Customer' }},
+                            <!-- Admin Greeting -->
+                            <h2 style="font-size: 18px; color: #170a3d; margin: 0 0 10px 0; font-weight: 700;">
+                                Hello Admin,
                             </h2>
                             <p style="font-size: 14px; color: #475569; line-height: 1.65; margin: 0 0 24px 0;">
-                                The vehicle you selected is currently unavailable. However, we have an alternative vehicle available for your requested rental dates.
+                                An alternative vehicle offer has been sent to <strong>{{ $fullName ?: 'the customer' }}</strong> for reservation <strong style="color: #7c3aed;">#{{ $confirmationNumber }}</strong>. Please review the comparison details below.
                             </p>
 
                             <!-- Original Vehicle Card -->
@@ -300,48 +300,22 @@
                                 </tr>
                             </table>
 
-                            <!-- Options Callout / Buttons -->
-                            <div style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 22px 22px; margin-bottom: 24px;">
-                                <p style="margin: 0 0 16px 0; font-size: 14px; font-weight: 700; color: #170a3d;">
-                                    Please choose one of the options below:
-                                </p>
-
-                                <div class="btn-stack" style="margin-bottom: 16px;">
-                                    <!-- Option 1: Accept -->
-                                    <a href="{{ $acceptUrl }}" class="action-btn" style="display: inline-block; background-color: #16a34a; color: #ffffff; font-size: 13px; font-weight: 700; padding: 12px 24px; border-radius: 8px; text-decoration: none; margin-right: 10px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);">
-                                        Accept Alternative Vehicle
-                                    </a>
-
-                                    <!-- Option 2: Cancel -->
-                                    <a href="{{ $cancellationUrl }}" class="action-btn" style="display: inline-block; background-color: #fd2a29; color: #ffffff; font-size: 13px; font-weight: 700; padding: 12px 24px; border-radius: 8px; text-decoration: none; box-shadow: 0 4px 12px rgba(253, 42, 41, 0.28);">
-                                        Cancel My Reservation
-                                    </a>
-                                </div>
-
-                                <p style="margin: 0 0 12px 0; font-size: 13px; color: #475569; line-height: 1.55;">
-                                    Your reservation will remain pending until you respond and our team confirms it.
-                                </p>
-
-                                <div style="padding-top: 10px; border-top: 1px dashed #cbd5e1;">
-                                    <p style="margin: 0; font-size: 12px; color: #64748b;">
-                                        Please review our cancellation policy: <a href="{{ $policyUrl }}" style="color: #fd2a29; font-weight: 700; text-decoration: underline;">WFM Rental Cancellation Policy</a>
-                                    </p>
-                                </div>
-                            </div>
-
                             <!-- Admin Quick Action: Review in Admin Portal -->
-                            <div style="text-align: center; margin-bottom: 24px;">
-                                <a href="{{ $adminPortalUrl }}" class="action-btn" style="display: inline-block; background-color: #170a3d; color: #ffffff; font-size: 13px; font-weight: 700; padding: 12px 24px; border-radius: 8px; text-decoration: none;">
+                            <div style="text-align: center; margin-bottom: 18px;">
+                                <a href="{{ $adminPortalUrl }}" class="action-btn" style="display: inline-block; background-color: #170a3d; color: #ffffff; font-size: 14px; font-weight: 700; padding: 13px 28px; border-radius: 10px; text-decoration: none; box-shadow: 0 6px 16px rgba(23, 10, 61, 0.28);">
                                     Open Reservation in Admin Dashboard &rarr;
                                 </a>
                             </div>
+                            <p style="text-align: center; font-size: 12px; color: #64748b; margin: 0 0 24px 0;">
+                                Or view all reservations at
+                                <a href="{{ url('/admin/rent-reservations') }}" style="color: #fd2a29; font-weight: 700; text-decoration: underline;">
+                                    {{ url('/admin/rent-reservations') }}
+                                </a>
+                            </p>
 
                             <!-- Signoff -->
-                            <p style="font-size: 13px; color: #475569; line-height: 1.6; margin: 0 0 4px 0;">
-                                Thank you for choosing WFM!<br>
-                                <strong style="color: #170a3d; font-size: 14px;">WFM Team</strong><br>
-                                <span style="color: #64748b;">Wright Finder Motors</span><br>
-                                <a href="{{ $websiteUrl }}" style="color: #fd2a29; text-decoration: none; font-weight: 700;">wrightfindermotors.com</a>
+                            <p style="font-size: 12px; color: #64748b; line-height: 1.6; margin: 0;">
+                                Automated Admin Notification &bull; <strong style="color: #170a3d;">Wright Finder Motors</strong>
                             </p>
 
                         </td>
