@@ -259,9 +259,6 @@
                                     {{ url('/admin/rent-reservations') }}
                                 </a>
                             </p>
-                            Open Reservation in Admin Dashboard &rarr;
-                            </a>
-                            </div>
 
                             <!-- Thank you message -->
                             <p style="font-size: 14px; color: #170a3d; font-weight: 700; line-height: 1.6; margin: 0 0 16px 0;">
