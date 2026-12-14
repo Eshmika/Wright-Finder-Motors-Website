@@ -99,7 +99,7 @@ export default function Index() {
         "full" | "partial"
     >("full");
     const [approvalPaymentStatus, setApprovalPaymentStatus] = useState<
-        "Paid" | "Pending" | "Unpaid"
+        "Paid" | "Partial" | "Pending" | "Unpaid"
     >("Paid");
     const [isUpdatingPayment, setIsUpdatingPayment] = useState<boolean>(false);
 
@@ -606,9 +606,10 @@ export default function Index() {
             const pStatus = (
                 resStatusModalRes.paymentStatus || ""
             ).toLowerCase();
-            const isPaid =
-                pStatus.includes("paid") && !pStatus.includes("unpaid");
-            if (!isPaid) {
+            const isPaidOrPartial =
+                (pStatus.includes("paid") && !pStatus.includes("unpaid")) ||
+                pStatus.includes("partial");
+            if (!isPaidOrPartial) {
                 setAlertModal({
                     isOpen: true,
                     type: "error",
@@ -869,9 +870,10 @@ export default function Index() {
         // Validation: Reservation Status can be approved only when Payment Status is Paid
         if (newStatus === "Approved") {
             const pStatus = (res.paymentStatus || "").toLowerCase();
-            const isPaid =
-                pStatus.includes("paid") && !pStatus.includes("unpaid");
-            if (!isPaid) {
+            const isPaidOrPartial =
+                (pStatus.includes("paid") && !pStatus.includes("unpaid")) ||
+                pStatus.includes("partial");
+            if (!isPaidOrPartial) {
                 setAlertModal({
                     isOpen: true,
                     type: "error",
@@ -1908,10 +1910,12 @@ export default function Index() {
                                         const isPaid =
                                             pLower.includes("paid") &&
                                             !pLower.includes("unpaid");
+                                        const isPartial =
+                                            pLower.includes("partial");
                                         const isUnpaid =
                                             pLower.includes("unpaid");
                                         const isPaymentPending =
-                                            !isPaid && !isUnpaid;
+                                            !isPaid && !isPartial && !isUnpaid;
 
                                         // Reservation status
                                         const rLower = (
@@ -2220,6 +2224,11 @@ export default function Index() {
                                                         {isPaid && (
                                                             <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                                                                 Paid
+                                                            </span>
+                                                        )}
+                                                        {isPartial && (
+                                                            <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                                                                Partial
                                                             </span>
                                                         )}
                                                         {isPaymentPending && (
@@ -3879,6 +3888,9 @@ export default function Index() {
                                 >
                                     <option value="Paid">
                                         Paid (Payment Received)
+                                    </option>
+                                    <option value="Partial">
+                                        Partial (Deposit / Partial Payment)
                                     </option>
                                     <option value="Pending">
                                         Pending (Awaiting Payment)

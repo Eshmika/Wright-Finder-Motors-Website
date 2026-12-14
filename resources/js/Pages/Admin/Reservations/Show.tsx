@@ -324,9 +324,10 @@ export default function Show({ confirmationNumber }: ShowProps) {
         // Validation: Reservation Status can be approved only when Payment Status is Paid
         if (newStatus === "Approved") {
             const pStatus = (reservation.paymentStatus || "").toLowerCase();
-            const isPaid =
-                pStatus.includes("paid") && !pStatus.includes("unpaid");
-            if (!isPaid) {
+            const isPaidOrPartial =
+                (pStatus.includes("paid") && !pStatus.includes("unpaid")) ||
+                pStatus.includes("partial");
+            if (!isPaidOrPartial) {
                 setAlertModal({
                     isOpen: true,
                     type: "error",
