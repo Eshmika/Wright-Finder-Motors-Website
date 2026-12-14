@@ -131,11 +131,71 @@ class ReservationController extends Controller
     /**
      * Cancel a reservation by confirmation number (e.g. from user cancellation email link).
      */
-    public function cancel(Request $request, string $confirmationNumber)
+    private function fetchReservationFromSheet(string $confirmationNumber): ?array
     {
-        $confirmationNumber = trim($confirmationNumber);
+        try {
+            $csvUrl = 'https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Reservation';
+            $res = Http::withoutVerifying()->timeout(15)->get($csvUrl);
+            if (!$res->successful()) {
+                return null;
+            }
+            $lines = preg_split("/\r\n|\n|\r/", trim($res->body()));
+            if (count($lines) < 2) {
+                return null;
+            }
+            $headers = array_map(fn($h) => strtolower(trim($h)), str_getcsv($lines[0]));
+            $findCol = function (array $candidates) use ($headers) {
+                foreach ($candidates as $c) {
+                    $idx = array_search(strtolower($c), $headers, true);
+                    if ($idx !== false) return $idx;
+                }
+                foreach ($candidates as $c) {
+                    foreach ($headers as $idx => $h) {
+                        if (str_contains($h, strtolower($c))) return $idx;
+                    }
+                }
+                return false;
+            };
+
+            $confIdx = $findCol(['confirmation number', 'reservation id', 'confirmation']);
+            $statusIdx = $findCol(['reservation status', 'status']);
+            $firstIdx = $findCol(['first name']);
+            $lastIdx = $findCol(['last name']);
+            $emailIdx = $findCol(['email']);
+            $phoneIdx = $findCol(['phone']);
+            $carTitleIdx = $findCol(['car title', 'vehicle']);
+            $pickupIdx = $findCol(['pickup date']);
+
+            if ($confIdx === false) {
+                return null;
+            }
+
+            $target = strtolower(trim($confirmationNumber));
+            for ($i = 1; $i < count($lines); $i++) {
+                $cols = str_getcsv($lines[$i]);
+                $confVal = strtolower(trim($cols[$confIdx] ?? ''));
+                if ($confVal === $target) {
+                    return [
+                        'confirmationNumber' => trim($cols[$confIdx] ?? $confirmationNumber),
+                        'reservationStatus' => $statusIdx !== false ? trim($cols[$statusIdx] ?? '') : '',
+                        'firstName' => $firstIdx !== false ? trim($cols[$firstIdx] ?? '') : '',
+                        'lastName' => $lastIdx !== false ? trim($cols[$lastIdx] ?? '') : '',
+                        'email' => $emailIdx !== false ? trim($cols[$emailIdx] ?? '') : '',
+                        'phone' => $phoneIdx !== false ? trim($cols[$phoneIdx] ?? '') : '',
+                        'carTitle' => $carTitleIdx !== false ? trim($cols[$carTitleIdx] ?? '') : '',
+                        'pickupDate' => $pickupIdx !== false ? trim($cols[$pickupIdx] ?? '') : '',
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Could not fetch reservation from sheet: ' . $e->getMessage());
+        }
+        return null;
+    }
+
+    private function executeCancellation(string $confirmationNumber, ?array $record, string $cancelledBy): bool
+    {
         $scriptUrl = config('services.google.apps_script_url') ?: env('GOOGLE_APPS_SCRIPT_URL');
-        $status = 'Cancelled';
         $syncSuccess = false;
 
         if ($scriptUrl && !empty($confirmationNumber)) {
@@ -147,20 +207,101 @@ class ReservationController extends Controller
                         'action' => 'update_reservation_status',
                         'confirmationNumber' => $confirmationNumber,
                         'reservationStatus' => 'Cancelled',
-                        'notes' => '[Cancelled by Customer via Email Link at ' . date('Y-m-d H:i:s') . ' EST]',
+                        'notes' => "[Cancelled by {$cancelledBy} via Email Link at " . date('Y-m-d H:i:s') . ' EST]',
                     ]);
 
                 if ($response->successful()) {
                     $syncSuccess = true;
                 }
             } catch (\Exception $e) {
-                Log::warning('Could not sync customer cancellation to Google Apps Script: ' . $e->getMessage());
+                Log::warning('Could not sync cancellation to Google Apps Script: ' . $e->getMessage());
             }
         }
 
+        // Send cancellation emails to both Customer and Admin
+        $emailData = array_merge($record ?? [], [
+            'confirmationNumber' => $confirmationNumber,
+            'cancellationDate' => date('Y-m-d'),
+        ]);
+        $adminEmail = config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', 'contact@wrightfindermotors.com');
+
+        if (!empty($emailData['email'])) {
+            try {
+                Mail::to($emailData['email'])->send(new ReservationCancelledUserMail($emailData));
+            } catch (\Throwable $e) {
+                Log::warning('Reservation cancel customer email error: ' . $e->getMessage());
+            }
+        }
+
+        try {
+            Mail::to($adminEmail)->send(new ReservationCancelledAdminMail($emailData));
+        } catch (\Throwable $e) {
+            Log::warning('Reservation cancel admin email error: ' . $e->getMessage());
+        }
+
+        return $syncSuccess;
+    }
+
+    public function cancel(Request $request, string $confirmationNumber)
+    {
+        $confirmationNumber = trim($confirmationNumber);
+        $source = strtolower((string) $request->query('source', 'user'));
+        $record = $this->fetchReservationFromSheet($confirmationNumber);
+        $alreadyCancelled = $record && strtolower(trim($record['reservationStatus'] ?? '')) === 'cancelled';
+
+        if ($alreadyCancelled) {
+            return \Inertia\Inertia::render('Rent/ReservationCancelled', [
+                'confirmationNumber' => $confirmationNumber,
+                'syncSuccess' => true,
+                'alreadyCancelled' => true,
+                'requiresConfirmation' => false,
+                'reservation' => $record,
+            ]);
+        }
+
+        // Admin email link cancels immediately without confirmation box
+        if ($source === 'admin') {
+            $syncSuccess = $this->executeCancellation($confirmationNumber, $record, 'Admin');
+            return \Inertia\Inertia::render('Rent/ReservationCancelled', [
+                'confirmationNumber' => $confirmationNumber,
+                'syncSuccess' => $syncSuccess,
+                'alreadyCancelled' => false,
+                'requiresConfirmation' => false,
+                'reservation' => $record,
+            ]);
+        }
+
+        // Customer email link shows creative confirmation box first
         return \Inertia\Inertia::render('Rent/ReservationCancelled', [
             'confirmationNumber' => $confirmationNumber,
+            'syncSuccess' => false,
+            'alreadyCancelled' => false,
+            'requiresConfirmation' => true,
+            'reservation' => $record,
+        ]);
+    }
+
+    public function confirmCancel(Request $request, string $confirmationNumber)
+    {
+        $confirmationNumber = trim($confirmationNumber);
+        $record = $this->fetchReservationFromSheet($confirmationNumber);
+        $alreadyCancelled = $record && strtolower(trim($record['reservationStatus'] ?? '')) === 'cancelled';
+
+        if ($alreadyCancelled) {
+            return response()->json([
+                'success' => true,
+                'alreadyCancelled' => true,
+                'message' => 'This reservation has already been cancelled.',
+            ]);
+        }
+
+        $syncSuccess = $this->executeCancellation($confirmationNumber, $record, 'Customer');
+
+        return response()->json([
+            'success' => true,
+            'alreadyCancelled' => false,
             'syncSuccess' => $syncSuccess,
+            'message' => 'Reservation cancelled successfully.',
         ]);
     }
 

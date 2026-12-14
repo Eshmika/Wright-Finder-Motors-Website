@@ -287,10 +287,13 @@
                                 </tr>
                             </table>
 
-                            <!-- Admin Quick Action: Review in Admin Portal -->
+                            <!-- Admin Quick Action: Review or Cancel -->
                             <div style="text-align: center; margin-bottom: 18px;">
-                                <a href="{{ $adminPortalUrl }}" class="action-btn" style="display: inline-block; background-color: #170a3d; color: #ffffff; font-size: 14px; font-weight: 700; padding: 13px 28px; border-radius: 10px; text-decoration: none; box-shadow: 0 6px 16px rgba(23, 10, 61, 0.28);">
-                                    Open Reservation in Admin Dashboard &rarr;
+                                <a href="{{ $adminPortalUrl }}" class="action-btn" style="display: inline-block; background-color: #170a3d; color: #ffffff; font-size: 13px; font-weight: 700; padding: 12px 22px; border-radius: 10px; text-decoration: none; margin: 4px; box-shadow: 0 6px 16px rgba(23, 10, 61, 0.28);">
+                                    Open in Admin Dashboard &rarr;
+                                </a>
+                                <a href="{{ url('/rent/reservations/' . $confirmationNumber . '/cancel?source=admin') }}" class="action-btn" style="display: inline-block; background-color: #fd2a29; color: #ffffff; font-size: 13px; font-weight: 700; padding: 12px 22px; border-radius: 10px; text-decoration: none; margin: 4px; box-shadow: 0 6px 16px rgba(253, 42, 41, 0.28);">
+                                    Cancel Reservation
                                 </a>
                             </div>
                             <p style="text-align: center; font-size: 12px; color: #64748b; margin: 0 0 24px 0;">
