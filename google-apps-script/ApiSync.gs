@@ -169,6 +169,32 @@ function doPost(e) {
                 JSON.stringify({ status: "success", result: resDocReq }),
             ).setMimeType(ContentService.MimeType.JSON);
         }
+        if (data.action === "get_car_list") {
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    data: getCarListItems(),
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "save_car_list_item") {
+            saveCarListItem(data.itemData || data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success" }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "update_car_list_item") {
+            updateCarListItem(data.rowNumber, data.itemData || data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success" }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "delete_car_list_item") {
+            deleteCarListItem(data.rowNumber);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success" }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
         if (data.action === "upload_client_document") {
             var resUpload = uploadClientDocument(
                 data.requestId || "",

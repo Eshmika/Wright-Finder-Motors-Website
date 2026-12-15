@@ -30,6 +30,10 @@ class FinanceController extends Controller
         'get_document_requests',
         'send_document_request',
         'get_vehicles',
+        'get_car_list',
+        'save_car_list_item',
+        'update_car_list_item',
+        'delete_car_list_item',
     ];
 
     public function proxy(Request $request)

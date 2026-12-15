@@ -220,6 +220,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/communication/inbox-chat', function () {
         return Inertia::render('Admin/Communication/InboxChat');
     })->name('admin.communication.inboxChat');
+
+    // Admin Car List Reference (Migrated from Google Apps Script)
+    Route::get('/admin/car-list/update', function () {
+        return Inertia::render('Admin/CarList/UpdateCarList');
+    })->name('admin.carList.update');
     Route::post('/admin/appointments/{id}/send-updated-email', [\App\Http\Controllers\AppointmentController::class, 'sendUpdatedEmail'])->name('admin.appointments.sendUpdatedEmail');
 
     Route::get('/admin/calendar', function () {
