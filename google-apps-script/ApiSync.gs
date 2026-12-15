@@ -163,6 +163,7 @@ function doPost(e) {
                 data.message || "",
                 data.adminFiles || [],
                 data.carId || "",
+                data.skipEmail === true,
             );
             return ContentService.createTextOutput(
                 JSON.stringify({ status: "success", result: resDocReq }),
