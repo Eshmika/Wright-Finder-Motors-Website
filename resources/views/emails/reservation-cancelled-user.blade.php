@@ -86,10 +86,21 @@
     <meta name="color-scheme" content="light only">
     <meta name="supported-color-schemes" content="light only">
     <style>
-        :root { color-scheme: light only; supported-color-schemes: light only; }
+        :root {
+            color-scheme: light only;
+            supported-color-schemes: light only;
+        }
+
         @media (prefers-color-scheme: dark) {
-            :root { color-scheme: light only !important; }
-            body, .email-bg { background-color: #0b041c !important; color: #334155 !important; }
+            :root {
+                color-scheme: light only !important;
+            }
+
+            body,
+            .email-bg {
+                background-color: #0b041c !important;
+                color: #334155 !important;
+            }
         }
     </style>
 </head>
@@ -144,12 +155,20 @@
                     <tr>
                         <td class="content-padding" style="padding: 32px 32px 28px 32px; background-color: #ffffff;">
 
+                            @php
+                            $cancelledByRaw = strtolower(trim($data['cancelledBy'] ?? 'customer'));
+                            $isAdminCancelled = str_contains($cancelledByRaw, 'admin');
+                            @endphp
                             <!-- User Greeting -->
                             <h2 style="font-size: 18px; color: #170a3d; margin: 0 0 12px 0; font-weight: 700;">
                                 Hello {{ $fullName ?: 'Valued Customer' }},
                             </h2>
                             <p style="font-size: 15px; color: #dc2626; line-height: 1.6; margin: 0 0 20px 0; font-weight: 700;">
-                                Your reservation has been successfully cancelled.
+                                @if($isAdminCancelled)
+                                Your reservation has been cancelled by Wright Finder Motors (Admin).
+                                @else
+                                Your reservation has been cancelled as requested.
+                                @endif
                             </p>
 
                             <!-- Cancellation Details Card -->
@@ -170,6 +189,14 @@
                                                 </td>
                                                 <td class="detail-value" style="padding: 8px 0; font-size: 14px; color: #170a3d; font-weight: 800; font-family: monospace;">
                                                     {{ $confirmationNumber }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="detail-label" style="padding: 8px 0; font-size: 13px; color: #64748b; vertical-align: top; font-weight: 600;">
+                                                    &bull; Cancelled By:
+                                                </td>
+                                                <td class="detail-value" style="padding: 8px 0; font-size: 13px; color: #dc2626; font-weight: 800;">
+                                                    {{ $isAdminCancelled ? 'Wright Finder Motors (Admin)' : 'Customer (You)' }}
                                                 </td>
                                             </tr>
                                             <tr>

@@ -218,12 +218,12 @@ class ReservationController extends Controller
             }
         }
 
-        // Send cancellation emails to both Customer and Admin
+        // Send cancellation email to Customer
         $emailData = array_merge($record ?? [], [
             'confirmationNumber' => $confirmationNumber,
             'cancellationDate' => date('Y-m-d'),
+            'cancelledBy' => $cancelledBy,
         ]);
-        $adminEmail = config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', 'contact@wrightfindermotors.com');
 
         if (!empty($emailData['email'])) {
             try {
@@ -231,12 +231,6 @@ class ReservationController extends Controller
             } catch (\Throwable $e) {
                 Log::warning('Reservation cancel customer email error: ' . $e->getMessage());
             }
-        }
-
-        try {
-            Mail::to($adminEmail)->send(new ReservationCancelledAdminMail($emailData));
-        } catch (\Throwable $e) {
-            Log::warning('Reservation cancel admin email error: ' . $e->getMessage());
         }
 
         return $syncSuccess;
@@ -494,14 +488,13 @@ class ReservationController extends Controller
             $data['cancellationDate'] = date('Y-m-d');
         }
 
-        $adminEmail = config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', 'contact@wrightfindermotors.com');
+        $data['cancelledBy'] = $data['cancelledBy'] ?? 'Admin';
 
         $userEmailSent = false;
-        $adminEmailSent = false;
         $errorMessage = null;
 
         try {
-            // 1. Send branded HTML Cancellation notification to Customer
+            // Send branded HTML Cancellation notification to Customer
             Mail::to($data['email'])->send(new ReservationCancelledUserMail($data));
             $userEmailSent = true;
         } catch (\Throwable $e) {
@@ -509,24 +502,13 @@ class ReservationController extends Controller
             $errorMessage = $e->getMessage();
         }
 
-        try {
-            // 2. Send branded HTML Cancellation notification to Admin
-            Mail::to($adminEmail)->send(new ReservationCancelledAdminMail($data));
-            $adminEmailSent = true;
-        } catch (\Throwable $e) {
-            Log::warning('Reservation cancellation admin email error: ' . $e->getMessage());
-            if (!$errorMessage) {
-                $errorMessage = $e->getMessage();
-            }
-        }
-
         return response()->json([
-            'status' => ($userEmailSent || $adminEmailSent) ? 'success' : 'error',
-            'message' => ($userEmailSent && $adminEmailSent)
-                ? 'Cancellation emails sent successfully to user and admin.'
+            'status' => $userEmailSent ? 'success' : 'error',
+            'message' => $userEmailSent
+                ? 'Cancellation email sent successfully to user.'
                 : ($errorMessage ?: 'Failed to send cancellation email.'),
             'userEmailSent' => $userEmailSent,
-            'adminEmailSent' => $adminEmailSent,
+            'adminEmailSent' => false,
         ]);
     }
 
