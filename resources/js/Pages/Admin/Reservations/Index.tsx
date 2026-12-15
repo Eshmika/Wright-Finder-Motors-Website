@@ -2716,9 +2716,40 @@ export default function Index() {
                                                             </button>
                                                         )}
 
-                                                        {/* --- CANCELLED / DECLINED: View only (plus Edit fallback) --- */}
-                                                        {(isCancelled ||
-                                                            isDeclined) && (
+                                                        {/* --- CANCELLED: Revoke button (changes Cancelled to Pending) --- */}
+                                                        {isCancelled && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    handleQuickStatusChange(
+                                                                        res,
+                                                                        "Pending",
+                                                                    )
+                                                                }
+                                                                title="Revoke Cancellation (Set to Pending)"
+                                                                aria-label="Revoke Cancellation"
+                                                                className="p-1.5 rounded-lg text-amber-600 hover:text-white hover:bg-amber-500 bg-amber-50 border border-amber-200 transition shadow-sm inline-flex items-center justify-center"
+                                                            >
+                                                                <svg
+                                                                    className="w-4 h-4"
+                                                                    fill="none"
+                                                                    viewBox="0 0 24 24"
+                                                                    stroke="currentColor"
+                                                                    strokeWidth={
+                                                                        2
+                                                                    }
+                                                                >
+                                                                    <path
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                        d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+                                                                    />
+                                                                </svg>
+                                                            </button>
+                                                        )}
+
+                                                        {/* --- DECLINED: View only (plus Edit fallback) --- */}
+                                                        {isDeclined && (
                                                             <Link
                                                                 href={route(
                                                                     "admin.reservations.edit",
