@@ -163,9 +163,49 @@ function doPost(e) {
                 data.message || "",
                 data.adminFiles || [],
                 data.carId || "",
+                data.skipEmail === true,
             );
             return ContentService.createTextOutput(
                 JSON.stringify({ status: "success", result: resDocReq }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "get_car_list") {
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    data: getCarListItems(),
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "save_car_list_item") {
+            saveCarListItem(data.itemData || data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success" }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "update_car_list_item") {
+            updateCarListItem(data.rowNumber, data.itemData || data);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success" }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "delete_car_list_item") {
+            deleteCarListItem(data.rowNumber);
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success" }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "upload_client_document") {
+            var resUpload = uploadClientDocument(
+                data.requestId || "",
+                data.filesData || [],
+            );
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: resUpload && resUpload.success ? "success" : "error",
+                    message: resUpload && resUpload.message ? resUpload.message : "Upload failed.",
+                    result: resUpload,
+                }),
             ).setMimeType(ContentService.MimeType.JSON);
         }
 

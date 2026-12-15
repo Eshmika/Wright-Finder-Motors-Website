@@ -70,10 +70,21 @@ function parseDocumentLinks(
         // Not JSON; fall through to comma/newline parsing
     }
     return trimmed
-        .split(/[\n,]+/)
+        .split(/\n+/)
         .map((part) => part.trim())
-        .filter((p) => p.startsWith("http"))
-        .map((url, idx) => ({ label: `Document ${idx + 1}`, url }));
+        .filter(Boolean)
+        .map((part, idx) => {
+            if (part.includes(" -> ")) {
+                const [name, ...rest] = part.split(" -> ");
+                const url = rest.join(" -> ").trim();
+                return { label: name.trim() || `File ${idx + 1}`, url };
+            }
+            if (part.startsWith("http")) {
+                return { label: `Document ${idx + 1}`, url: part };
+            }
+            return { label: part, url: "" };
+        })
+        .filter((x) => x.url);
 }
 
 function fileToBase64(
@@ -511,18 +522,18 @@ export default function InboxChat() {
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr className="bg-dark-purple text-white text-[11px] uppercase">
+                                    <th className="py-3 px-4">Date</th>
                                     <th className="py-3 px-4">
-                                        Request ID / Date
+                                        Client &amp; Car
                                     </th>
-                                    <th className="py-3 px-4">Stock #</th>
-                                    <th className="py-3 px-4">Client Email</th>
-                                    <th className="py-3 px-4">
-                                        Subject &amp; Message
-                                    </th>
+                                    <th className="py-3 px-4">Subject</th>
+                                    <th className="py-3 px-4">Sender Files</th>
                                     <th className="py-3 px-4 text-center">
                                         Status
                                     </th>
-                                    <th className="py-3 px-4">Documents</th>
+                                    <th className="py-3 px-4 text-center">
+                                        Client Uploads
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -570,32 +581,83 @@ export default function InboxChat() {
                                                 }
                                                 className="hover:bg-slate-50 align-top"
                                             >
-                                                <td className="py-3 px-4 whitespace-nowrap">
-                                                    <div className="font-bold text-dark-purple">
-                                                        {req.requestId || "—"}
+                                                <td className="py-3 px-4 whitespace-nowrap text-slate-700 font-medium">
+                                                    {req.timestamp
+                                                        ? (() => {
+                                                              try {
+                                                                  const d =
+                                                                      new Date(
+                                                                          req.timestamp,
+                                                                      );
+                                                                  return (
+                                                                      d.toLocaleDateString(
+                                                                          "en-US",
+                                                                          {
+                                                                              month: "short",
+                                                                              day: "numeric",
+                                                                              year: "numeric",
+                                                                              timeZone:
+                                                                                  "America/New_York",
+                                                                          },
+                                                                      ) +
+                                                                      " " +
+                                                                      d.toLocaleTimeString(
+                                                                          "en-US",
+                                                                          {
+                                                                              hour: "2-digit",
+                                                                              minute: "2-digit",
+                                                                              timeZone:
+                                                                                  "America/New_York",
+                                                                          },
+                                                                      )
+                                                                  );
+                                                              } catch {
+                                                                  return String(
+                                                                      req.timestamp,
+                                                                  );
+                                                              }
+                                                          })()
+                                                        : "—"}
+                                                </td>
+                                                <td className="py-3 px-4">
+                                                    <div className="font-bold text-slate-900 break-all">
+                                                        {req.clientEmail || "—"}
                                                     </div>
                                                     <div className="text-[11px] text-slate-500 mt-0.5">
-                                                        {req.timestamp
-                                                            ? new Date(
-                                                                  req.timestamp,
-                                                              ).toLocaleDateString()
-                                                            : "—"}
+                                                        Car Stock ID:{" "}
+                                                        {req.carId || "N/A"}
                                                     </div>
-                                                </td>
-                                                <td className="py-3 px-4 font-semibold text-slate-800">
-                                                    {req.carId || "—"}
-                                                </td>
-                                                <td className="py-3 px-4 text-slate-700 font-medium break-all">
-                                                    {req.clientEmail || "—"}
                                                 </td>
                                                 <td className="py-3 px-4 max-w-xs">
                                                     <div className="font-bold text-slate-900">
                                                         {req.subject || "—"}
                                                     </div>
-                                                    {req.message && (
-                                                        <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">
-                                                            {req.message}
+                                                </td>
+                                                <td className="py-3 px-4">
+                                                    {adminDocs.length > 0 ? (
+                                                        <div className="space-y-1">
+                                                            {adminDocs.map(
+                                                                (d, di) => (
+                                                                    <a
+                                                                        key={`a-${di}`}
+                                                                        href={
+                                                                            d.url
+                                                                        }
+                                                                        target="_blank"
+                                                                        rel="noreferrer"
+                                                                        className="block text-xs text-dark-purple hover:underline font-semibold"
+                                                                    >
+                                                                        {
+                                                                            d.label
+                                                                        }
+                                                                    </a>
+                                                                ),
+                                                            )}
                                                         </div>
+                                                    ) : (
+                                                        <span className="text-slate-400 italic text-xs">
+                                                            None
+                                                        </span>
                                                     )}
                                                 </td>
                                                 <td className="py-3 px-4 text-center">
@@ -612,9 +674,9 @@ export default function InboxChat() {
                                                                 : "Pending")}
                                                     </span>
                                                 </td>
-                                                <td className="py-3 px-4 space-y-1">
-                                                    {clientDocs.length > 0 && (
-                                                        <div className="flex flex-wrap gap-1">
+                                                <td className="py-3 px-4 text-center">
+                                                    {clientDocs.length > 0 ? (
+                                                        <div className="flex flex-wrap justify-center gap-1.5">
                                                             {clientDocs.map(
                                                                 (d, di) => (
                                                                     <a
@@ -624,9 +686,8 @@ export default function InboxChat() {
                                                                         }
                                                                         target="_blank"
                                                                         rel="noreferrer"
-                                                                        className="inline-flex px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold hover:bg-emerald-100"
+                                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple/10 text-dark-purple border border-purple/20 text-xs font-semibold hover:bg-purple/20 transition"
                                                                     >
-                                                                        Client:{" "}
                                                                         {
                                                                             d.label
                                                                         }
@@ -634,36 +695,12 @@ export default function InboxChat() {
                                                                 ),
                                                             )}
                                                         </div>
+                                                    ) : (
+                                                        <span className="text-slate-400 italic text-xs">
+                                                            Waiting for
+                                                            client...
+                                                        </span>
                                                     )}
-                                                    {adminDocs.length > 0 && (
-                                                        <div className="flex flex-wrap gap-1">
-                                                            {adminDocs.map(
-                                                                (d, di) => (
-                                                                    <a
-                                                                        key={`a-${di}`}
-                                                                        href={
-                                                                            d.url
-                                                                        }
-                                                                        target="_blank"
-                                                                        rel="noreferrer"
-                                                                        className="inline-flex px-2 py-0.5 rounded-lg bg-purple/10 text-dark-purple border border-purple/20 text-[11px] font-bold hover:bg-purple/20"
-                                                                    >
-                                                                        Ref:{" "}
-                                                                        {
-                                                                            d.label
-                                                                        }
-                                                                    </a>
-                                                                ),
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                    {clientDocs.length === 0 &&
-                                                        adminDocs.length ===
-                                                            0 && (
-                                                            <span className="text-slate-400">
-                                                                No files yet
-                                                            </span>
-                                                        )}
                                                 </td>
                                             </tr>
                                         );

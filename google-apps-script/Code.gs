@@ -2151,6 +2151,7 @@ function sendClientDocumentRequestEmail(
   message,
   adminFiles,
   carId,
+  skipEmail,
 ) {
   try {
     var folder = getDocumentRequestFolder();
@@ -2253,7 +2254,9 @@ function sendClientDocumentRequestEmail(
       emailOptions.attachments = mailAttachments;
     }
 
-    MailApp.sendEmail(emailOptions);
+    if (!skipEmail) {
+      MailApp.sendEmail(emailOptions);
+    }
 
     var sheet = getDocumentRequestsSheet();
     sheet.appendRow([
@@ -2270,6 +2273,9 @@ function sendClientDocumentRequestEmail(
 
     return {
       success: true,
+      requestId: requestId,
+      uploadLink: uploadLink,
+      adminFileLinks: adminFileLinks,
       message: "Document request email successfully sent to " + email,
     };
   } catch (e) {
