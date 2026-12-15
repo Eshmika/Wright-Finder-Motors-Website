@@ -69,13 +69,17 @@ class FinanceController extends Controller
                 $recipientEmail = trim((string) $request->input('email', ''));
                 if ($recipientEmail !== '') {
                     $result = is_array($json['result'] ?? null) ? $json['result'] : [];
+                    $requestId = $result['requestId'] ?? '';
+                    $uploadLink = $requestId !== ''
+                        ? route('document-upload.show', ['requestId' => $requestId])
+                        : ($result['uploadLink'] ?? '');
                     try {
                         Mail::to($recipientEmail)->send(new DocumentRequestMail([
                             'email' => $recipientEmail,
                             'subject' => (string) $request->input('subject', ''),
                             'message' => (string) $request->input('message', ''),
                             'carId' => (string) $request->input('carId', 'N/A'),
-                            'uploadLink' => $result['uploadLink'] ?? '',
+                            'uploadLink' => $uploadLink,
                             'adminFileLinks' => $result['adminFileLinks'] ?? [],
                             'adminFiles' => $request->input('adminFiles', []),
                         ]));

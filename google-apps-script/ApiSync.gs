@@ -169,6 +169,19 @@ function doPost(e) {
                 JSON.stringify({ status: "success", result: resDocReq }),
             ).setMimeType(ContentService.MimeType.JSON);
         }
+        if (data.action === "upload_client_document") {
+            var resUpload = uploadClientDocument(
+                data.requestId || "",
+                data.filesData || [],
+            );
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: resUpload && resUpload.success ? "success" : "error",
+                    message: resUpload && resUpload.message ? resUpload.message : "Upload failed.",
+                    result: resUpload,
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
 
         // Target Google Drive Folder ID
         var FOLDER_ID = "1EUPGHZPwovNhVOsIc-AEEJqUinAqEZKK";

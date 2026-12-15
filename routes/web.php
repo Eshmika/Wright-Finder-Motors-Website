@@ -75,6 +75,8 @@ Route::post('/rent/reservations/send-extended-email', [\App\Http\Controllers\Res
 Route::get('/rent/reservations/{confirmationNumber}/accept-alternative', [\App\Http\Controllers\ReservationController::class, 'acceptAlternative'])->name('rent.reserve.acceptAlternative');
 Route::get('/rent/reservations/{confirmationNumber}/cancel', [\App\Http\Controllers\ReservationController::class, 'cancel'])->name('rent.reserve.cancel');
 Route::post('/rent/reservations/{confirmationNumber}/confirm-cancel', [\App\Http\Controllers\ReservationController::class, 'confirmCancel'])->name('rent.reserve.confirmCancel');
+Route::get('/document-upload/{requestId}', [\App\Http\Controllers\DocumentUploadController::class, 'show'])->name('document-upload.show');
+Route::post('/document-upload/{requestId}', [\App\Http\Controllers\DocumentUploadController::class, 'store'])->name('document-upload.store');
 
 Route::get('/vehicles/{id}', function ($id) {
     return Inertia::render('VehicleDetail', [
