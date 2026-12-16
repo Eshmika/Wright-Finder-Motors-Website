@@ -105,8 +105,10 @@ class LoanAgreementController extends Controller
     public function submitSignature(Request $request, string $carId)
     {
         $request->validate([
-            'signature' => ['required', 'string'],
-            'signerName' => ['required', 'string', 'max:255'],
+            'buyerName' => ['required', 'string', 'max:255'],
+            'buyerSignature' => ['required', 'string', 'max:255'],
+            'witnessName' => ['nullable', 'string', 'max:255'],
+            'witnessSignature' => ['nullable', 'string', 'max:255'],
         ]);
 
         $scriptUrl = config('services.google.apps_script_url')
@@ -127,9 +129,10 @@ class LoanAgreementController extends Controller
                     'action' => 'submit_signed_agreement',
                     'carId' => $carId,
                     'signatureData' => [
-                        'signature' => $request->input('signature'),
-                        'signerName' => $request->input('signerName'),
-                        'signedDate' => now()->format('Y-m-d H:i:s'),
+                        'buyerName' => $request->input('buyerName'),
+                        'buyerSignature' => $request->input('buyerSignature'),
+                        'witnessName' => $request->input('witnessName', ''),
+                        'witnessSignature' => $request->input('witnessSignature', ''),
                     ],
                 ]);
 
