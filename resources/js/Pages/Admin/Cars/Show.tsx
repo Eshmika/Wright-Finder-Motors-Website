@@ -1,4 +1,5 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import VehicleFinanceHistory from "@/Components/Admin/VehicleFinanceHistory";
 import { DetailedVehicle, fetchAllVehicles } from "@/Services/vehicleService";
 import { parseMileage } from "@/Utils/mileage";
 import { Head, Link } from "@inertiajs/react";
@@ -678,6 +679,8 @@ export default function Show({ id }: ShowProps) {
                             />
                         </div>
                     </div>
+                    
+                    <VehicleFinanceHistory carId={String(vehicle.id)} />
 
                     {/* Bottom Action Footer */}
                     <div className="bg-white px-6 py-4 rounded-3xl border border-gray-200 shadow-sm flex items-center justify-between">

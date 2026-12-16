@@ -7,6 +7,7 @@ import {
     FormEvent,
 } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import VehicleFinanceHistory from "@/Components/Admin/VehicleFinanceHistory";
 import { Head, Link } from "@inertiajs/react";
 import {
     DetailedVehicle,
@@ -3061,6 +3062,8 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                     </div>
                 </form>
             )}
+
+            <VehicleFinanceHistory carId={String(id)} />
         </AuthenticatedLayout>
     );
 }
