@@ -1136,14 +1136,6 @@ export default function Create({
                                 google-apps-script.js
                             </code>
                         </span>
-                        <a
-                            href="https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/edit"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-vivid-red hover:underline font-semibold"
-                        >
-                            Open Google Sheet ↗
-                        </a>
                     </div>
                 </div>
             )}
