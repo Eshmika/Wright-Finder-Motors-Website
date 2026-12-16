@@ -34,6 +34,10 @@ class FinanceController extends Controller
         'save_car_list_item',
         'update_car_list_item',
         'delete_car_list_item',
+        'get_agreement_data',
+        'update_agreement_status',
+        'submit_signed_agreement',
+        'save_installment_terms',
     ];
 
     public function proxy(Request $request)

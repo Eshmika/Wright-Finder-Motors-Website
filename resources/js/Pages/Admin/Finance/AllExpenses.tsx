@@ -249,8 +249,7 @@ export default function AllExpenses() {
                             All Expenses
                         </h2>
                         <p className="text-xs text-slate-500 mt-0.5">
-                            Log, track, and monitor vehicle expenditures synced
-                            with Google Sheets.
+                            Log, track, and monitor vehicle expenditures
                         </p>
                     </div>
                     <button

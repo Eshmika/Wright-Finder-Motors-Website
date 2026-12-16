@@ -292,7 +292,7 @@
                                 <a href="{{ $adminPortalUrl }}" class="action-btn" style="display: inline-block; background-color: #170a3d; color: #ffffff; font-size: 13px; font-weight: 700; padding: 12px 22px; border-radius: 10px; text-decoration: none; margin: 4px; box-shadow: 0 6px 16px rgba(23, 10, 61, 0.28);">
                                     Open in Admin Dashboard &rarr;
                                 </a>
-                                <a href="{{ url('/rent/reservations/' . $confirmationNumber . '/cancel?source=admin') }}" class="action-btn" style="display: inline-block; background-color: #fd2a29; color: #ffffff; font-size: 13px; font-weight: 700; padding: 12px 22px; border-radius: 10px; text-decoration: none; margin: 4px; box-shadow: 0 6px 16px rgba(253, 42, 41, 0.28);">
+                                <a href="{{ $cancellationUrl }}" class="action-btn" style="display: inline-block; background-color: #fd2a29; color: #ffffff; font-size: 13px; font-weight: 700; padding: 12px 22px; border-radius: 10px; text-decoration: none; margin: 4px; box-shadow: 0 6px 16px rgba(253, 42, 41, 0.28);">
                                     Cancel Reservation
                                 </a>
                             </div>

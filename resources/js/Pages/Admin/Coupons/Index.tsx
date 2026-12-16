@@ -479,8 +479,7 @@ export default function CouponsIndex() {
                         </div>
                         <p className="text-xs text-slate-500 mt-0.5">
                             USA Calendar Offers (10% Monthly, 25% Major
-                            Holidays, 15% Observances) &amp; Google Sheet
-                            &ldquo;Coupons&rdquo; sync.
+                            Holidays, 15% Observances)
                         </p>
                     </div>
 

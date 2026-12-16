@@ -195,6 +195,58 @@ function doPost(e) {
                 JSON.stringify({ status: "success" }),
             ).setMimeType(ContentService.MimeType.JSON);
         }
+        if (data.action === "get_agreement_data") {
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: "success",
+                    data: getAgreementData(
+                        data.carId || "",
+                        data.ignoreSignedCheck === true,
+                    ),
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "update_agreement_status") {
+            var resAgStatus = updateAgreementStatus(
+                data.carId || "",
+                data.status || "Sent",
+            );
+            return ContentService.createTextOutput(
+                JSON.stringify({ status: "success", result: resAgStatus }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "save_installment_terms") {
+            var resTerms = saveInstallmentDetails(
+                data.carId || "",
+                data.frequency || "",
+                data.endDate || "",
+            );
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: resTerms && resTerms.success ? "success" : "error",
+                    message:
+                        resTerms && resTerms.message
+                            ? resTerms.message
+                            : "Failed to save installment terms.",
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (data.action === "submit_signed_agreement") {
+            var resSign = submitSignedAgreement(
+                data.carId || "",
+                data.signatureData || data,
+            );
+            return ContentService.createTextOutput(
+                JSON.stringify({
+                    status: resSign && resSign.success ? "success" : "error",
+                    message:
+                        resSign && resSign.message
+                            ? resSign.message
+                            : "Failed to submit agreement.",
+                    result: resSign,
+                }),
+            ).setMimeType(ContentService.MimeType.JSON);
+        }
         if (data.action === "upload_client_document") {
             var resUpload = uploadClientDocument(
                 data.requestId || "",

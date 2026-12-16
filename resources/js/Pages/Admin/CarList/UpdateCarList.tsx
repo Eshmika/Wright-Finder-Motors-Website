@@ -387,29 +387,31 @@ export default function UpdateCarList() {
     );
 
     return (
-        <AuthenticatedLayout>
-            <Head title="Update Car List" />
-
-            <div className="space-y-6">
-                {/* Header */}
-                <div className="flex flex-wrap items-center justify-between gap-4">
+        <AuthenticatedLayout
+            header={
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-extrabold text-dark-purple tracking-tight">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900">
                             Update Car List
-                        </h1>
-                        <p className="text-sm text-slate-500 mt-1">
-                            Log, track, filter, and inline-edit vehicle makes
-                            and models in the master Car List Google Sheet.
+                        </h2>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                            View and manage vehicle makes
+                            and models in the master Car List.
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={loadCarList}
-                        className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold shadow-sm cursor-pointer"
+                        className="inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-sm cursor-pointer"
                     >
-                        Refresh List
+                        Refresh Data
                     </button>
                 </div>
+            }
+        >
+            <Head title="Update Car List - Wright Finder Motors Admin" />
+
+            <div className="space-y-5">
 
                 {banner && (
                     <div
@@ -545,7 +547,7 @@ export default function UpdateCarList() {
                                     setSearchQuery(e.target.value);
                                     setCurrentPage(1);
                                 }}
-                                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-48"
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-800 w-48"
                             />
                             <select
                                 value={makeFilter}
@@ -553,7 +555,7 @@ export default function UpdateCarList() {
                                     setMakeFilter(e.target.value);
                                     setCurrentPage(1);
                                 }}
-                                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white"
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-800"
                             >
                                 <option value="">All Makes</option>
                                 {uniqueMakes.map((m) => (
@@ -568,7 +570,7 @@ export default function UpdateCarList() {
                                     setFuelFilter(e.target.value);
                                     setCurrentPage(1);
                                 }}
-                                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white"
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-800"
                             >
                                 <option value="">All Fuel Types</option>
                                 {FUEL_OPTIONS.map((f) => (
@@ -583,7 +585,7 @@ export default function UpdateCarList() {
                                     setBodyFilter(e.target.value);
                                     setCurrentPage(1);
                                 }}
-                                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white"
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-800"
                             >
                                 <option value="">All Body Types</option>
                                 {BODY_OPTIONS.map((b) => (

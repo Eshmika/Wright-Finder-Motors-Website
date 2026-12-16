@@ -62,7 +62,12 @@ function addDays(d: Date, days: number): Date {
 
 // Helper: Get nth day of week in month (e.g., 4th Thursday in November)
 // dayOfWeek: 0 = Sunday, 1 = Monday, ..., 4 = Thursday, etc.
-function getNthDayOfWeek(year: number, month: number, dayOfWeek: number, n: number): Date {
+function getNthDayOfWeek(
+    year: number,
+    month: number,
+    dayOfWeek: number,
+    n: number,
+): Date {
     const date = new Date(year, month, 1);
     let count = 0;
     while (date.getMonth() === month) {
@@ -78,7 +83,11 @@ function getNthDayOfWeek(year: number, month: number, dayOfWeek: number, n: numb
 }
 
 // Helper: Get last day of week in month (e.g., Last Monday in May - Memorial Day)
-function getLastDayOfWeek(year: number, month: number, dayOfWeek: number): Date {
+function getLastDayOfWeek(
+    year: number,
+    month: number,
+    dayOfWeek: number,
+): Date {
     const date = new Date(year, month + 1, 0); // last day of month
     while (date.getDay() !== dayOfWeek) {
         date.setDate(date.getDate() - 1);
@@ -109,16 +118,20 @@ function getEasterSunday(year: number): Date {
 const HANUKKAH_DATES: Record<number, { month: number; day: number }> = {
     2024: { month: 11, day: 25 }, // Dec 25
     2025: { month: 11, day: 14 }, // Dec 14
-    2026: { month: 11, day: 4 },  // Dec 4
+    2026: { month: 11, day: 4 }, // Dec 4
     2027: { month: 11, day: 24 }, // Dec 24
     2028: { month: 11, day: 12 }, // Dec 12
-    2029: { month: 11, day: 2 },  // Dec 2
+    2029: { month: 11, day: 2 }, // Dec 2
     2030: { month: 11, day: 20 }, // Dec 20
 };
 
 function getHanukkahDate(year: number): Date {
     if (HANUKKAH_DATES[year]) {
-        return new Date(year, HANUKKAH_DATES[year].month, HANUKKAH_DATES[year].day);
+        return new Date(
+            year,
+            HANUKKAH_DATES[year].month,
+            HANUKKAH_DATES[year].day,
+        );
     }
     // Fallback: early December
     return new Date(year, 11, 10);
@@ -206,7 +219,7 @@ export function generateYearCoupons(year: number): Coupon[] {
     for (const h of majorHolidays) {
         const holidayDate = h.getDate(year);
         const startDateObj = addDays(holidayDate, -5); // Starts 5 days before
-        const endDateObj = addDays(startDateObj, 19);  // 20 days total validity
+        const endDateObj = addDays(startDateObj, 19); // 20 days total validity
         const seedKey = `MAJOR-${h.idKey}-${year}`;
         const digits = generateCodeDigits(seedKey);
         const code = `${h.codePrefix}${digits}`;
@@ -330,7 +343,10 @@ export function calculateCouponStatus(
 /**
  * Check if an expired coupon should still be displayed based on 90-day retention rule
  */
-export function isWithin90DaysOfExpiration(endDateStr: string, now: Date = new Date()): boolean {
+export function isWithin90DaysOfExpiration(
+    endDateStr: string,
+    now: Date = new Date(),
+): boolean {
     const end = new Date(endDateStr);
     const diffTime = now.getTime() - end.getTime();
     const diffDays = diffTime / (1000 * 3600 * 24);
@@ -350,7 +366,12 @@ export function getAllAutoCoupons(baseDate: Date = new Date()): Coupon[] {
 
     return all.map((c) => ({
         ...c,
-        status: calculateCouponStatus(c.startDate, c.endDate, c.isActiveToggle, baseDate),
+        status: calculateCouponStatus(
+            c.startDate,
+            c.endDate,
+            c.isActiveToggle,
+            baseDate,
+        ),
     }));
 }
 
@@ -402,8 +423,7 @@ export function parseCsv(text: string): string[][] {
     return rows;
 }
 
-export const GOOGLE_SHEET_COUPONS_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Coupons";
+export const GOOGLE_SHEET_COUPONS_CSV_URL = "/sheet-csv?sheet=Coupons";
 
 /**
  * Fetch and merge Google Sheet "Coupons" tab with automatic USA calendar generator
@@ -425,13 +445,20 @@ export async function fetchAllCoupons(): Promise<Coupon[]> {
 
             if (rows.length > 1) {
                 const headers = rows[0].map((h) => h.toLowerCase().trim());
-                const getIndex = (name: string) => headers.indexOf(name.toLowerCase());
+                const getIndex = (name: string) =>
+                    headers.indexOf(name.toLowerCase());
 
-                const idIdx = getIndex("coupon id") !== -1 ? getIndex("coupon id") : getIndex("id");
+                const idIdx =
+                    getIndex("coupon id") !== -1
+                        ? getIndex("coupon id")
+                        : getIndex("id");
                 const codeIdx = getIndex("code");
                 const titleIdx = getIndex("title");
                 const catIdx = getIndex("category");
-                const discountIdx = getIndex("discount percent") !== -1 ? getIndex("discount percent") : getIndex("discount");
+                const discountIdx =
+                    getIndex("discount percent") !== -1
+                        ? getIndex("discount percent")
+                        : getIndex("discount");
                 const startIdx = getIndex("start date");
                 const endIdx = getIndex("end date");
                 const statusIdx = getIndex("status");
@@ -441,19 +468,36 @@ export async function fetchAllCoupons(): Promise<Coupon[]> {
                     const row = rows[i];
                     if (!row || row.length === 0) continue;
 
-                    const code = (codeIdx !== -1 ? row[codeIdx] : "")?.trim().toUpperCase();
+                    const code = (codeIdx !== -1 ? row[codeIdx] : "")
+                        ?.trim()
+                        .toUpperCase();
                     if (!code) continue;
 
-                    const discountRaw = discountIdx !== -1 ? parseFloat(row[discountIdx].replace(/[^0-9.]/g, "")) || 10 : 10;
-                    const startDate = (startIdx !== -1 ? row[startIdx] : "")?.trim();
+                    const discountRaw =
+                        discountIdx !== -1
+                            ? parseFloat(
+                                  row[discountIdx].replace(/[^0-9.]/g, ""),
+                              ) || 10
+                            : 10;
+                    const startDate = (
+                        startIdx !== -1 ? row[startIdx] : ""
+                    )?.trim();
                     const endDate = (endIdx !== -1 ? row[endIdx] : "")?.trim();
-                    const statusRaw = (statusIdx !== -1 ? row[statusIdx] : "")?.trim().toLowerCase();
-                    const title = (titleIdx !== -1 ? row[titleIdx] : "")?.trim() || code;
-                    const cat = (catIdx !== -1 ? row[catIdx] : "")?.trim().toLowerCase() as any;
-                    const id = (idIdx !== -1 ? row[idIdx] : "")?.trim() || `coupon-${i}`;
+                    const statusRaw = (statusIdx !== -1 ? row[statusIdx] : "")
+                        ?.trim()
+                        .toLowerCase();
+                    const title =
+                        (titleIdx !== -1 ? row[titleIdx] : "")?.trim() || code;
+                    const cat = (catIdx !== -1 ? row[catIdx] : "")
+                        ?.trim()
+                        .toLowerCase() as any;
+                    const id =
+                        (idIdx !== -1 ? row[idIdx] : "")?.trim() ||
+                        `coupon-${i}`;
                     const desc = (descIdx !== -1 ? row[descIdx] : "")?.trim();
 
-                    const isActiveToggle = statusRaw !== "inactive" && statusRaw !== "disabled";
+                    const isActiveToggle =
+                        statusRaw !== "inactive" && statusRaw !== "disabled";
 
                     // Merge or create custom coupon
                     const existing = couponMap.get(code);
@@ -461,7 +505,10 @@ export async function fetchAllCoupons(): Promise<Coupon[]> {
                         couponMap.set(code, {
                             ...existing,
                             title: title || existing.title,
-                            discountPercent: discountRaw > 0 ? discountRaw : existing.discountPercent,
+                            discountPercent:
+                                discountRaw > 0
+                                    ? discountRaw
+                                    : existing.discountPercent,
                             startDate: startDate || existing.startDate,
                             endDate: endDate || existing.endDate,
                             isActiveToggle,
@@ -482,7 +529,11 @@ export async function fetchAllCoupons(): Promise<Coupon[]> {
                             startDate,
                             endDate,
                             isActiveToggle,
-                            status: calculateCouponStatus(startDate, endDate, isActiveToggle),
+                            status: calculateCouponStatus(
+                                startDate,
+                                endDate,
+                                isActiveToggle,
+                            ),
                             description: desc,
                             isAutoGenerated: false,
                             rowNumber: i + 1,
@@ -492,7 +543,10 @@ export async function fetchAllCoupons(): Promise<Coupon[]> {
             }
         }
     } catch (e) {
-        console.warn("Could not load Google Sheet Coupons tab, falling back to dynamic generator:", e);
+        console.warn(
+            "Could not load Google Sheet Coupons tab, falling back to dynamic generator:",
+            e,
+        );
     }
 
     return Array.from(couponMap.values());

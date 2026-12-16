@@ -7,6 +7,7 @@ import {
     FormEvent,
 } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import VehicleFinanceHistory from "@/Components/Admin/VehicleFinanceHistory";
 import { Head, Link } from "@inertiajs/react";
 import {
     DetailedVehicle,
@@ -86,8 +87,7 @@ const CONDITIONS = ["New", "Pre-owned", "Used", "Salvage"];
 const DRIVE_CONDITIONS = ["Runs/drives", "Run, stationed", "n/a"];
 
 // Google Sheet URL for Car List tab
-const CAR_LIST_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/export?format=csv&gid=1307580665";
+const CAR_LIST_CSV_URL = "/sheet-csv?gid=1307580665";
 
 // CSV parsing helper
 function parseCsv(text: string): string[][] {
@@ -3062,6 +3062,8 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                     </div>
                 </form>
             )}
+
+            <VehicleFinanceHistory carId={String(id)} />
         </AuthenticatedLayout>
     );
 }

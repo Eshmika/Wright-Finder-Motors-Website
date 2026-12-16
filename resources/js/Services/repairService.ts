@@ -21,29 +21,24 @@ export interface RepairService {
     status: "Active" | "Inactive" | "Built Estimate";
 }
 
-export const CATEGORY_SHEET_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Category";
+export const CATEGORY_SHEET_CSV_URL = "/sheet-csv?sheet=Category";
 
-export const SERVICE_SHEET_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Service";
+export const SERVICE_SHEET_CSV_URL = "/sheet-csv?sheet=Service";
 
-export const ESTIMATE_SHEET_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Estimate";
+export const ESTIMATE_SHEET_CSV_URL = "/sheet-csv?sheet=Estimate";
 
-export const TECHNICIAN_SHEET_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Technician";
+export const TECHNICIAN_SHEET_CSV_URL = "/sheet-csv?sheet=Technician";
 
 export const TECHNICIAN_BLOCK_TIME_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Technician%20Block%20Time";
+    "/sheet-csv?sheet=Technician%20Block%20Time";
 
 export const TECHNICIAN_DAYS_OFF_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Technician%20Set%20Days%20Off%2F%20Holiday";
+    "/sheet-csv?sheet=Technician%20Set%20Days%20Off%2F%20Holiday";
 
-export const APPOINTMENT_SHEET_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Appointment";
+export const APPOINTMENT_SHEET_CSV_URL = "/sheet-csv?sheet=Appointment";
 
 export const APPOINTMENT_SERVICES_SHEET_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Appointment%20Services";
+    "/sheet-csv?sheet=Appointment%20Services";
 
 export interface AppointmentServiceItem {
     id: string;
@@ -688,7 +683,8 @@ export async function fetchAppointmentServices(
                     ) || 0;
                 const totalRaw = r[getIdx("total")]?.trim();
                 const total = totalRaw
-                    ? parseFloat(totalRaw.replace(/[^0-9.]/g, "")) || qty * price
+                    ? parseFloat(totalRaw.replace(/[^0-9.]/g, "")) ||
+                      qty * price
                     : qty * price;
                 return {
                     id:

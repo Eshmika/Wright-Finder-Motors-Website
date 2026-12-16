@@ -77,8 +77,7 @@ const CONDITIONS = ["New", "Pre-owned", "Used", "Salvage"];
 const DRIVE_CONDITIONS = ["Runs/drives", "Run, stationed", "n/a"];
 
 // Google Sheet URL for Car List tab
-const CAR_LIST_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/export?format=csv&gid=1307580665";
+const CAR_LIST_CSV_URL = "/sheet-csv?gid=1307580665";
 
 // CSV parsing helper
 function parseCsv(text: string): string[][] {
@@ -898,41 +897,14 @@ export default function Create({
                     <div>
                         <h2 className="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
                             <span>Add New Car</span>
-                            <span className="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200">
-                                Google Sheet Sync
-                            </span>
                         </h2>
                         <p className="text-xs text-slate-500 mt-0.5">
-                            Auto-syncs into "Vehicle details" tab and uploads
-                            images to Wright Finder Motors Google Drive.
+                            Fill out the form below to add a new vehicle to your
+                            inventory
                         </p>
                     </div>
 
                     <div className="flex items-center space-x-3">
-                        {/* Webhook Sync status pill */}
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setShowWebhookConfig(!showWebhookConfig)
-                            }
-                            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition shadow-sm bg-white hover:bg-slate-50 border-gray-200 text-slate-700"
-                        >
-                            <span
-                                className={`w-2 h-2 rounded-full ${
-                                    isWebhookActive
-                                        ? "bg-emerald-500 animate-pulse"
-                                        : "bg-amber-400"
-                                }`}
-                            />
-                            <span>
-                                {isWebhookActive
-                                    ? hasGoogleAppsScriptUrl
-                                        ? "Google Sync Active (.env)"
-                                        : "Google Sync Configured"
-                                    : "Setup Google Sync"}
-                            </span>
-                        </button>
-
                         {/* Auto-generated Car ID Banner */}
                         <div className="flex items-center space-x-2 bg-white border border-gray-200 px-3.5 py-1.5 rounded-2xl shadow-sm">
                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
@@ -1164,14 +1136,6 @@ export default function Create({
                                 google-apps-script.js
                             </code>
                         </span>
-                        <a
-                            href="https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/edit"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-vivid-red hover:underline font-semibold"
-                        >
-                            Open Google Sheet ↗
-                        </a>
                     </div>
                 </div>
             )}
