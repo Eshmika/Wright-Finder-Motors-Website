@@ -78,6 +78,8 @@ Route::post('/rent/reservations/{confirmationNumber}/confirm-cancel', [\App\Http
 Route::get('/document-upload/{requestId}', [\App\Http\Controllers\DocumentUploadController::class, 'show'])->name('document-upload.show');
 Route::post('/document-upload/{requestId}', [\App\Http\Controllers\DocumentUploadController::class, 'store'])->name('document-upload.store');
 Route::get('/sheet-csv', [\App\Http\Controllers\SheetCsvController::class, 'fetch'])->name('sheet-csv.fetch');
+Route::get('/agreement/sign/{carId}', [\App\Http\Controllers\LoanAgreementController::class, 'showSignPage'])->name('agreement.sign');
+Route::post('/agreement/sign/{carId}', [\App\Http\Controllers\LoanAgreementController::class, 'submitSignature'])->name('agreement.submit');
 
 Route::get('/vehicles/{id}', function ($id) {
     return Inertia::render('VehicleDetail', [
@@ -226,6 +228,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/car-list/update', function () {
         return Inertia::render('Admin/CarList/UpdateCarList');
     })->name('admin.carList.update');
+
+    // Admin Agreements (Migrated from Google Apps Script)
+    Route::get('/admin/agreements/loan-agreement', function () {
+        return Inertia::render('Admin/Agreements/LoanAgreement');
+    })->name('admin.agreements.loanAgreement');
+    Route::post('/admin/agreements/send-email', [\App\Http\Controllers\LoanAgreementController::class, 'sendEmail'])->name('admin.agreements.sendEmail');
     Route::post('/admin/appointments/{id}/send-updated-email', [\App\Http\Controllers\AppointmentController::class, 'sendUpdatedEmail'])->name('admin.appointments.sendUpdatedEmail');
 
     Route::get('/admin/calendar', function () {
