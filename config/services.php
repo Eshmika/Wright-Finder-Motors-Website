@@ -37,6 +37,7 @@ return [
 
     'google' => [
         'apps_script_url' => env('GOOGLE_APPS_SCRIPT_URL', ''),
+        'sheet_id' => env('GOOGLE_SHEET_ID', ''),
     ],
 
 ];

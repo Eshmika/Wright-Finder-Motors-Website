@@ -12,8 +12,7 @@ import { formatDriveImageUrl, parseCsv } from "@/Services/vehicleService";
 import { fetchAllCoupons, Coupon } from "@/Services/couponService";
 import BookAppointmentTab from "./BookAppointmentTab";
 
-const CAR_LIST_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/export?format=csv&gid=1307580665";
+const CAR_LIST_CSV_URL = "/sheet-csv?gid=1307580665";
 
 interface CarListRow {
     carName: string;

@@ -643,8 +643,7 @@ export default function VehicleCatalog() {
         return 1;
     });
 
-    const SHEET_CSV_URL =
-        "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Vehicle%20details";
+    const SHEET_CSV_URL = "/sheet-csv?sheet=Vehicle%20details";
 
     useEffect(() => {
         let isMounted = true;

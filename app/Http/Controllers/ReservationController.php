@@ -134,7 +134,11 @@ class ReservationController extends Controller
     private function fetchReservationFromSheet(string $confirmationNumber): ?array
     {
         try {
-            $csvUrl = 'https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Reservation';
+            $sheetId = config('services.google.sheet_id') ?: env('GOOGLE_SHEET_ID', '');
+            if (!$sheetId) {
+                return null;
+            }
+            $csvUrl = 'https://docs.google.com/spreadsheets/d/' . $sheetId . '/gviz/tq?tqx=out:csv&sheet=Reservation';
             $res = Http::withoutVerifying()->timeout(15)->get($csvUrl);
             if (!$res->successful()) {
                 return null;

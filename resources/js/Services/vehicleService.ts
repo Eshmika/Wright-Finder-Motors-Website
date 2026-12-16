@@ -99,8 +99,7 @@ export function parseCsv(text: string): string[][] {
     return rows;
 }
 
-export const SHEET_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Vehicle%20details";
+export const SHEET_CSV_URL = "/sheet-csv?sheet=Vehicle%20details";
 
 export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
     const res = await fetch(SHEET_CSV_URL);
@@ -327,8 +326,7 @@ export interface ReservationRecord {
     vehicle?: DetailedVehicle;
 }
 
-export const RESERVATION_SHEET_CSV_URL =
-    "https://docs.google.com/spreadsheets/d/16dhtw1POBIeifrAEk0ZqmH3jV8s20quo9Si3GfebifE/gviz/tq?tqx=out:csv&sheet=Reservation";
+export const RESERVATION_SHEET_CSV_URL = "/sheet-csv?sheet=Reservation";
 
 export async function fetchAllReservations(): Promise<ReservationRecord[]> {
     const res = await fetch(RESERVATION_SHEET_CSV_URL);
