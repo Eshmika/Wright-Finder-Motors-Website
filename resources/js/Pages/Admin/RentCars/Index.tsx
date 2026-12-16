@@ -460,8 +460,7 @@ export default function Index({
                             Rent - View All Cars
                         </h2>
                         <p className="text-xs text-slate-500 mt-0.5">
-                            Real-time rental inventory connected to the Google
-                            Sheet "Vehicle details" tab.
+                            Manage your rent vehicle inventory and perform actions
                         </p>
                     </div>
 

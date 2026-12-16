@@ -449,8 +449,7 @@ export default function Index({
                             View All Cars
                         </h2>
                         <p className="text-xs text-slate-500 mt-0.5">
-                            Real-time inventory connected to the Google Sheet
-                            "Vehicle details" tab.
+                            Manage your vehicle inventory and perform actions
                         </p>
                     </div>
 

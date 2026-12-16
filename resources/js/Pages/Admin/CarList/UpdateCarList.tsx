@@ -395,8 +395,8 @@ export default function UpdateCarList() {
                             Update Car List
                         </h2>
                         <p className="text-xs text-slate-500 mt-0.5">
-                            Log, track, filter, and inline-edit vehicle makes
-                            and models in the master Car List Google Sheet.
+                            View and manage vehicle makes
+                            and models in the master Car List.
                         </p>
                     </div>
                     <button
