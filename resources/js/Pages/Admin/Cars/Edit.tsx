@@ -8,6 +8,9 @@ import {
 } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import VehicleFinanceHistory from "@/Components/Admin/VehicleFinanceHistory";
+import VehicleFinancialsEditSection, {
+    FinancialsEditValues,
+} from "@/Components/Admin/VehicleFinancialsEditSection";
 import { Head, Link } from "@inertiajs/react";
 import {
     DetailedVehicle,
@@ -378,6 +381,45 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
     const [price, setPrice] = useState<string>("");
     const [discount, setDiscount] = useState<string>("");
 
+    // Financials & Sales (20 Google Apps Script cards)
+    const [financials, setFinancials] = useState<
+        Omit<FinancialsEditValues, "price" | "discount">
+    >({
+        sourceType: "",
+        financingStatus: "",
+        soldPrice: "",
+        downPayment: "",
+        allMaterialsExpenses: "",
+        papePrice: "",
+        iaaiPriceBeforeFees: "",
+        iaaiTotalPriceWithFees: "",
+        loanAmount: "",
+        totalCost: "",
+        profit: "",
+        taxAmount: "",
+        priceOnTitle: "",
+        remainLoan: "",
+        overpayment: "",
+        dispatcherPrice: "",
+        transportFees: "",
+        tradeValue: "",
+        tradeIn: "",
+        purchasePrice: "",
+    });
+    const [financeTotals, setFinanceTotals] = useState<{
+        totalExpenses: number | null;
+        totalPayments: number | null;
+    }>({ totalExpenses: null, totalPayments: null });
+
+    const handleFinancialsChange = (updates: Partial<FinancialsEditValues>) => {
+        if (updates.price !== undefined) setPrice(updates.price);
+        if (updates.discount !== undefined) setDiscount(updates.discount);
+        const { price: _p, discount: _d, ...rest } = updates;
+        if (Object.keys(rest).length > 0) {
+            setFinancials((prev) => ({ ...prev, ...rest }));
+        }
+    };
+
     // Rental Pricing
     const [rentPrice, setRentPrice] = useState<string>("");
     const [rentDiscount, setRentDiscount] = useState<string>("");
@@ -509,6 +551,37 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                     setClientPhone(formatPhoneNumber(found.clientPhone || ""));
                     setClientEmail(found.clientEmail || "");
                     setPurchaseDate(parseDateToIso(found.purchaseDate || ""));
+
+                    const cleanNum = (v?: string) =>
+                        v ? String(v).replace(/[^0-9.-]+/g, "") : "";
+                    setFinancials({
+                        sourceType: found.sourceType || "",
+                        financingStatus: found.financingStatus || "",
+                        soldPrice: cleanNum(found.soldPrice),
+                        downPayment: cleanNum(found.downPayment),
+                        allMaterialsExpenses: cleanNum(
+                            found.allMaterialsExpenses,
+                        ),
+                        papePrice: cleanNum(found.papePrice),
+                        iaaiPriceBeforeFees: cleanNum(
+                            found.iaaiPriceBeforeFees,
+                        ),
+                        iaaiTotalPriceWithFees: cleanNum(
+                            found.iaaiTotalPriceWithFees,
+                        ),
+                        loanAmount: cleanNum(found.loanAmount),
+                        totalCost: cleanNum(found.totalCost),
+                        profit: cleanNum(found.profit),
+                        taxAmount: cleanNum(found.taxAmount),
+                        priceOnTitle: cleanNum(found.priceOnTitle),
+                        remainLoan: cleanNum(found.remainLoan),
+                        overpayment: cleanNum(found.overpayment),
+                        dispatcherPrice: cleanNum(found.dispatcherPrice),
+                        transportFees: cleanNum(found.transportFees),
+                        tradeValue: cleanNum(found.tradeValue),
+                        tradeIn: found.tradeIn || "",
+                        purchasePrice: cleanNum(found.purchasePrice),
+                    });
 
                     setInteriorFeatures(
                         Array.isArray(found.interiorFeatures)
@@ -991,6 +1064,26 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                 clientPhone,
                 clientEmail,
                 purchaseDate,
+                "Source Type": financials.sourceType,
+                "Financing status": financials.financingStatus,
+                "SOLD PRICE": financials.soldPrice,
+                "DOWN PAYMENT": financials.downPayment,
+                "All Materials Expenses": financials.allMaterialsExpenses,
+                "PAPE PRICE": financials.papePrice,
+                "IAAI Price Before Fees": financials.iaaiPriceBeforeFees,
+                "IAAI TOTAL PRICE W/ FEES": financials.iaaiTotalPriceWithFees,
+                "LOAN AMOUNT": financials.loanAmount,
+                "TOTAL COST": financials.totalCost,
+                PROFIT: financials.profit,
+                "Tax Amount": financials.taxAmount,
+                "Price on title": financials.priceOnTitle,
+                "REMAIN LOAN": financials.remainLoan,
+                OVERPAYMENT: financials.overpayment,
+                "Dispatcher Price": financials.dispatcherPrice,
+                "TRANSPORT FEES": financials.transportFees,
+                "Trade Value": financials.tradeValue,
+                "Trade In": financials.tradeIn,
+                "Purchase Price": financials.purchasePrice,
                 mainImage: mainImagePayload,
                 mainImages: mainImagePayload ? [mainImagePayload] : [],
                 subImages: subImagesPayload,
@@ -2637,6 +2730,18 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                         </div>
                     )}
 
+                    {/* SECTION 5C: FINANCIALS & SALES (20 CARDS) */}
+                    <VehicleFinancialsEditSection
+                        values={{
+                            ...financials,
+                            price,
+                            discount,
+                        }}
+                        totalExpenses={financeTotals.totalExpenses}
+                        totalPayments={financeTotals.totalPayments}
+                        onChange={handleFinancialsChange}
+                    />
+
                     {/* SECTION 6: GOOGLE DRIVE IMAGE UPLOADS & MANAGEMENT */}
                     <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
                         <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
@@ -3063,7 +3168,10 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                 </form>
             )}
 
-            <VehicleFinanceHistory carId={String(id)} />
+            <VehicleFinanceHistory
+                carId={String(id)}
+                onTotalsLoaded={setFinanceTotals}
+            />
         </AuthenticatedLayout>
     );
 }

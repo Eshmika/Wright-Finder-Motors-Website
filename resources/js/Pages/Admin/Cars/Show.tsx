@@ -1,5 +1,6 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import VehicleFinanceHistory from "@/Components/Admin/VehicleFinanceHistory";
+import VehicleFinancialsSection from "@/Components/Admin/VehicleFinancialsSection";
 import { DetailedVehicle, fetchAllVehicles } from "@/Services/vehicleService";
 import { parseMileage } from "@/Utils/mileage";
 import { Head, Link } from "@inertiajs/react";
@@ -14,6 +15,10 @@ export default function Show({ id }: ShowProps) {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
+    const [financeTotals, setFinanceTotals] = useState<{
+        totalExpenses: number | null;
+        totalPayments: number | null;
+    }>({ totalExpenses: null, totalPayments: null });
 
     const isFromRent =
         typeof window !== "undefined"
@@ -679,8 +684,17 @@ export default function Show({ id }: ShowProps) {
                             />
                         </div>
                     </div>
-                    
-                    <VehicleFinanceHistory carId={String(vehicle.id)} />
+
+                    <VehicleFinancialsSection
+                        vehicle={vehicle}
+                        totalExpenses={financeTotals.totalExpenses}
+                        totalPayments={financeTotals.totalPayments}
+                    />
+
+                    <VehicleFinanceHistory
+                        carId={String(vehicle.id)}
+                        onTotalsLoaded={setFinanceTotals}
+                    />
 
                     {/* Bottom Action Footer */}
                     <div className="bg-white px-6 py-4 rounded-3xl border border-gray-200 shadow-sm flex items-center justify-between">
