@@ -176,6 +176,7 @@ export default function VehicleFinancialsEditSection({
             key: "discount",
             sheetKey: "Discount",
             label: "Discount",
+            readOnly: true,
             type: "number",
         },
         {
@@ -245,12 +246,6 @@ export default function VehicleFinancialsEditSection({
             type: "number",
         },
         {
-            key: "priceOnTitle",
-            sheetKey: "Price on title",
-            label: "Price on title",
-            type: "number",
-        },
-        {
             key: "remainLoan",
             sheetKey: "REMAIN LOAN",
             label: "REMAIN LOAN",
@@ -316,50 +311,6 @@ export default function VehicleFinancialsEditSection({
                             overpayment, and profit calculations
                         </p>
                     </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2">
-                        <label className="text-xs font-bold text-slate-600">
-                            Source Type:
-                        </label>
-                        <select
-                            value={values.sourceType}
-                            onChange={(e) =>
-                                onChange({ sourceType: e.target.value })
-                            }
-                            className="rounded-xl border-gray-300 text-xs font-semibold text-slate-700 py-1.5 px-3 focus:ring-dark-purple focus:border-dark-purple"
-                        >
-                            <option value="">Select Source...</option>
-                            <option value="IAAI">IAAI</option>
-                            <option value="Private/Partner">
-                                Private/Partner
-                            </option>
-                            <option value="Trade">Trade</option>
-                        </select>
-                    </div>
-
-                    {values.financingStatus && (
-                        <span
-                            className="px-3 py-1 rounded-full text-xs font-bold border"
-                            style={{
-                                color:
-                                    values.financingStatus === "Paid off"
-                                        ? "#0033A0"
-                                        : "#7F1D1D",
-                                borderColor:
-                                    values.financingStatus === "Paid off"
-                                        ? "#0033A040"
-                                        : "#7F1D1D40",
-                                backgroundColor:
-                                    values.financingStatus === "Paid off"
-                                        ? "rgba(0, 51, 160, 0.08)"
-                                        : "rgba(127, 29, 29, 0.08)",
-                            }}
-                        >
-                            {values.financingStatus}
-                        </span>
-                    )}
                 </div>
             </div>
 

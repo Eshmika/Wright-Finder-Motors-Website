@@ -70,7 +70,6 @@ export default function VehicleFinancialsSection({
     const dispatcherPrice = parseMoney(vehicle.dispatcherPrice);
     const transportFees = parseMoney(vehicle.transportFees);
     const taxAmount = parseMoney(vehicle.taxAmount);
-    const priceOnTitle = parseMoney(vehicle.priceOnTitle);
     const tradeValue = parseMoney(vehicle.tradeValue);
     const purchasePrice = parseMoney(vehicle.purchasePrice);
 
@@ -202,12 +201,6 @@ export default function VehicleFinancialsSection({
             label: "Tax Amount",
             value: formatMoney(taxAmount),
             ...FINANCIAL_COLORS_MAP["Tax Amount"],
-        },
-        {
-            key: "Price on title",
-            label: "Price on title",
-            value: formatMoney(priceOnTitle),
-            ...FINANCIAL_COLORS_MAP["Price on title"],
         },
         {
             key: "REMAIN LOAN",
