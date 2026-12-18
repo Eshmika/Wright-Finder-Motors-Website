@@ -1867,7 +1867,7 @@ export default function Create({
                 </div>
 
                 {/* SECTION 5A: SELLING PRICING & VALUATION (Hidden) */}
-                {(rentOrSell === "Sell" || rentOrSell === "Both") && (
+                {false && (rentOrSell === "Sell" || rentOrSell === "Both") && (
                     <div className="hidden bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
                         <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
                             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
