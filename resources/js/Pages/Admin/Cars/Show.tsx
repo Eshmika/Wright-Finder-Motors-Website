@@ -517,6 +517,22 @@ export default function Show({ id }: ShowProps) {
                                     label="Title Status"
                                     value={vehicle.titleStatus}
                                 />
+                                <AdminSpecItem
+                                    label="Purchase Date"
+                                    value={vehicle.purchaseDate}
+                                />
+                                <AdminSpecItem
+                                    label="Sold Date"
+                                    value={vehicle.soldDate}
+                                />
+                                <AdminSpecItem
+                                    label="Trade Status"
+                                    value={vehicle.tradeStatus}
+                                />
+                                <AdminSpecItem
+                                    label="Source Type"
+                                    value={vehicle.sourceType}
+                                />
                             </div>
                         </div>
 

@@ -372,6 +372,8 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
     const [clientPhone, setClientPhone] = useState("");
     const [clientEmail, setClientEmail] = useState("");
     const [purchaseDate, setPurchaseDate] = useState("");
+    const [soldDate, setSoldDate] = useState("");
+    const [tradeStatus, setTradeStatus] = useState("Normal");
 
     // Interior Features list
     const [interiorFeatureInput, setInteriorFeatureInput] = useState("");
@@ -551,6 +553,8 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                     setClientPhone(formatPhoneNumber(found.clientPhone || ""));
                     setClientEmail(found.clientEmail || "");
                     setPurchaseDate(parseDateToIso(found.purchaseDate || ""));
+                    setSoldDate(parseDateToIso(found.soldDate || ""));
+                    setTradeStatus(found.tradeStatus || "Normal");
 
                     const cleanNum = (v?: string) =>
                         v ? String(v).replace(/[^0-9.-]+/g, "") : "";
@@ -1064,6 +1068,9 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                 clientPhone,
                 clientEmail,
                 purchaseDate,
+                "SOLD DATE": soldDate,
+                tradeStatus,
+                "Trade status": tradeStatus,
                 "Source Type": financials.sourceType,
                 "Financing status": financials.financingStatus,
                 "SOLD PRICE": financials.soldPrice,
@@ -2034,6 +2041,75 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                                     <option value="Both">Both</option>
                                 </select>
                             </div>
+
+                            {/* Purchase Date */}
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Purchase Date
+                                </label>
+                                <input
+                                    type="date"
+                                    value={purchaseDate}
+                                    onChange={(e) =>
+                                        setPurchaseDate(e.target.value)
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+
+                            {/* Sold Date */}
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Sold Date
+                                </label>
+                                <input
+                                    type="date"
+                                    value={soldDate}
+                                    onChange={(e) =>
+                                        setSoldDate(e.target.value)
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+
+                            {/* Trade Status */}
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Trade Status
+                                </label>
+                                <select
+                                    value={tradeStatus}
+                                    onChange={(e) =>
+                                        setTradeStatus(e.target.value)
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                >
+                                    <option value="Normal">Normal</option>
+                                    <option value="Trade">Trade</option>
+                                </select>
+                            </div>
+
+                            {/* Source Type */}
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Source Type
+                                </label>
+                                <select
+                                    value={financials.sourceType}
+                                    onChange={(e) =>
+                                        handleFinancialsChange({
+                                            sourceType: e.target.value,
+                                        })
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                >
+                                    <option value="">Select Source...</option>
+                                    <option value="IAAI">IAAI</option>
+                                    <option value="Private/Partner">
+                                        Private/Partner
+                                    </option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
@@ -2508,111 +2584,117 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                     </div>
 
                     {/* SECTION 5A: SELLING PRICING & VALUATION (Hidden — managed in Financials & Sales) */}
-                    {false && (rentOrSell === "Sell" || rentOrSell === "Both") && (
-                        <div className="hidden bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
-                            <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
-                                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                                    <svg
-                                        className="w-5 h-5"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth={2}
-                                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    {false &&
+                        (rentOrSell === "Sell" || rentOrSell === "Both") && (
+                            <div className="hidden bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                                <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
+                                    <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                        <svg
+                                            className="w-5 h-5"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2}
+                                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                            />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div className="flex items-center gap-2">
+                                            <h3 className="text-base font-bold text-slate-900">
+                                                Pricing & Valuation
+                                            </h3>
+                                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                Vehicle Sale
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-slate-500">
+                                            Enter selling price and discount to
+                                            see real-time showroom calculations.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                                    {/* Price */}
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                            Selling Price ($){" "}
+                                            <span className="text-vivid-red">
+                                                *
+                                            </span>
+                                        </label>
+                                        <input
+                                            type="number"
+                                            value={price}
+                                            onChange={(e) =>
+                                                setPrice(e.target.value)
+                                            }
+                                            placeholder="7000"
+                                            required={rentOrSell === "Sell"}
+                                            min="0"
+                                            step="any"
+                                            className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
                                         />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <h3 className="text-base font-bold text-slate-900">
-                                            Pricing & Valuation
-                                        </h3>
-                                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                            Vehicle Sale
+                                    </div>
+
+                                    {/* Discount */}
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                            Discount ($)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            value={discount}
+                                            onChange={(e) =>
+                                                setDiscount(e.target.value)
+                                            }
+                                            placeholder="2000"
+                                            min="0"
+                                            step="any"
+                                            className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                        />
+                                    </div>
+
+                                    {/* Discount Preview Display */}
+                                    <div className="bg-slate-50 border border-gray-200 rounded-2xl p-4 shadow-inner">
+                                        <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
+                                            Showroom Selling Price (Price -
+                                            Discount)
+                                        </span>
+                                        <div className="flex items-baseline space-x-3 mt-1.5">
+                                            <span className="text-2xl font-black text-emerald-600 tracking-tight">
+                                                $
+                                                {finalCalculatedPrice.toLocaleString()}
+                                            </span>
+                                            {numDiscount > 0 &&
+                                                numPrice > 0 && (
+                                                    <>
+                                                        <span className="text-xs text-slate-400 line-through">
+                                                            $
+                                                            {numPrice.toLocaleString()}
+                                                        </span>
+                                                        <span className="text-[10px] font-bold bg-rose-50 text-vivid-red border border-rose-200 px-1.5 py-0.5 rounded">
+                                                            -
+                                                            {discountPercentage}
+                                                            %
+                                                        </span>
+                                                    </>
+                                                )}
+                                        </div>
+                                        <span className="text-[10px] text-slate-500 mt-1 block">
+                                            Saves $
+                                            {numDiscount.toLocaleString()} for
+                                            the customer
                                         </span>
                                     </div>
-                                    <p className="text-xs text-slate-500">
-                                        Enter selling price and discount to see
-                                        real-time showroom calculations.
-                                    </p>
                                 </div>
                             </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-                                {/* Price */}
-                                <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                                        Selling Price ($){" "}
-                                        <span className="text-vivid-red">
-                                            *
-                                        </span>
-                                    </label>
-                                    <input
-                                        type="number"
-                                        value={price}
-                                        onChange={(e) =>
-                                            setPrice(e.target.value)
-                                        }
-                                        placeholder="7000"
-                                        required={rentOrSell === "Sell"}
-                                        min="0"
-                                        step="any"
-                                        className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
-                                    />
-                                </div>
-
-                                {/* Discount */}
-                                <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                                        Discount ($)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        value={discount}
-                                        onChange={(e) =>
-                                            setDiscount(e.target.value)
-                                        }
-                                        placeholder="2000"
-                                        min="0"
-                                        step="any"
-                                        className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
-                                    />
-                                </div>
-
-                                {/* Discount Preview Display */}
-                                <div className="bg-slate-50 border border-gray-200 rounded-2xl p-4 shadow-inner">
-                                    <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
-                                        Showroom Selling Price (Price -
-                                        Discount)
-                                    </span>
-                                    <div className="flex items-baseline space-x-3 mt-1.5">
-                                        <span className="text-2xl font-black text-emerald-600 tracking-tight">
-                                            $
-                                            {finalCalculatedPrice.toLocaleString()}
-                                        </span>
-                                        {numDiscount > 0 && numPrice > 0 && (
-                                            <>
-                                                <span className="text-xs text-slate-400 line-through">
-                                                    ${numPrice.toLocaleString()}
-                                                </span>
-                                                <span className="text-[10px] font-bold bg-rose-50 text-vivid-red border border-rose-200 px-1.5 py-0.5 rounded">
-                                                    -{discountPercentage}%
-                                                </span>
-                                            </>
-                                        )}
-                                    </div>
-                                    <span className="text-[10px] text-slate-500 mt-1 block">
-                                        Saves ${numDiscount.toLocaleString()}{" "}
-                                        for the customer
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                        )}
 
                     {/* SECTION 5B: RENTAL PRICING & DISCOUNT SECTION (Shown for Rent & Both) */}
                     {(rentOrSell === "Rent" || rentOrSell === "Both") && (

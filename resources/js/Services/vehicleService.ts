@@ -26,6 +26,8 @@ export interface DetailedVehicle {
     clientPhone: string;
     clientEmail: string;
     purchaseDate: string;
+    soldDate?: string;
+    tradeStatus?: string;
     price: number;
     originalPrice: number;
     discount: number;
@@ -166,6 +168,8 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
     const subImagesIdx = getIndex("Sub Image URLs");
     const clientNameIdx = getIndex("CLIENT NAME");
     const purchaseDateIdx = getIndex("PURCHASE DATE");
+    const soldDateIdx = getIndex("SOLD DATE");
+    const tradeStatusIdx = getIndex("Trade status");
     const clientPhoneIdx = getIndex("Client Phone");
     const clientEmailIdx = getIndex("Client Email");
     const sourceTypeIdx = getIndex("Source Type");
@@ -297,6 +301,9 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
                 purchaseDateIdx !== -1
                     ? row[purchaseDateIdx]?.trim() || ""
                     : "",
+            soldDate: soldDateIdx !== -1 ? row[soldDateIdx]?.trim() || "" : "",
+            tradeStatus:
+                tradeStatusIdx !== -1 ? row[tradeStatusIdx]?.trim() || "" : "",
             price: finalPrice,
             originalPrice,
             discount,
