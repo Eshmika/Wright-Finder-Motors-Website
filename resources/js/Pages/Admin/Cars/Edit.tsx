@@ -379,6 +379,10 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
     const [acquisitionDate, setAcquisitionDate] = useState("");
     const [privateNotes, setPrivateNotes] = useState("");
     const [purchasedCarName, setPurchasedCarName] = useState("");
+    const [purchasedCarSearch, setPurchasedCarSearch] = useState("");
+    const [allInventoryVehicles, setAllInventoryVehicles] = useState<
+        DetailedVehicle[]
+    >([]);
 
     // Interior Features list
     const [interiorFeatureInput, setInteriorFeatureInput] = useState("");
@@ -480,6 +484,7 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
             setLoadError(null);
             try {
                 const all = await fetchAllVehicles();
+                setAllInventoryVehicles(all);
                 const decodedId = decodeURIComponent(id || "")
                     .trim()
                     .toLowerCase();
@@ -2165,13 +2170,23 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                                         type="number"
                                         step="0.01"
                                         placeholder="0.00"
+                                        readOnly={Boolean(purchasedCarName)}
+                                        title={
+                                            purchasedCarName
+                                                ? "This value is locked to the Purchase Price of the selected inventory vehicle"
+                                                : undefined
+                                        }
                                         value={financials.tradeValue}
                                         onChange={(e) =>
                                             handleFinancialsChange({
                                                 tradeValue: e.target.value,
                                             })
                                         }
-                                        className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                        className={`w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm ${
+                                            purchasedCarName
+                                                ? "bg-slate-100 cursor-not-allowed text-slate-500"
+                                                : "bg-white"
+                                        }`}
                                     />
                                 </div>
 
@@ -2309,20 +2324,189 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                                 )}
 
                                 {tradeStatus === "Trade" && (
-                                    <div className="md:col-span-3">
-                                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                                            Purchased Car Name
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={purchasedCarName}
-                                            onChange={(e) =>
-                                                setPurchasedCarName(
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
-                                        />
+                                    <div className="md:col-span-3 space-y-4">
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                                            {/* 1. Create New Inventory Record */}
+                                            <div>
+                                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                                    Create New Inventory Record
+                                                </label>
+                                                {purchasedCarName ? (
+                                                    <button
+                                                        type="button"
+                                                        disabled
+                                                        className="w-full inline-flex items-center justify-center gap-2 h-[42px] px-4 rounded-xl bg-slate-200 text-slate-500 text-sm font-bold opacity-50 cursor-not-allowed"
+                                                    >
+                                                        <span>
+                                                            Create Record
+                                                        </span>
+                                                    </button>
+                                                ) : (
+                                                    <Link
+                                                        href="/admin/cars/create"
+                                                        className="w-full inline-flex items-center justify-center gap-2 h-[42px] px-4 rounded-xl bg-slate-600 hover:bg-slate-700 text-white text-sm font-bold shadow-sm transition"
+                                                    >
+                                                        <span>
+                                                            Create Record
+                                                        </span>
+                                                    </Link>
+                                                )}
+                                            </div>
+
+                                            {/* 2. Select from Existing Inventory */}
+                                            <div>
+                                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                                    Select from Existing
+                                                    Inventory
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={purchasedCarSearch}
+                                                    onChange={(e) =>
+                                                        setPurchasedCarSearch(
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    placeholder="Search ID, Name, Model, Year..."
+                                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                                />
+                                            </div>
+
+                                            {/* 3. Select Available Vehicle */}
+                                            <div>
+                                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                                    Select Available Vehicle
+                                                </label>
+                                                <select
+                                                    value={purchasedCarName}
+                                                    onChange={(e) => {
+                                                        const selectedId =
+                                                            e.target.value;
+                                                        setPurchasedCarName(
+                                                            selectedId,
+                                                        );
+                                                        if (selectedId) {
+                                                            const matched =
+                                                                allInventoryVehicles.find(
+                                                                    (v) =>
+                                                                        v.id ===
+                                                                        selectedId,
+                                                                );
+                                                            if (matched) {
+                                                                const pp =
+                                                                    parseFloat(
+                                                                        String(
+                                                                            matched.purchasePrice ||
+                                                                                "0",
+                                                                        ).replace(
+                                                                            /[^0-9.-]+/g,
+                                                                            "",
+                                                                        ),
+                                                                    ) || 0;
+                                                                handleFinancialsChange(
+                                                                    {
+                                                                        tradeValue:
+                                                                            pp.toFixed(
+                                                                                2,
+                                                                            ),
+                                                                    },
+                                                                );
+                                                            }
+                                                        }
+                                                    }}
+                                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                                >
+                                                    <option value="">
+                                                        Select Available
+                                                        Vehicle...
+                                                    </option>
+                                                    {purchasedCarName &&
+                                                        !allInventoryVehicles.some(
+                                                            (v) =>
+                                                                v.id ===
+                                                                    purchasedCarName &&
+                                                                v.availabilities
+                                                                    .trim()
+                                                                    .toLowerCase() ===
+                                                                    "available",
+                                                        ) && (
+                                                            <option
+                                                                value={
+                                                                    purchasedCarName
+                                                                }
+                                                            >
+                                                                #
+                                                                {
+                                                                    purchasedCarName
+                                                                }
+                                                            </option>
+                                                        )}
+                                                    {allInventoryVehicles
+                                                        .filter((v) => {
+                                                            if (
+                                                                v.id
+                                                                    .trim()
+                                                                    .toLowerCase() ===
+                                                                carId
+                                                                    .trim()
+                                                                    .toLowerCase()
+                                                            ) {
+                                                                return false;
+                                                            }
+                                                            if (
+                                                                v.availabilities
+                                                                    .trim()
+                                                                    .toLowerCase() !==
+                                                                "available"
+                                                            ) {
+                                                                return false;
+                                                            }
+                                                            const q =
+                                                                purchasedCarSearch
+                                                                    .trim()
+                                                                    .toLowerCase();
+                                                            if (!q) return true;
+                                                            const displayName = `#${v.id} - ${v.make} ${v.model} (${v.year})`;
+                                                            return (
+                                                                v.id
+                                                                    .toLowerCase()
+                                                                    .includes(
+                                                                        q,
+                                                                    ) ||
+                                                                v.make
+                                                                    .toLowerCase()
+                                                                    .includes(
+                                                                        q,
+                                                                    ) ||
+                                                                v.model
+                                                                    .toLowerCase()
+                                                                    .includes(
+                                                                        q,
+                                                                    ) ||
+                                                                String(v.year)
+                                                                    .toLowerCase()
+                                                                    .includes(
+                                                                        q,
+                                                                    ) ||
+                                                                displayName
+                                                                    .toLowerCase()
+                                                                    .includes(q)
+                                                            );
+                                                        })
+                                                        .map((v) => (
+                                                            <option
+                                                                key={v.id}
+                                                                value={v.id}
+                                                            >
+                                                                #{v.id} -{" "}
+                                                                {v.make}{" "}
+                                                                {v.model} (
+                                                                {v.year})
+                                                            </option>
+                                                        ))}
+                                                </select>
+                                            </div>
+                                        </div>
                                     </div>
                                 )}
                             </div>
