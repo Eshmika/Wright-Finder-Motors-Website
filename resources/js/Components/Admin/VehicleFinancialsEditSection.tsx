@@ -34,6 +34,8 @@ interface VehicleFinancialsEditSectionProps {
     values: FinancialsEditValues;
     totalExpenses: number | null;
     totalPayments: number | null;
+    tradeStatus?: string;
+    isDownPaymentLocked?: boolean;
     onChange: (updates: Partial<FinancialsEditValues>) => void;
 }
 
@@ -41,6 +43,8 @@ export default function VehicleFinancialsEditSection({
     values,
     totalExpenses,
     totalPayments,
+    tradeStatus,
+    isDownPaymentLocked,
     onChange,
 }: VehicleFinancialsEditSectionProps) {
     // Auto-calculate derived financial fields (migrated from Google Apps Script)
@@ -189,7 +193,13 @@ export default function VehicleFinancialsEditSection({
             key: "downPayment",
             sheetKey: "DOWN PAYMENT",
             label: "DOWN PAYMENT",
+            readOnly: Boolean(isDownPaymentLocked),
             type: "number",
+            subtext:
+                (tradeStatus || "").trim().toLowerCase() === "trade" ||
+                values.sourceType.trim().toLowerCase() === "trade"
+                    ? `DOWN PAYMENT = Trade/ Purchase Price ($${parseMoney(values.tradeValue).toFixed(2)}) + Cash down ($${parseMoney(values.tradeIn).toFixed(2)}) = $${(parseMoney(values.tradeValue) + parseMoney(values.tradeIn)).toFixed(2)}`
+                    : undefined,
         },
         {
             key: "allMaterialsExpenses",

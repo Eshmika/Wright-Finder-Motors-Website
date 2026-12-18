@@ -149,6 +149,11 @@ export default function VehicleFinancialsSection({
             key: "DOWN PAYMENT",
             label: "DOWN PAYMENT",
             value: formatMoney(downPayment),
+            subtext:
+                (vehicle.tradeStatus || "").trim().toLowerCase() === "trade" ||
+                srcType.toLowerCase() === "trade"
+                    ? `Calculated: Trade/ Purchase Price ($${tradeValue.toFixed(2)}) + Cash down ($${parseMoney(vehicle.tradeIn).toFixed(2)})`
+                    : undefined,
             ...FINANCIAL_COLORS_MAP["DOWN PAYMENT"],
         },
         {

@@ -3310,6 +3310,8 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                         }}
                         totalExpenses={financeTotals.totalExpenses}
                         totalPayments={financeTotals.totalPayments}
+                        tradeStatus={tradeStatus}
+                        isDownPaymentLocked={tradeUseAsDownPayment}
                         onChange={handleFinancialsChange}
                     />
 
