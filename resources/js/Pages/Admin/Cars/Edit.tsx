@@ -374,6 +374,7 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
     const [purchaseDate, setPurchaseDate] = useState("");
     const [soldDate, setSoldDate] = useState("");
     const [tradeStatus, setTradeStatus] = useState("Normal");
+    const [tradeComment, setTradeComment] = useState("");
 
     // Interior Features list
     const [interiorFeatureInput, setInteriorFeatureInput] = useState("");
@@ -555,6 +556,7 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                     setPurchaseDate(parseDateToIso(found.purchaseDate || ""));
                     setSoldDate(parseDateToIso(found.soldDate || ""));
                     setTradeStatus(found.tradeStatus || "Normal");
+                    setTradeComment(found.comment || "");
 
                     const cleanNum = (v?: string) =>
                         v ? String(v).replace(/[^0-9.-]+/g, "") : "";
@@ -1090,6 +1092,7 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                 "TRANSPORT FEES": financials.transportFees,
                 "Trade Value": financials.tradeValue,
                 "Trade In": financials.tradeIn,
+                Comment: tradeComment,
                 "Purchase Price": financials.purchasePrice,
                 mainImage: mainImagePayload,
                 mainImages: mainImagePayload ? [mainImagePayload] : [],
@@ -2112,6 +2115,84 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                             </div>
                         </div>
                     </div>
+
+                    {/* TRADE SECTION (Shown when Trade Status === "Trade") */}
+                    {tradeStatus === "Trade" && (
+                        <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                            <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
+                                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <svg
+                                        className="w-5 h-5"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+                                        />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-extrabold text-dark-purple">
+                                        Trade
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                        Trade Value
+                                    </label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        placeholder="0.00"
+                                        value={financials.tradeValue}
+                                        onChange={(e) =>
+                                            handleFinancialsChange({
+                                                tradeValue: e.target.value,
+                                            })
+                                        }
+                                        className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                        Trade In
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={financials.tradeIn}
+                                        onChange={(e) =>
+                                            handleFinancialsChange({
+                                                tradeIn: e.target.value,
+                                            })
+                                        }
+                                        className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                    />
+                                </div>
+
+                                <div className="md:col-span-2">
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                        Comment
+                                    </label>
+                                    <textarea
+                                        rows={3}
+                                        value={tradeComment}
+                                        onChange={(e) =>
+                                            setTradeComment(e.target.value)
+                                        }
+                                        className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     {/* SECTION 2: IDENTITY & STATUS (Mileage, VIN, Status, Title, Colors) */}
                     <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">

@@ -53,6 +53,7 @@ export interface DetailedVehicle {
     transportFees?: string;
     tradeValue?: string;
     tradeIn?: string;
+    comment?: string;
     purchasePrice?: string;
     mainImageUrl?: string;
     images: string[];
@@ -191,6 +192,7 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
     const transportFeesIdx = getIndex("TRANSPORT FEES");
     const tradeValueIdx = getIndex("Trade Value");
     const tradeInIdx = getIndex("Trade In");
+    const commentIdx = getIndex("Comment");
     const purchasePriceIdx = getIndex("Purchase Price");
 
     const vehicles: DetailedVehicle[] = [];
@@ -371,6 +373,7 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
             tradeValue:
                 tradeValueIdx !== -1 ? row[tradeValueIdx]?.trim() || "" : "",
             tradeIn: tradeInIdx !== -1 ? row[tradeInIdx]?.trim() || "" : "",
+            comment: commentIdx !== -1 ? row[commentIdx]?.trim() || "" : "",
             purchasePrice:
                 purchasePriceIdx !== -1
                     ? row[purchasePriceIdx]?.trim() || ""
