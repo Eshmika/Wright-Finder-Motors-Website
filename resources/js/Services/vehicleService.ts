@@ -54,6 +54,10 @@ export interface DetailedVehicle {
     tradeValue?: string;
     tradeIn?: string;
     comment?: string;
+    sellerName?: string;
+    acquisitionDate?: string;
+    privateNotes?: string;
+    purchasedCarName?: string;
     purchasePrice?: string;
     mainImageUrl?: string;
     images: string[];
@@ -193,6 +197,10 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
     const tradeValueIdx = getIndex("Trade Value");
     const tradeInIdx = getIndex("Trade In");
     const commentIdx = getIndex("Comment");
+    const sellerNameIdx = getIndex("Seller Name");
+    const acquisitionDateIdx = getIndex("Acquisition Date");
+    const privateNotesIdx = getIndex("Private Notes");
+    const purchasedCarNameIdx = getIndex("Purchased Car Name");
     const purchasePriceIdx = getIndex("Purchase Price");
 
     const vehicles: DetailedVehicle[] = [];
@@ -374,6 +382,20 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
                 tradeValueIdx !== -1 ? row[tradeValueIdx]?.trim() || "" : "",
             tradeIn: tradeInIdx !== -1 ? row[tradeInIdx]?.trim() || "" : "",
             comment: commentIdx !== -1 ? row[commentIdx]?.trim() || "" : "",
+            sellerName:
+                sellerNameIdx !== -1 ? row[sellerNameIdx]?.trim() || "" : "",
+            acquisitionDate:
+                acquisitionDateIdx !== -1
+                    ? row[acquisitionDateIdx]?.trim() || ""
+                    : "",
+            privateNotes:
+                privateNotesIdx !== -1
+                    ? row[privateNotesIdx]?.trim() || ""
+                    : "",
+            purchasedCarName:
+                purchasedCarNameIdx !== -1
+                    ? row[purchasedCarNameIdx]?.trim() || ""
+                    : "",
             purchasePrice:
                 purchasePriceIdx !== -1
                     ? row[purchasePriceIdx]?.trim() || ""

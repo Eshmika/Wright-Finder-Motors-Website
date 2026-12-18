@@ -701,6 +701,95 @@ export default function Show({ id }: ShowProps) {
                         </div>
                     </div>
 
+                    {vehicle.sourceType && (
+                        <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-4">
+                            <div className="flex items-center space-x-3 pb-3 border-b border-gray-100">
+                                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                    <svg
+                                        className="w-5 h-5"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+                                        />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 className="text-base font-extrabold text-dark-purple">
+                                        Purchase Details
+                                    </h3>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <AdminSpecItem
+                                    label="Source Type"
+                                    value={vehicle.sourceType}
+                                />
+                                {vehicle.sourceType === "Private/Partner" && (
+                                    <>
+                                        <AdminSpecItem
+                                            label="Seller Name"
+                                            value={vehicle.sellerName}
+                                        />
+                                        <AdminSpecItem
+                                            label="Acquisition Date"
+                                            value={vehicle.acquisitionDate}
+                                        />
+                                        <AdminSpecItem
+                                            label="Purchase Price"
+                                            value={
+                                                vehicle.purchasePrice
+                                                    ? vehicle.purchasePrice
+                                                          .toString()
+                                                          .startsWith("$")
+                                                        ? vehicle.purchasePrice
+                                                        : `$${vehicle.purchasePrice}`
+                                                    : ""
+                                            }
+                                        />
+                                        <AdminSpecItem
+                                            label="Private Notes"
+                                            value={vehicle.privateNotes}
+                                        />
+                                    </>
+                                )}
+                                {vehicle.sourceType === "Trade" && (
+                                    <>
+                                        <AdminSpecItem
+                                            label="Purchased Car Name"
+                                            value={vehicle.purchasedCarName}
+                                        />
+                                        <AdminSpecItem
+                                            label="Trade/ Purchase Price"
+                                            value={
+                                                vehicle.tradeValue
+                                                    ? vehicle.tradeValue
+                                                          .toString()
+                                                          .startsWith("$")
+                                                        ? vehicle.tradeValue
+                                                        : `$${vehicle.tradeValue}`
+                                                    : ""
+                                            }
+                                        />
+                                        <AdminSpecItem
+                                            label="Cash down"
+                                            value={vehicle.tradeIn}
+                                        />
+                                        <AdminSpecItem
+                                            label="Comment / Notes"
+                                            value={vehicle.comment}
+                                        />
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
                     {vehicle.tradeStatus === "Trade" && (
                         <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-4">
                             <div className="flex items-center space-x-3 pb-3 border-b border-gray-100">

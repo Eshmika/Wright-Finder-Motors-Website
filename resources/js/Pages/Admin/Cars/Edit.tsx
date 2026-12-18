@@ -375,6 +375,10 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
     const [soldDate, setSoldDate] = useState("");
     const [tradeStatus, setTradeStatus] = useState("Normal");
     const [tradeComment, setTradeComment] = useState("");
+    const [sellerName, setSellerName] = useState("");
+    const [acquisitionDate, setAcquisitionDate] = useState("");
+    const [privateNotes, setPrivateNotes] = useState("");
+    const [purchasedCarName, setPurchasedCarName] = useState("");
 
     // Interior Features list
     const [interiorFeatureInput, setInteriorFeatureInput] = useState("");
@@ -557,6 +561,12 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                     setSoldDate(parseDateToIso(found.soldDate || ""));
                     setTradeStatus(found.tradeStatus || "Normal");
                     setTradeComment(found.comment || "");
+                    setSellerName(found.sellerName || "");
+                    setAcquisitionDate(
+                        parseDateToIso(found.acquisitionDate || ""),
+                    );
+                    setPrivateNotes(found.privateNotes || "");
+                    setPurchasedCarName(found.purchasedCarName || "");
 
                     const cleanNum = (v?: string) =>
                         v ? String(v).replace(/[^0-9.-]+/g, "") : "";
@@ -1093,6 +1103,10 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                 "Trade Value": financials.tradeValue,
                 "Trade In": financials.tradeIn,
                 Comment: tradeComment,
+                "Seller Name": sellerName,
+                "Acquisition Date": acquisitionDate,
+                "Private Notes": privateNotes,
+                "Purchased Car Name": purchasedCarName,
                 "Purchase Price": financials.purchasePrice,
                 mainImage: mainImagePayload,
                 mainImages: mainImagePayload ? [mainImagePayload] : [],
@@ -2190,6 +2204,127 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                                         className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
                                     />
                                 </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* PURCHASE DETAILS SECTION (Shown when Source Type === "Private/Partner" or Trade Status === "Trade") */}
+                    {(financials.sourceType === "Private/Partner" ||
+                        tradeStatus === "Trade") && (
+                        <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                            <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
+                                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <svg
+                                        className="w-5 h-5"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+                                        />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-extrabold text-dark-purple">
+                                        Purchase Details
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                {financials.sourceType ===
+                                    "Private/Partner" && (
+                                    <>
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                                Seller Name
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={sellerName}
+                                                onChange={(e) =>
+                                                    setSellerName(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                                Acquisition Date
+                                            </label>
+                                            <input
+                                                type="date"
+                                                value={acquisitionDate}
+                                                onChange={(e) =>
+                                                    setAcquisitionDate(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                                Purchase Price
+                                            </label>
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                placeholder="0.00"
+                                                value={financials.purchasePrice}
+                                                onChange={(e) =>
+                                                    handleFinancialsChange({
+                                                        purchasePrice:
+                                                            e.target.value,
+                                                    })
+                                                }
+                                                className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                            />
+                                        </div>
+
+                                        <div className="md:col-span-3">
+                                            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                                Private Notes
+                                            </label>
+                                            <textarea
+                                                rows={3}
+                                                value={privateNotes}
+                                                onChange={(e) =>
+                                                    setPrivateNotes(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                {tradeStatus === "Trade" && (
+                                    <div className="md:col-span-3">
+                                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                            Purchased Car Name
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={purchasedCarName}
+                                            onChange={(e) =>
+                                                setPurchasedCarName(
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                        />
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}
