@@ -375,11 +375,20 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
     const [soldDate, setSoldDate] = useState("");
     const [tradeStatus, setTradeStatus] = useState("Normal");
     const [tradeComment, setTradeComment] = useState("");
+    const [tradeUseAsDownPayment, setTradeUseAsDownPayment] = useState(false);
     const [sellerName, setSellerName] = useState("");
     const [acquisitionDate, setAcquisitionDate] = useState("");
     const [privateNotes, setPrivateNotes] = useState("");
     const [purchasedCarName, setPurchasedCarName] = useState("");
     const [purchasedCarSearch, setPurchasedCarSearch] = useState("");
+    const [dispatcherName, setDispatcherName] = useState("");
+    const [dispatcherPhone, setDispatcherPhone] = useState("");
+    const [pickupLocation, setPickupLocation] = useState("");
+    const [driverName, setDriverName] = useState("");
+    const [driverPhone, setDriverPhone] = useState("");
+    const [driverCompany, setDriverCompany] = useState("");
+    const [driverInformation, setDriverInformation] = useState("");
+    const [taxResponsibility, setTaxResponsibility] = useState("");
     const [allInventoryVehicles, setAllInventoryVehicles] = useState<
         DetailedVehicle[]
     >([]);
@@ -430,6 +439,28 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
             setFinancials((prev) => ({ ...prev, ...rest }));
         }
     };
+
+    // Auto-calculate DOWN PAYMENT when "Use as Down Payment" toggle is ON in Trade section
+    useEffect(() => {
+        if (!tradeUseAsDownPayment) return;
+        const tv =
+            parseFloat(
+                String(financials.tradeValue || "0").replace(/[^0-9.-]+/g, ""),
+            ) || 0;
+        const ti =
+            parseFloat(
+                String(financials.tradeIn || "0").replace(/[^0-9.-]+/g, ""),
+            ) || 0;
+        const nextDp = (tv + ti).toFixed(2);
+        if (financials.downPayment !== nextDp) {
+            setFinancials((prev) => ({ ...prev, downPayment: nextDp }));
+        }
+    }, [
+        tradeUseAsDownPayment,
+        financials.tradeValue,
+        financials.tradeIn,
+        financials.downPayment,
+    ]);
 
     // Rental Pricing
     const [rentPrice, setRentPrice] = useState<string>("");
@@ -572,6 +603,16 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                     );
                     setPrivateNotes(found.privateNotes || "");
                     setPurchasedCarName(found.purchasedCarName || "");
+                    setDispatcherName(found.dispatcherName || "");
+                    setDispatcherPhone(
+                        formatPhoneNumber(found.dispatcherPhone || ""),
+                    );
+                    setPickupLocation(found.pickupLocation || "");
+                    setDriverName(found.driverName || "");
+                    setDriverPhone(formatPhoneNumber(found.driverPhone || ""));
+                    setDriverCompany(found.driverCompany || "");
+                    setDriverInformation(found.driverInformation || "");
+                    setTaxResponsibility(found.taxResponsibility || "");
 
                     const cleanNum = (v?: string) =>
                         v ? String(v).replace(/[^0-9.-]+/g, "") : "";
@@ -1104,7 +1145,15 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                 "REMAIN LOAN": financials.remainLoan,
                 OVERPAYMENT: financials.overpayment,
                 "Dispatcher Price": financials.dispatcherPrice,
+                "Dispatcher Name": dispatcherName,
+                "Dispatcher Phone number": dispatcherPhone,
                 "TRANSPORT FEES": financials.transportFees,
+                "CAR PICKUP LOCATION": pickupLocation,
+                "DRIVER NAME": driverName,
+                "Driver Phone": driverPhone,
+                "Driver Company": driverCompany,
+                "DRIVER INFORMATION": driverInformation,
+                "Tax Responsibility": taxResponsibility,
                 "Trade Value": financials.tradeValue,
                 "Trade In": financials.tradeIn,
                 Comment: tradeComment,
@@ -2164,17 +2213,22 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <div>
                                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                                        Trade Value
+                                        Trade/ Purchase Price
                                     </label>
                                     <input
                                         type="number"
                                         step="0.01"
                                         placeholder="0.00"
-                                        readOnly={Boolean(purchasedCarName)}
+                                        readOnly={
+                                            Boolean(purchasedCarName) ||
+                                            tradeUseAsDownPayment
+                                        }
                                         title={
                                             purchasedCarName
                                                 ? "This value is locked to the Purchase Price of the selected inventory vehicle"
-                                                : undefined
+                                                : tradeUseAsDownPayment
+                                                  ? "This value is locked because it is applied as DOWN PAYMENT"
+                                                  : undefined
                                         }
                                         value={financials.tradeValue}
                                         onChange={(e) =>
@@ -2183,19 +2237,35 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                                             })
                                         }
                                         className={`w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm ${
-                                            purchasedCarName
+                                            purchasedCarName ||
+                                            tradeUseAsDownPayment
                                                 ? "bg-slate-100 cursor-not-allowed text-slate-500"
                                                 : "bg-white"
                                         }`}
                                     />
+                                    <label className="mt-2.5 inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={tradeUseAsDownPayment}
+                                            onChange={(e) =>
+                                                setTradeUseAsDownPayment(
+                                                    e.target.checked,
+                                                )
+                                            }
+                                            className="rounded border-gray-300 text-vivid-red focus:ring-vivid-red"
+                                        />
+                                        <span>Use as Down Payment</span>
+                                    </label>
                                 </div>
 
                                 <div>
                                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                                        Trade In
+                                        Cash down
                                     </label>
                                     <input
-                                        type="text"
+                                        type="number"
+                                        step="0.01"
+                                        placeholder="0.00"
                                         value={financials.tradeIn}
                                         onChange={(e) =>
                                             handleFinancialsChange({
@@ -2204,6 +2274,25 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                                         }
                                         className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
                                     />
+                                </div>
+
+                                <div className="md:col-span-2 rounded-xl bg-amber-50/70 border border-amber-200 px-4 py-2.5 text-xs font-bold text-amber-800">
+                                    {(() => {
+                                        const tv =
+                                            parseFloat(
+                                                String(
+                                                    financials.tradeValue ||
+                                                        "0",
+                                                ).replace(/[^0-9.-]+/g, ""),
+                                            ) || 0;
+                                        const ti =
+                                            parseFloat(
+                                                String(
+                                                    financials.tradeIn || "0",
+                                                ).replace(/[^0-9.-]+/g, ""),
+                                            ) || 0;
+                                        return `DOWN PAYMENT = Trade/ Purchase Price ($${tv.toFixed(2)}) + Cash down ($${ti.toFixed(2)}) = $${(tv + ti).toFixed(2)}`;
+                                    })()}
                                 </div>
 
                                 <div className="md:col-span-2">
@@ -3547,6 +3636,280 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                                     }
                                     className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red shadow-sm font-medium cursor-pointer"
                                 />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* DISPATCHER INFORMATION */}
+                    <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                        <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
+                            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <svg
+                                    className="w-5 h-5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                                    />
+                                </svg>
+                            </div>
+                            <h3 className="text-lg font-extrabold text-dark-purple">
+                                Dispatcher Information
+                            </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Dispatcher Name
+                                </label>
+                                <input
+                                    type="text"
+                                    value={dispatcherName}
+                                    onChange={(e) =>
+                                        setDispatcherName(e.target.value)
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Dispatcher Price
+                                </label>
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    placeholder="0.00"
+                                    value={financials.dispatcherPrice}
+                                    onChange={(e) =>
+                                        handleFinancialsChange({
+                                            dispatcherPrice: e.target.value,
+                                        })
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Dispatcher Phone number
+                                </label>
+                                <input
+                                    type="tel"
+                                    maxLength={14}
+                                    placeholder="(123) 456-7890"
+                                    value={dispatcherPhone}
+                                    onChange={(e) =>
+                                        setDispatcherPhone(
+                                            formatPhoneNumber(e.target.value),
+                                        )
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* TRANSPORTATION INFORMATION */}
+                    <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                        <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
+                            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <svg
+                                    className="w-5 h-5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+                                    />
+                                </svg>
+                            </div>
+                            <h3 className="text-lg font-extrabold text-dark-purple">
+                                Transportation Information
+                            </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    CAR PICKUP LOCATION
+                                </label>
+                                <input
+                                    type="text"
+                                    value={pickupLocation}
+                                    onChange={(e) =>
+                                        setPickupLocation(e.target.value)
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    DRIVER NAME
+                                </label>
+                                <input
+                                    type="text"
+                                    value={driverName}
+                                    onChange={(e) =>
+                                        setDriverName(e.target.value)
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Driver Phone
+                                </label>
+                                <input
+                                    type="tel"
+                                    maxLength={14}
+                                    placeholder="(123) 456-7890"
+                                    value={driverPhone}
+                                    onChange={(e) =>
+                                        setDriverPhone(
+                                            formatPhoneNumber(e.target.value),
+                                        )
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Driver Company
+                                </label>
+                                <input
+                                    type="text"
+                                    value={driverCompany}
+                                    onChange={(e) =>
+                                        setDriverCompany(e.target.value)
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    TRANSPORT FEES
+                                </label>
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    placeholder="0.00"
+                                    value={financials.transportFees}
+                                    onChange={(e) =>
+                                        handleFinancialsChange({
+                                            transportFees: e.target.value,
+                                        })
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+
+                            <div className="md:col-span-3">
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    DRIVER INFORMATION
+                                </label>
+                                <textarea
+                                    rows={3}
+                                    value={driverInformation}
+                                    onChange={(e) =>
+                                        setDriverInformation(e.target.value)
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* AVAILABILITIES */}
+                    <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                        <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
+                            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                                <svg
+                                    className="w-5 h-5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                    />
+                                </svg>
+                            </div>
+                            <h3 className="text-lg font-extrabold text-dark-purple">
+                                Availabilities
+                            </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Status
+                                </label>
+                                <select
+                                    value={status}
+                                    onChange={(e) => setStatus(e.target.value)}
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                >
+                                    <option value="Available">Available</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Sold">Sold</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Financing status
+                                </label>
+                                <select
+                                    value={financials.financingStatus}
+                                    onChange={(e) =>
+                                        handleFinancialsChange({
+                                            financingStatus: e.target.value,
+                                        })
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                >
+                                    <option value="">Select...</option>
+                                    <option value="Paid off">Paid off</option>
+                                    <option value="Loan Active">
+                                        Loan Active
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                    Tax Responsibility
+                                </label>
+                                <select
+                                    value={taxResponsibility}
+                                    onChange={(e) =>
+                                        setTaxResponsibility(e.target.value)
+                                    }
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                >
+                                    <option value="">Select...</option>
+                                    <option value="Client">Client</option>
+                                    <option value="Company">Company</option>
+                                    <option value="Split">Split</option>
+                                </select>
                             </div>
                         </div>
                     </div>

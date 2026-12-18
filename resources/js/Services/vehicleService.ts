@@ -36,6 +36,14 @@ export interface DetailedVehicle {
     rentOrSell?: string;
     sourceType?: string;
     financingStatus?: string;
+    taxResponsibility?: string;
+    dispatcherName?: string;
+    dispatcherPhone?: string;
+    pickupLocation?: string;
+    driverName?: string;
+    driverPhone?: string;
+    driverCompany?: string;
+    driverInformation?: string;
     soldPrice?: string;
     downPayment?: string;
     allMaterialsExpenses?: string;
@@ -179,6 +187,14 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
     const clientEmailIdx = getIndex("Client Email");
     const sourceTypeIdx = getIndex("Source Type");
     const financingStatusIdx = getIndex("Financing status");
+    const taxResponsibilityIdx = getIndex("Tax Responsibility");
+    const dispatcherNameIdx = getIndex("Dispatcher Name");
+    const dispatcherPhoneIdx = getIndex("Dispatcher Phone number");
+    const pickupLocationIdx = getIndex("CAR PICKUP LOCATION");
+    const driverNameIdx = getIndex("DRIVER NAME");
+    const driverPhoneIdx = getIndex("Driver Phone");
+    const driverCompanyIdx = getIndex("Driver Company");
+    const driverInformationIdx = getIndex("DRIVER INFORMATION");
     const soldPriceIdx = getIndex("SOLD PRICE");
     const downPaymentIdx = getIndex("DOWN PAYMENT");
     const allMaterialsExpensesIdx = getIndex("All Materials Expenses");
@@ -336,6 +352,34 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
             financingStatus:
                 financingStatusIdx !== -1
                     ? row[financingStatusIdx]?.trim() || ""
+                    : "",
+            taxResponsibility:
+                taxResponsibilityIdx !== -1
+                    ? row[taxResponsibilityIdx]?.trim() || ""
+                    : "",
+            dispatcherName:
+                dispatcherNameIdx !== -1
+                    ? row[dispatcherNameIdx]?.trim() || ""
+                    : "",
+            dispatcherPhone:
+                dispatcherPhoneIdx !== -1
+                    ? row[dispatcherPhoneIdx]?.trim() || ""
+                    : "",
+            pickupLocation:
+                pickupLocationIdx !== -1
+                    ? row[pickupLocationIdx]?.trim() || ""
+                    : "",
+            driverName:
+                driverNameIdx !== -1 ? row[driverNameIdx]?.trim() || "" : "",
+            driverPhone:
+                driverPhoneIdx !== -1 ? row[driverPhoneIdx]?.trim() || "" : "",
+            driverCompany:
+                driverCompanyIdx !== -1
+                    ? row[driverCompanyIdx]?.trim() || ""
+                    : "",
+            driverInformation:
+                driverInformationIdx !== -1
+                    ? row[driverInformationIdx]?.trim() || ""
                     : "",
             soldPrice:
                 soldPriceIdx !== -1 ? row[soldPriceIdx]?.trim() || "" : "",
