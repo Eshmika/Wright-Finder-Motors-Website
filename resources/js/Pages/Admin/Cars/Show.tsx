@@ -972,10 +972,26 @@ export default function Show({ id }: ShowProps) {
                             </h3>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <AdminSpecItem
-                                label="Financing status"
-                                value={vehicle.financingStatus}
-                            />
+                            <div className="bg-slate-50/70 border border-slate-100 rounded-2xl p-4">
+                                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                    Financing status
+                                </span>
+                                <span
+                                    className="text-sm font-extrabold"
+                                    style={{
+                                        color:
+                                            vehicle.financingStatus ===
+                                            "Paid off"
+                                                ? "#0033A0"
+                                                : vehicle.financingStatus ===
+                                                    "Loan Active"
+                                                  ? "#7F1D1D"
+                                                  : "#3a3b45",
+                                    }}
+                                >
+                                    {vehicle.financingStatus || "—"}
+                                </span>
+                            </div>
                             <AdminSpecItem
                                 label="Tax Responsibility"
                                 value={vehicle.taxResponsibility}

@@ -3860,16 +3860,57 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                             <div>
                                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                                    Status
+                                    Availabilities
                                 </label>
                                 <select
                                     value={status}
                                     onChange={(e) => setStatus(e.target.value)}
-                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                    style={{
+                                        color:
+                                            (
+                                                {
+                                                    Available: "#22C55E",
+                                                    Sold: "#8B5CF6",
+                                                    Pending: "#fb8c00",
+                                                } as Record<string, string>
+                                            )[status] || "",
+                                        fontWeight: 700,
+                                    }}
+                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition shadow-sm"
                                 >
-                                    <option value="Available">Available</option>
-                                    <option value="Pending">Pending</option>
-                                    <option value="Sold">Sold</option>
+                                    <option
+                                        value=""
+                                        style={{ color: "#3a3b45" }}
+                                    >
+                                        Select Availabilities...
+                                    </option>
+                                    <option
+                                        value="Available"
+                                        style={{
+                                            color: "#22C55E",
+                                            fontWeight: 700,
+                                        }}
+                                    >
+                                        Available
+                                    </option>
+                                    <option
+                                        value="Sold"
+                                        style={{
+                                            color: "#8B5CF6",
+                                            fontWeight: 700,
+                                        }}
+                                    >
+                                        Sold
+                                    </option>
+                                    <option
+                                        value="Pending"
+                                        style={{
+                                            color: "#fb8c00",
+                                            fontWeight: 700,
+                                        }}
+                                    >
+                                        Pending
+                                    </option>
                                 </select>
                             </div>
 
@@ -3877,21 +3918,25 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                     Financing status
                                 </label>
-                                <select
+                                <input
+                                    type="text"
+                                    readOnly
                                     value={financials.financingStatus}
-                                    onChange={(e) =>
-                                        handleFinancialsChange({
-                                            financingStatus: e.target.value,
-                                        })
-                                    }
-                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
-                                >
-                                    <option value="">Select...</option>
-                                    <option value="Paid off">Paid off</option>
-                                    <option value="Loan Active">
-                                        Loan Active
-                                    </option>
-                                </select>
+                                    style={{
+                                        backgroundColor: "#e9ecef",
+                                        cursor: "not-allowed",
+                                        color:
+                                            financials.financingStatus ===
+                                            "Paid off"
+                                                ? "#0033A0"
+                                                : financials.financingStatus ===
+                                                    "Loan Active"
+                                                  ? "#7F1D1D"
+                                                  : "#3a3b45",
+                                        fontWeight: 700,
+                                    }}
+                                    className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm shadow-sm focus:outline-none"
+                                />
                             </div>
 
                             <div>
@@ -3905,7 +3950,9 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                                     }
                                     className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
                                 >
-                                    <option value="">Select...</option>
+                                    <option value="">
+                                        Select Tax Responsibility...
+                                    </option>
                                     <option value="Client">Client</option>
                                     <option value="Company">Company</option>
                                     <option value="Split">Split</option>
