@@ -2134,17 +2134,76 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                     Trade Status
                                 </label>
-                                <select
-                                    value={tradeStatus}
-                                    onChange={(e) =>
-                                        setTradeStatus(e.target.value)
-                                    }
-                                    className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
-                                >
-                                    <option value="Normal">Normal</option>
-                                    <option value="Trade">Trade</option>
-                                </select>
+                                {tradeStatus === "Trading" ? (
+                                    <input
+                                        type="text"
+                                        readOnly
+                                        value={tradeStatus}
+                                        style={{
+                                            backgroundColor: "#e9ecef",
+                                            cursor: "not-allowed",
+                                            fontWeight: 700,
+                                            color: "#7F1D1D",
+                                        }}
+                                        className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm shadow-sm focus:outline-none"
+                                    />
+                                ) : (
+                                    <select
+                                        value={tradeStatus}
+                                        onChange={(e) =>
+                                            setTradeStatus(e.target.value)
+                                        }
+                                        className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                                    >
+                                        <option value="Normal">Normal</option>
+                                        <option value="Trade">Trade</option>
+                                    </select>
+                                )}
                             </div>
+
+                            {/* Connected Car for Trade (Shown when Trade Status === "Trading") */}
+                            {tradeStatus === "Trading" &&
+                                (() => {
+                                    const connectedCar =
+                                        allInventoryVehicles.find(
+                                            (c) =>
+                                                (c.tradeStatus || "").trim() ===
+                                                    "Trade" &&
+                                                (c.purchasedCarName || "")
+                                                    .trim()
+                                                    .toLowerCase() ===
+                                                    carId.trim().toLowerCase(),
+                                        );
+                                    const connectedCarStr = connectedCar
+                                        ? `${connectedCar.id} : ${connectedCar.make || ""} ${connectedCar.model || ""}`.trim()
+                                        : "No connected trade vehicle found";
+                                    return (
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                                Connected Car for Trade
+                                            </label>
+                                            <input
+                                                type="text"
+                                                readOnly
+                                                value={connectedCarStr}
+                                                style={{
+                                                    backgroundColor: "#e9ecef",
+                                                    cursor: "not-allowed",
+                                                }}
+                                                className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 font-medium shadow-sm focus:outline-none"
+                                            />
+                                            {connectedCar && (
+                                                <Link
+                                                    href={`/admin/cars/${encodeURIComponent(connectedCar.id)}`}
+                                                    className="inline-block mt-1.5 text-xs font-semibold text-dark-purple underline hover:opacity-80"
+                                                >
+                                                    View Connected Car (
+                                                    {connectedCar.id})
+                                                </Link>
+                                            )}
+                                        </div>
+                                    );
+                                })()}
 
                             {/* Source Type */}
                             <div>
