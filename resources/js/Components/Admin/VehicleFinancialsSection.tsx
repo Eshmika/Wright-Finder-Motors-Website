@@ -96,9 +96,11 @@ export default function VehicleFinancialsSection({
         materialsExpenses;
 
     const discount =
-        soldPrice > 0
-            ? Math.max(0, sellingPrice - soldPrice)
-            : vehicle.discount || 0;
+        vehicle.discount > 0
+            ? vehicle.discount
+            : soldPrice > 0
+              ? Math.max(0, sellingPrice - soldPrice)
+              : 0;
 
     const loanAmount =
         soldPrice > 0 && downPayment > 0

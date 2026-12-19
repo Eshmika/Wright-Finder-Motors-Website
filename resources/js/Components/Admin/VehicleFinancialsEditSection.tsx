@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import {
     FINANCIAL_COLORS_MAP,
     formatMoney,
@@ -47,6 +47,9 @@ export default function VehicleFinancialsEditSection({
     isDownPaymentLocked,
     onChange,
 }: VehicleFinancialsEditSectionProps) {
+    const prevSoldPriceRef = useRef<string | null>(null);
+    const prevPriceRef = useRef<string | null>(null);
+
     // Auto-calculate derived financial fields (migrated from Google Apps Script)
     useEffect(() => {
         const sellingPrice = parseMoney(values.price);
@@ -102,7 +105,15 @@ export default function VehicleFinancialsEditSection({
             updates.totalCost = nextTotalCost;
         }
 
-        if (soldPrice > 0) {
+        const priceOrSoldChanged =
+            (prevSoldPriceRef.current !== null &&
+                prevSoldPriceRef.current !== values.soldPrice) ||
+            (prevPriceRef.current !== null &&
+                prevPriceRef.current !== values.price);
+        prevSoldPriceRef.current = values.soldPrice;
+        prevPriceRef.current = values.price;
+
+        if (soldPrice > 0 && priceOrSoldChanged) {
             const nextDiscount = Math.max(0, sellingPrice - soldPrice).toFixed(
                 2,
             );
@@ -180,7 +191,6 @@ export default function VehicleFinancialsEditSection({
             key: "discount",
             sheetKey: "Discount",
             label: "Discount",
-            readOnly: true,
             type: "number",
         },
         {
