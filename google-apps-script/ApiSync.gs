@@ -2918,6 +2918,66 @@ function doPost(e) {
             updatedRowNumber = sheet.getLastRow();
         }
 
+        // 6b. Handle Trade automatic status updates (matching Code.gs)
+        var purchasedCarIdVal = (data["Purchased Car Name"] || "")
+            .toString()
+            .trim();
+        var tradeStatusVal = (
+            data["Trade status"] ||
+            data.tradeStatus ||
+            ""
+        )
+            .toString()
+            .trim();
+
+        if (purchasedCarIdVal) {
+            var tradeStatusColIdx = -1;
+            var carIdLookupColIdx = -1;
+            for (var hIdx = 0; hIdx < headers.length; hIdx++) {
+                var hLower = headers[hIdx].toString().trim().toLowerCase();
+                if (hLower === "car id") carIdLookupColIdx = hIdx + 1;
+                if (hLower === "trade status") tradeStatusColIdx = hIdx + 1;
+            }
+            if (carIdLookupColIdx !== -1 && tradeStatusColIdx !== -1) {
+                var lastR = sheet.getLastRow();
+                if (lastR > 1) {
+                    var allCarIds = sheet
+                        .getRange(2, carIdLookupColIdx, lastR - 1, 1)
+                        .getValues();
+                    for (var rIdx = 0; rIdx < allCarIds.length; rIdx++) {
+                        if (
+                            allCarIds[rIdx][0] &&
+                            allCarIds[rIdx][0]
+                                .toString()
+                                .trim()
+                                .toLowerCase() ===
+                                purchasedCarIdVal.toLowerCase()
+                        ) {
+                            sheet
+                                .getRange(rIdx + 2, tradeStatusColIdx)
+                                .setValue("Trading");
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (isEdit && tradeStatusVal === "Trade" && purchasedCarIdVal) {
+            var statusColIdx = -1;
+            for (var sIdx = 0; sIdx < headers.length; sIdx++) {
+                if (
+                    headers[sIdx].toString().trim().toLowerCase() === "status"
+                ) {
+                    statusColIdx = sIdx + 1;
+                    break;
+                }
+            }
+            if (statusColIdx !== -1 && updatedRowNumber > 1) {
+                sheet.getRange(updatedRowNumber, statusColIdx).setValue("Sold");
+            }
+        }
+
         // 7. Return JSON response
         return ContentService.createTextOutput(
             JSON.stringify({

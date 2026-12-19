@@ -1088,6 +1088,14 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                 subImagesPayload.push(subObj);
             }
 
+            const resolvedStatus =
+                tradeStatus === "Trade" && purchasedCarName.trim()
+                    ? "Sold"
+                    : status;
+            if (resolvedStatus !== status) {
+                setStatus(resolvedStatus);
+            }
+
             const payload = {
                 action: "edit",
                 editMode: true,
@@ -1103,7 +1111,8 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                 rentPrice: numRentPrice ? numRentPrice.toString() : "",
                 rentDiscount: numRentDiscount ? numRentDiscount.toString() : "",
                 vin,
-                status,
+                status: resolvedStatus,
+                Status: resolvedStatus,
                 title: resolvedTitle,
                 trim,
                 bodyStyle,
