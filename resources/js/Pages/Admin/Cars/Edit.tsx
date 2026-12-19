@@ -1332,29 +1332,6 @@ export default function Edit({ id, hasGoogleAppsScriptUrl }: EditProps) {
                             </svg>
                             <span>View Details</span>
                         </Link>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setShowWebhookConfig(!showWebhookConfig)
-                            }
-                            className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition shadow-sm bg-white hover:bg-slate-50 border-gray-200 text-slate-700"
-                        >
-                            <span
-                                className={`w-2 h-2 rounded-full ${
-                                    isWebhookActive
-                                        ? "bg-emerald-500 animate-pulse"
-                                        : "bg-amber-400"
-                                }`}
-                            />
-                            <span>
-                                {isWebhookActive
-                                    ? hasGoogleAppsScriptUrl
-                                        ? "Sync Active (.env)"
-                                        : "Sync Active"
-                                    : "Config Webhook"}
-                            </span>
-                        </button>
                     </div>
                 </div>
             }
