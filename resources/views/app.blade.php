@@ -7,6 +7,9 @@
         <title inertia>{{ $seo['title'] ?? config('app.name', 'Wright Finder Motors') }}</title>
         <meta name="description" content="{{ $seo['description'] ?? 'Wright Finder Motors — Buy certified used vehicles, rent quality cars, and book trusted auto repair and maintenance services.' }}" head-key="description">
         <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}" head-key="canonical">
+        @if (!empty($seo['jsonLd']))
+            <script type="application/ld+json">{!! json_encode($seo['jsonLd'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @endif
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">

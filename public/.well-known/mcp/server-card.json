@@ -1,0 +1,21 @@
+{
+  "serverInfo": {
+    "name": "wright-finder-motors",
+    "title": "Wright Finder Motors",
+    "version": "1.0.0",
+    "description": "Wright Finder Motors — Buy certified used vehicles, rent quality cars, and book trusted auto repair and maintenance services in Dayton, OH."
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://wrightfindermotors.com/mcp"
+  },
+  "capabilities": {
+    "tools": {},
+    "resources": {},
+    "prompts": {}
+  },
+  "name": "wright-finder-motors",
+  "version": "1.0.0",
+  "endpoint": "https://wrightfindermotors.com/mcp",
+  "url": "https://wrightfindermotors.com/mcp"
+}

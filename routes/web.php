@@ -5,6 +5,34 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+Route::get('/sitemap.xml', function () {
+    $pages = [
+        ['loc' => url('/'), 'changefreq' => 'daily', 'priority' => '1.0'],
+        ['loc' => url('/buy'), 'changefreq' => 'daily', 'priority' => '0.9'],
+        ['loc' => url('/rent'), 'changefreq' => 'daily', 'priority' => '0.9'],
+        ['loc' => url('/repair'), 'changefreq' => 'weekly', 'priority' => '0.9'],
+        ['loc' => url('/contact'), 'changefreq' => 'monthly', 'priority' => '0.7'],
+        ['loc' => url('/privacy-policy'), 'changefreq' => 'yearly', 'priority' => '0.3'],
+        ['loc' => url('/terms-of-service'), 'changefreq' => 'yearly', 'priority' => '0.3'],
+        ['loc' => url('/cookie-settings'), 'changefreq' => 'yearly', 'priority' => '0.3'],
+    ];
+
+    $lastmod = now()->toAtomString();
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach ($pages as $page) {
+        $xml .= "  <url>\n";
+        $xml .= '    <loc>' . htmlspecialchars($page['loc'], ENT_XML1, 'UTF-8') . "</loc>\n";
+        $xml .= "    <lastmod>{$lastmod}</lastmod>\n";
+        $xml .= "    <changefreq>{$page['changefreq']}</changefreq>\n";
+        $xml .= "    <priority>{$page['priority']}</priority>\n";
+        $xml .= "  </url>\n";
+    }
+    $xml .= '</urlset>';
+
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
+
 Route::get('/', function () {
     return Inertia::render('Home', [
         'canLogin' => Route::has('login'),
@@ -16,6 +44,29 @@ Route::get('/', function () {
             'title' => 'Wright Finder Motors | Buy, Rent & Repair Quality Vehicles',
             'description' => 'Explore certified pre-owned cars for sale, flexible vehicle rentals, and trusted auto repair services at Wright Finder Motors.',
             'canonical' => url('/'),
+            'jsonLd' => [
+                '@context' => 'https://schema.org',
+                '@type' => 'AutoDealer',
+                'name' => 'Wright Finder Motors',
+                'url' => url('/'),
+                'logo' => url('/storage/images/logo.webp'),
+                'description' => 'Buy certified pre-owned vehicles, rent quality cars, and book trusted auto repair and maintenance services at Wright Finder Motors.',
+                'email' => 'contact@wrightfindermotors.com',
+                'telephone' => '+1-937-475-4737',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'addressLocality' => 'Dayton',
+                    'addressRegion' => 'OH',
+                    'addressCountry' => 'US',
+                ],
+                'contactPoint' => [
+                    [
+                        '@type' => 'ContactPoint',
+                        'telephone' => '+1-937-475-4737',
+                        'contactType' => 'customer service',
+                    ],
+                ],
+            ],
         ],
     ]);
 });
