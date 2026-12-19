@@ -63,6 +63,7 @@ Route::get('/', function () {
                     [
                         '@type' => 'ContactPoint',
                         'telephone' => '+1-937-475-4737',
+                        'email' => 'contact@wrightfindermotors.com',
                         'contactType' => 'customer service',
                     ],
                 ],

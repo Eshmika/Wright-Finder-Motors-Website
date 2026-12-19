@@ -26,5 +26,12 @@
     </head>
     <body class="font-sans antialiased">
         @inertia
+        <noscript>
+            <footer>
+                <p>Wright Finder Motors — Dayton, OH, United States</p>
+                <a href="tel:+19374754737">+1-937-475-4737</a>
+                <a href="mailto:contact@wrightfindermotors.com">contact@wrightfindermotors.com</a>
+            </footer>
+        </noscript>
     </body>
 </html>
