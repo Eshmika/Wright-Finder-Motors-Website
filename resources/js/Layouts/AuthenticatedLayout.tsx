@@ -686,7 +686,7 @@ export default function AuthenticatedLayout({
                                 </div>
                             </div>
 
-                            {/* 6. Communication */}
+                            {/* 7. Communication */}
                             <div className="pt-2">
                                 <div className="flex items-center space-x-3 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-black">
                                     <svg
@@ -721,40 +721,7 @@ export default function AuthenticatedLayout({
                                 </div>
                             </div>
 
-                            {/* 6b. Car List Reference */}
-                            <div className="pt-2">
-                                <div className="flex items-center space-x-3 px-3.5 py-2 text-sm font-bold text-black/80">
-                                    <svg
-                                        className="w-5 h-5 text-dark-purple"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        strokeWidth={2}
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                                        />
-                                    </svg>
-                                    <span>Car List</span>
-                                </div>
-
-                                <div className="mt-1 ml-4 pl-3 border-l-2 border-purple/40 space-y-1">
-                                    <Link
-                                        href={route("admin.carList.update")}
-                                        className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                                            isCarListUpdate
-                                                ? "bg-vivid-red text-white shadow-lg shadow-vivid-red/30"
-                                                : "text-black hover:text-black/60 hover:bg-white/10"
-                                        }`}
-                                    >
-                                        <span>Update Car List</span>
-                                    </Link>
-                                </div>
-                            </div>
-
-                            {/* 6c. Agreements */}
+                            {/* 8. Agreements */}
                             <div className="pt-2">
                                 <div className="flex items-center space-x-3 px-3.5 py-2 text-sm font-bold text-black/80">
                                     <svg
@@ -789,7 +756,40 @@ export default function AuthenticatedLayout({
                                 </div>
                             </div>
 
-                            {/* 7. Profile */}
+                            {/* 9. Car List Reference */}
+                            <div className="pt-2">
+                                <div className="flex items-center space-x-3 px-3.5 py-2 text-sm font-bold text-black/80">
+                                    <svg
+                                        className="w-5 h-5 text-dark-purple"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        strokeWidth={2}
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                                        />
+                                    </svg>
+                                    <span>Car List</span>
+                                </div>
+
+                                <div className="mt-1 ml-4 pl-3 border-l-2 border-purple/40 space-y-1">
+                                    <Link
+                                        href={route("admin.carList.update")}
+                                        className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                                            isCarListUpdate
+                                                ? "bg-vivid-red text-white shadow-lg shadow-vivid-red/30"
+                                                : "text-black hover:text-black/60 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        <span>Update Car List</span>
+                                    </Link>
+                                </div>
+                            </div>
+
+                            {/* 10. Profile */}
                             <div className="pt-2">
                                 <Link
                                     href={route("profile.edit")}

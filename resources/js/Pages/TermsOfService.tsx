@@ -1,14 +1,19 @@
 import Header from "@/Components/Header";
 import Footer from "@/Components/Footer";
 import { PageProps } from "@/types";
-import { Head, Link } from "@inertiajs/react";
+import SeoHead from "@/Components/SeoHead";
+import { Link } from "@inertiajs/react";
 
 export default function TermsOfService({ auth }: PageProps) {
     const lastUpdated = "November 18, 2026";
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-gray-800 font-poppins selection:bg-vivid-red selection:text-white">
-            <Head title="Terms of Service - Wright Finder Motors" />
+            <SeoHead
+                title="Terms of Service | Wright Finder Motors"
+                description="Review the Wright Finder Motors Terms of Service governing vehicle purchases, rentals, repairs, and website use."
+                canonicalPath="/terms-of-service"
+            />
 
             {/* Header */}
             <Header user={auth?.user} />

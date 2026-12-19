@@ -4,7 +4,12 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>{{ $seo['title'] ?? config('app.name', 'Wright Finder Motors') }}</title>
+        <meta name="description" content="{{ $seo['description'] ?? 'Wright Finder Motors — Buy certified used vehicles, rent quality cars, and book trusted auto repair and maintenance services.' }}" head-key="description">
+        <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}" head-key="canonical">
+        @if (!empty($seo['jsonLd']))
+            <script type="application/ld+json">{!! json_encode($seo['jsonLd'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @endif
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,5 +26,12 @@
     </head>
     <body class="font-sans antialiased">
         @inertia
+        <noscript>
+            <footer>
+                <p>Wright Finder Motors — Dayton, OH, United States</p>
+                <a href="tel:+19374754737">+1-937-475-4737</a>
+                <a href="mailto:contact@wrightfindermotors.com">contact@wrightfindermotors.com</a>
+            </footer>
+        </noscript>
     </body>
 </html>

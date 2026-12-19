@@ -3,6 +3,10 @@ import axios from "axios";
 
 interface VehicleFinanceHistoryProps {
     carId: string;
+    onTotalsLoaded?: (totals: {
+        totalExpenses: number;
+        totalPayments: number;
+    }) => void;
 }
 
 const getVal = (row: Record<string, any>, ...keys: string[]): string => {
@@ -34,6 +38,7 @@ const parseAmount = (val: string): number =>
 
 export default function VehicleFinanceHistory({
     carId,
+    onTotalsLoaded,
 }: VehicleFinanceHistoryProps) {
     const [expenses, setExpenses] = useState<any[]>([]);
     const [payments, setPayments] = useState<any[]>([]);
@@ -77,12 +82,43 @@ export default function VehicleFinanceHistory({
                         "stockNumber",
                     ).toLowerCase();
 
-                setExpenses(
-                    rawExp.filter((e: any) => getRowCarId(e) === target),
+                const filteredExp = rawExp.filter(
+                    (e: any) => getRowCarId(e) === target,
                 );
-                setPayments(
-                    rawPay.filter((p: any) => getRowCarId(p) === target),
+                const filteredPay = rawPay.filter(
+                    (p: any) => getRowCarId(p) === target,
                 );
+                setExpenses(filteredExp);
+                setPayments(filteredPay);
+
+                if (onTotalsLoaded) {
+                    const expTotal = filteredExp.reduce(
+                        (sum: number, e: any) =>
+                            sum +
+                            parseAmount(
+                                getVal(e, "Amount", "Amount ($)", "amount"),
+                            ),
+                        0,
+                    );
+                    const payTotal = filteredPay.reduce(
+                        (sum: number, p: any) =>
+                            sum +
+                            parseAmount(
+                                getVal(
+                                    p,
+                                    "Amount",
+                                    "Amount ($)",
+                                    "amount",
+                                    "payAmount",
+                                ),
+                            ),
+                        0,
+                    );
+                    onTotalsLoaded({
+                        totalExpenses: expTotal,
+                        totalPayments: payTotal,
+                    });
+                }
             })
             .catch(() => {
                 // Ignore transient errors

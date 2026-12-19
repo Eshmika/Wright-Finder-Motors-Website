@@ -7,6 +7,10 @@ import {
     FormEvent,
 } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import DataInputSections, {
+    DataInputFields,
+    INITIAL_DATA_INPUT_FIELDS,
+} from "@/Components/Admin/DataInputSections";
 import { parseMileage } from "@/Utils/mileage";
 import { Head } from "@inertiajs/react";
 
@@ -333,6 +337,12 @@ export default function Create({
             localStorage.setItem("WFM_APPS_SCRIPT_URL", url.trim());
         }
     };
+
+    // Migrated Data Input fields
+    const [purchaseDate, setPurchaseDate] = useState<string>("");
+    const [dataInput, setDataInput] = useState<DataInputFields>(
+        INITIAL_DATA_INPUT_FIELDS,
+    );
 
     // Fetch Car List on mount
     useEffect(() => {
@@ -796,6 +806,65 @@ export default function Create({
                 interiorFeatures: resolvedFeatures,
                 interiorFeaturesStr: resolvedFeatures,
                 notes,
+                purchaseDate,
+                clientName: dataInput.clientName,
+                clientPhone: dataInput.clientPhone,
+                clientEmail: dataInput.clientEmail,
+                tradeStatus: dataInput.sourceType === "Trade" ? "Trade" : "",
+                "Source Type": dataInput.sourceType || "IAAI",
+                "PAPE PRICE": dataInput.papePrice,
+                "IAAI Price Before Fees":
+                    dataInput.sourceType === "IAAI"
+                        ? dataInput.iaaiPriceBeforeFees
+                        : "",
+                "IAAI TOTAL PRICE W/ FEES":
+                    dataInput.sourceType === "IAAI"
+                        ? dataInput.iaaiTotalPrice
+                        : "",
+                "Seller Name":
+                    dataInput.sourceType === "Private/Partner"
+                        ? dataInput.sellerName
+                        : "",
+                "Acquisition Date":
+                    dataInput.sourceType === "Private/Partner"
+                        ? dataInput.acquisitionDate
+                        : "",
+                "Purchase Price":
+                    dataInput.sourceType === "Private/Partner"
+                        ? dataInput.purchasePrice
+                        : "",
+                "Private Notes":
+                    dataInput.sourceType === "Private/Partner"
+                        ? dataInput.privateNotes
+                        : "",
+                "Purchased Car Name":
+                    dataInput.sourceType === "Trade"
+                        ? dataInput.tradeCarName
+                        : "",
+                "Trade Value":
+                    dataInput.sourceType === "Trade"
+                        ? dataInput.tradeValue
+                        : "",
+                "Trade In":
+                    dataInput.sourceType === "Trade" ? dataInput.tradeIn : "",
+                Comment:
+                    dataInput.sourceType === "Trade"
+                        ? dataInput.tradeComment
+                        : "",
+                "DOWN PAYMENT":
+                    dataInput.sourceType === "Trade" &&
+                    dataInput.tradeUseAsDownPayment
+                        ? dataInput.tradeValue
+                        : "",
+                "Dispatcher Name": dataInput.dispatcherName,
+                "Dispatcher Phone number": dataInput.dispatcherPhone,
+                "Dispatcher Price": dataInput.dispatcherPrice,
+                "TRANSPORT FEES": dataInput.transportFees,
+                "CAR PICKUP LOCATION": dataInput.pickupLocation,
+                "DRIVER NAME": dataInput.driverName,
+                "Driver Phone": dataInput.driverPhone,
+                "Driver Company": dataInput.driverCompany,
+                "DRIVER INFORMATION": dataInput.driverInformation,
                 mainImage: mainImagePayload,
                 mainImages: mainImagePayload ? [mainImagePayload] : [],
                 subImages: subImagesPayload,
@@ -1316,6 +1385,21 @@ export default function Create({
                                 ))}
                             </select>
                         </div>
+
+                        {/* 8. Purchase Date */}
+                        <div>
+                            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                Purchase Date
+                            </label>
+                            <input
+                                type="date"
+                                value={purchaseDate}
+                                onChange={(e) =>
+                                    setPurchaseDate(e.target.value)
+                                }
+                                className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-vivid-red transition font-medium shadow-sm"
+                            />
+                        </div>
                     </div>
                 </div>
 
@@ -1782,9 +1866,9 @@ export default function Create({
                     </div>
                 </div>
 
-                {/* SECTION 5A: SELLING PRICING & VALUATION (Shown for Sell & Both) */}
-                {(rentOrSell === "Sell" || rentOrSell === "Both") && (
-                    <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                {/* SECTION 5A: SELLING PRICING & VALUATION (Hidden) */}
+                {false && (rentOrSell === "Sell" || rentOrSell === "Both") && (
+                    <div className="hidden bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
                         <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
                             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                                 <svg
@@ -1993,8 +2077,8 @@ export default function Create({
                     </div>
                 )}
 
-                {/* SECTION 6: GOOGLE DRIVE IMAGE UPLOADS */}
-                <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                {/* SECTION 6: GOOGLE DRIVE IMAGE UPLOADS (Hidden) */}
+                <div className="hidden bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
                     <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
                         <div className="w-10 h-10 rounded-xl bg-red-50 text-vivid-red flex items-center justify-center">
                             <svg
@@ -2123,6 +2207,14 @@ export default function Create({
                         </div>
                     </div>
                 </div>
+
+                {/* MIGRATED DATA INPUT SECTIONS */}
+                <DataInputSections
+                    values={dataInput}
+                    onChange={(updates) =>
+                        setDataInput((prev) => ({ ...prev, ...updates }))
+                    }
+                />
 
                 {/* SECTION 7: NOTES */}
                 <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">

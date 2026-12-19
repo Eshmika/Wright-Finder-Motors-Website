@@ -1,14 +1,19 @@
 import Header from "@/Components/Header";
 import Footer from "@/Components/Footer";
 import { PageProps } from "@/types";
-import { Head, Link } from "@inertiajs/react";
+import SeoHead from "@/Components/SeoHead";
+import { Link } from "@inertiajs/react";
 
 export default function PrivacyPolicy({ auth }: PageProps) {
     const lastUpdated = "November 18, 2026";
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-gray-800 font-poppins selection:bg-vivid-red selection:text-white">
-            <Head title="Privacy Policy - Wright Finder Motors" />
+            <SeoHead
+                title="Privacy Policy | Wright Finder Motors"
+                description="Read the Wright Finder Motors Privacy Policy to learn how we collect, use, and protect your personal information."
+                canonicalPath="/privacy-policy"
+            />
 
             {/* Header */}
             <Header user={auth?.user} />

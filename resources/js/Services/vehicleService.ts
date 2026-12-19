@@ -26,12 +26,47 @@ export interface DetailedVehicle {
     clientPhone: string;
     clientEmail: string;
     purchaseDate: string;
+    soldDate?: string;
+    tradeStatus?: string;
     price: number;
     originalPrice: number;
     discount: number;
     rentPrice?: number;
     rentDiscount?: number;
     rentOrSell?: string;
+    sourceType?: string;
+    financingStatus?: string;
+    taxResponsibility?: string;
+    dispatcherName?: string;
+    dispatcherPhone?: string;
+    pickupLocation?: string;
+    driverName?: string;
+    driverPhone?: string;
+    driverCompany?: string;
+    driverInformation?: string;
+    soldPrice?: string;
+    downPayment?: string;
+    allMaterialsExpenses?: string;
+    papePrice?: string;
+    iaaiPriceBeforeFees?: string;
+    iaaiTotalPriceWithFees?: string;
+    loanAmount?: string;
+    totalCost?: string;
+    profit?: string;
+    taxAmount?: string;
+    priceOnTitle?: string;
+    remainLoan?: string;
+    overpayment?: string;
+    dispatcherPrice?: string;
+    transportFees?: string;
+    tradeValue?: string;
+    tradeIn?: string;
+    comment?: string;
+    sellerName?: string;
+    acquisitionDate?: string;
+    privateNotes?: string;
+    purchasedCarName?: string;
+    purchasePrice?: string;
     mainImageUrl?: string;
     images: string[];
 }
@@ -146,8 +181,43 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
     const subImagesIdx = getIndex("Sub Image URLs");
     const clientNameIdx = getIndex("CLIENT NAME");
     const purchaseDateIdx = getIndex("PURCHASE DATE");
+    const soldDateIdx = getIndex("SOLD DATE");
+    const tradeStatusIdx = getIndex("Trade status");
     const clientPhoneIdx = getIndex("Client Phone");
     const clientEmailIdx = getIndex("Client Email");
+    const sourceTypeIdx = getIndex("Source Type");
+    const financingStatusIdx = getIndex("Financing status");
+    const taxResponsibilityIdx = getIndex("Tax Responsibility");
+    const dispatcherNameIdx = getIndex("Dispatcher Name");
+    const dispatcherPhoneIdx = getIndex("Dispatcher Phone number");
+    const pickupLocationIdx = getIndex("CAR PICKUP LOCATION");
+    const driverNameIdx = getIndex("DRIVER NAME");
+    const driverPhoneIdx = getIndex("Driver Phone");
+    const driverCompanyIdx = getIndex("Driver Company");
+    const driverInformationIdx = getIndex("DRIVER INFORMATION");
+    const soldPriceIdx = getIndex("SOLD PRICE");
+    const downPaymentIdx = getIndex("DOWN PAYMENT");
+    const allMaterialsExpensesIdx = getIndex("All Materials Expenses");
+    const papePriceIdx = getIndex("PAPE PRICE");
+    const iaaiPriceBeforeFeesIdx = getIndex("IAAI Price Before Fees");
+    const iaaiTotalPriceWithFeesIdx = getIndex("IAAI TOTAL PRICE W/ FEES");
+    const loanAmountIdx = getIndex("LOAN AMOUNT");
+    const totalCostIdx = getIndex("TOTAL COST");
+    const profitIdx = getIndex("PROFIT");
+    const taxAmountIdx = getIndex("Tax Amount");
+    const priceOnTitleIdx = getIndex("Price on title");
+    const remainLoanIdx = getIndex("REMAIN LOAN");
+    const overpaymentIdx = getIndex("OVERPAYMENT");
+    const dispatcherPriceIdx = getIndex("Dispatcher Price");
+    const transportFeesIdx = getIndex("TRANSPORT FEES");
+    const tradeValueIdx = getIndex("Trade Value");
+    const tradeInIdx = getIndex("Trade In");
+    const commentIdx = getIndex("Comment");
+    const sellerNameIdx = getIndex("Seller Name");
+    const acquisitionDateIdx = getIndex("Acquisition Date");
+    const privateNotesIdx = getIndex("Private Notes");
+    const purchasedCarNameIdx = getIndex("Purchased Car Name");
+    const purchasePriceIdx = getIndex("Purchase Price");
 
     const vehicles: DetailedVehicle[] = [];
 
@@ -257,6 +327,9 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
                 purchaseDateIdx !== -1
                     ? row[purchaseDateIdx]?.trim() || ""
                     : "",
+            soldDate: soldDateIdx !== -1 ? row[soldDateIdx]?.trim() || "" : "",
+            tradeStatus:
+                tradeStatusIdx !== -1 ? row[tradeStatusIdx]?.trim() || "" : "",
             price: finalPrice,
             originalPrice,
             discount,
@@ -274,6 +347,103 @@ export async function fetchAllVehicles(): Promise<DetailedVehicle[]> {
                     : undefined,
             rentOrSell:
                 rentOrSellIdx !== -1 ? row[rentOrSellIdx]?.trim() || "" : "",
+            sourceType:
+                sourceTypeIdx !== -1 ? row[sourceTypeIdx]?.trim() || "" : "",
+            financingStatus:
+                financingStatusIdx !== -1
+                    ? row[financingStatusIdx]?.trim() || ""
+                    : "",
+            taxResponsibility:
+                taxResponsibilityIdx !== -1
+                    ? row[taxResponsibilityIdx]?.trim() || ""
+                    : "",
+            dispatcherName:
+                dispatcherNameIdx !== -1
+                    ? row[dispatcherNameIdx]?.trim() || ""
+                    : "",
+            dispatcherPhone:
+                dispatcherPhoneIdx !== -1
+                    ? row[dispatcherPhoneIdx]?.trim() || ""
+                    : "",
+            pickupLocation:
+                pickupLocationIdx !== -1
+                    ? row[pickupLocationIdx]?.trim() || ""
+                    : "",
+            driverName:
+                driverNameIdx !== -1 ? row[driverNameIdx]?.trim() || "" : "",
+            driverPhone:
+                driverPhoneIdx !== -1 ? row[driverPhoneIdx]?.trim() || "" : "",
+            driverCompany:
+                driverCompanyIdx !== -1
+                    ? row[driverCompanyIdx]?.trim() || ""
+                    : "",
+            driverInformation:
+                driverInformationIdx !== -1
+                    ? row[driverInformationIdx]?.trim() || ""
+                    : "",
+            soldPrice:
+                soldPriceIdx !== -1 ? row[soldPriceIdx]?.trim() || "" : "",
+            downPayment:
+                downPaymentIdx !== -1 ? row[downPaymentIdx]?.trim() || "" : "",
+            allMaterialsExpenses:
+                allMaterialsExpensesIdx !== -1
+                    ? row[allMaterialsExpensesIdx]?.trim() || ""
+                    : "",
+            papePrice:
+                papePriceIdx !== -1 ? row[papePriceIdx]?.trim() || "" : "",
+            iaaiPriceBeforeFees:
+                iaaiPriceBeforeFeesIdx !== -1
+                    ? row[iaaiPriceBeforeFeesIdx]?.trim() || ""
+                    : "",
+            iaaiTotalPriceWithFees:
+                iaaiTotalPriceWithFeesIdx !== -1
+                    ? row[iaaiTotalPriceWithFeesIdx]?.trim() || ""
+                    : "",
+            loanAmount:
+                loanAmountIdx !== -1 ? row[loanAmountIdx]?.trim() || "" : "",
+            totalCost:
+                totalCostIdx !== -1 ? row[totalCostIdx]?.trim() || "" : "",
+            profit: profitIdx !== -1 ? row[profitIdx]?.trim() || "" : "",
+            taxAmount:
+                taxAmountIdx !== -1 ? row[taxAmountIdx]?.trim() || "" : "",
+            priceOnTitle:
+                priceOnTitleIdx !== -1
+                    ? row[priceOnTitleIdx]?.trim() || ""
+                    : "",
+            remainLoan:
+                remainLoanIdx !== -1 ? row[remainLoanIdx]?.trim() || "" : "",
+            overpayment:
+                overpaymentIdx !== -1 ? row[overpaymentIdx]?.trim() || "" : "",
+            dispatcherPrice:
+                dispatcherPriceIdx !== -1
+                    ? row[dispatcherPriceIdx]?.trim() || ""
+                    : "",
+            transportFees:
+                transportFeesIdx !== -1
+                    ? row[transportFeesIdx]?.trim() || ""
+                    : "",
+            tradeValue:
+                tradeValueIdx !== -1 ? row[tradeValueIdx]?.trim() || "" : "",
+            tradeIn: tradeInIdx !== -1 ? row[tradeInIdx]?.trim() || "" : "",
+            comment: commentIdx !== -1 ? row[commentIdx]?.trim() || "" : "",
+            sellerName:
+                sellerNameIdx !== -1 ? row[sellerNameIdx]?.trim() || "" : "",
+            acquisitionDate:
+                acquisitionDateIdx !== -1
+                    ? row[acquisitionDateIdx]?.trim() || ""
+                    : "",
+            privateNotes:
+                privateNotesIdx !== -1
+                    ? row[privateNotesIdx]?.trim() || ""
+                    : "",
+            purchasedCarName:
+                purchasedCarNameIdx !== -1
+                    ? row[purchasedCarNameIdx]?.trim() || ""
+                    : "",
+            purchasePrice:
+                purchasePriceIdx !== -1
+                    ? row[purchasePriceIdx]?.trim() || ""
+                    : "",
             mainImageUrl: images.length > 0 ? images[0] : "",
             images,
         });

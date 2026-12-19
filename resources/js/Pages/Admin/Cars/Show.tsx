@@ -1,5 +1,6 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import VehicleFinanceHistory from "@/Components/Admin/VehicleFinanceHistory";
+import VehicleFinancialsSection from "@/Components/Admin/VehicleFinancialsSection";
 import { DetailedVehicle, fetchAllVehicles } from "@/Services/vehicleService";
 import { parseMileage } from "@/Utils/mileage";
 import { Head, Link } from "@inertiajs/react";
@@ -11,9 +12,14 @@ interface ShowProps {
 
 export default function Show({ id }: ShowProps) {
     const [vehicle, setVehicle] = useState<DetailedVehicle | null>(null);
+    const [purchasedCarDisplay, setPurchasedCarDisplay] = useState<string>("");
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
+    const [financeTotals, setFinanceTotals] = useState<{
+        totalExpenses: number | null;
+        totalPayments: number | null;
+    }>({ totalExpenses: null, totalPayments: null });
 
     const isFromRent =
         typeof window !== "undefined"
@@ -41,6 +47,23 @@ export default function Show({ id }: ShowProps) {
                 );
             } else {
                 setVehicle(found);
+                const rawPurchased = (found.purchasedCarName || "").trim();
+                if (rawPurchased) {
+                    const matchedCar = all.find(
+                        (v) =>
+                            v.id.trim().toLowerCase() ===
+                            rawPurchased.toLowerCase(),
+                    );
+                    if (matchedCar) {
+                        setPurchasedCarDisplay(
+                            `${matchedCar.id} : ${matchedCar.make} ${matchedCar.model} ${matchedCar.year}`.trim(),
+                        );
+                    } else {
+                        setPurchasedCarDisplay(rawPurchased);
+                    }
+                } else {
+                    setPurchasedCarDisplay("");
+                }
             }
         } catch (err: any) {
             console.error("Failed to load vehicle details:", err);
@@ -512,6 +535,22 @@ export default function Show({ id }: ShowProps) {
                                     label="Title Status"
                                     value={vehicle.titleStatus}
                                 />
+                                <AdminSpecItem
+                                    label="Purchase Date"
+                                    value={vehicle.purchaseDate}
+                                />
+                                <AdminSpecItem
+                                    label="Sold Date"
+                                    value={vehicle.soldDate}
+                                />
+                                <AdminSpecItem
+                                    label="Trade Status"
+                                    value={vehicle.tradeStatus}
+                                />
+                                <AdminSpecItem
+                                    label="Source Type"
+                                    value={vehicle.sourceType}
+                                />
                             </div>
                         </div>
 
@@ -679,8 +718,313 @@ export default function Show({ id }: ShowProps) {
                             />
                         </div>
                     </div>
-                    
-                    <VehicleFinanceHistory carId={String(vehicle.id)} />
+
+                    {(vehicle.sourceType || vehicle.purchasedCarName) && (
+                        <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-4">
+                            <div className="flex items-center space-x-3 pb-3 border-b border-gray-100">
+                                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                    <svg
+                                        className="w-5 h-5"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+                                        />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 className="text-base font-extrabold text-dark-purple">
+                                        Purchase Details
+                                    </h3>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                {vehicle.sourceType && (
+                                    <AdminSpecItem
+                                        label="Source Type"
+                                        value={vehicle.sourceType}
+                                    />
+                                )}
+                                {vehicle.purchasedCarName && (
+                                    <AdminSpecItem
+                                        label="Purchased Car Name"
+                                        value={purchasedCarDisplay}
+                                    />
+                                )}
+                                {vehicle.sourceType === "Private/Partner" && (
+                                    <>
+                                        <AdminSpecItem
+                                            label="Seller Name"
+                                            value={vehicle.sellerName}
+                                        />
+                                        <AdminSpecItem
+                                            label="Acquisition Date"
+                                            value={vehicle.acquisitionDate}
+                                        />
+                                        <AdminSpecItem
+                                            label="Purchase Price"
+                                            value={
+                                                vehicle.purchasePrice
+                                                    ? vehicle.purchasePrice
+                                                          .toString()
+                                                          .startsWith("$")
+                                                        ? vehicle.purchasePrice
+                                                        : `$${vehicle.purchasePrice}`
+                                                    : ""
+                                            }
+                                        />
+                                        <AdminSpecItem
+                                            label="Private Notes"
+                                            value={vehicle.privateNotes}
+                                        />
+                                    </>
+                                )}
+                                {vehicle.sourceType === "Trade" && (
+                                    <>
+                                        <AdminSpecItem
+                                            label="Trade/ Purchase Price"
+                                            value={
+                                                vehicle.tradeValue
+                                                    ? vehicle.tradeValue
+                                                          .toString()
+                                                          .startsWith("$")
+                                                        ? vehicle.tradeValue
+                                                        : `$${vehicle.tradeValue}`
+                                                    : ""
+                                            }
+                                        />
+                                        <AdminSpecItem
+                                            label="Cash down"
+                                            value={vehicle.tradeIn}
+                                        />
+                                        <AdminSpecItem
+                                            label="Comment / Notes"
+                                            value={vehicle.comment}
+                                        />
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {vehicle.tradeStatus === "Trade" && (
+                        <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-4">
+                            <div className="flex items-center space-x-3 pb-3 border-b border-gray-100">
+                                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                    <svg
+                                        className="w-5 h-5"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+                                        />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 className="text-base font-extrabold text-dark-purple">
+                                        Trade
+                                    </h3>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <AdminSpecItem
+                                    label="Trade/ Purchase Price"
+                                    value={
+                                        vehicle.tradeValue
+                                            ? vehicle.tradeValue
+                                                  .toString()
+                                                  .startsWith("$")
+                                                ? vehicle.tradeValue
+                                                : `$${vehicle.tradeValue}`
+                                            : ""
+                                    }
+                                />
+                                <AdminSpecItem
+                                    label="Cash down"
+                                    value={vehicle.tradeIn}
+                                />
+                                <AdminSpecItem
+                                    label="Comment"
+                                    value={vehicle.comment}
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Dispatcher Information */}
+                    <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-4">
+                        <div className="flex items-center space-x-3 pb-3 border-b border-gray-100">
+                            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                <svg
+                                    className="w-5 h-5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                                    />
+                                </svg>
+                            </div>
+                            <h3 className="text-base font-extrabold text-dark-purple">
+                                Dispatcher Information
+                            </h3>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <AdminSpecItem
+                                label="Dispatcher Name"
+                                value={vehicle.dispatcherName}
+                            />
+                            <AdminSpecItem
+                                label="Dispatcher Price"
+                                value={
+                                    vehicle.dispatcherPrice
+                                        ? vehicle.dispatcherPrice
+                                              .toString()
+                                              .startsWith("$")
+                                            ? vehicle.dispatcherPrice
+                                            : `$${vehicle.dispatcherPrice}`
+                                        : ""
+                                }
+                            />
+                            <AdminSpecItem
+                                label="Dispatcher Phone number"
+                                value={vehicle.dispatcherPhone}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Transportation Information */}
+                    <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-4">
+                        <div className="flex items-center space-x-3 pb-3 border-b border-gray-100">
+                            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                <svg
+                                    className="w-5 h-5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+                                    />
+                                </svg>
+                            </div>
+                            <h3 className="text-base font-extrabold text-dark-purple">
+                                Transportation Information
+                            </h3>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <AdminSpecItem
+                                label="CAR PICKUP LOCATION"
+                                value={vehicle.pickupLocation}
+                            />
+                            <AdminSpecItem
+                                label="DRIVER NAME"
+                                value={vehicle.driverName}
+                            />
+                            <AdminSpecItem
+                                label="Driver Phone"
+                                value={vehicle.driverPhone}
+                            />
+                            <AdminSpecItem
+                                label="Driver Company"
+                                value={vehicle.driverCompany}
+                            />
+                            <AdminSpecItem
+                                label="TRANSPORT FEES"
+                                value={
+                                    vehicle.transportFees
+                                        ? vehicle.transportFees
+                                              .toString()
+                                              .startsWith("$")
+                                            ? vehicle.transportFees
+                                            : `$${vehicle.transportFees}`
+                                        : ""
+                                }
+                            />
+                            <AdminSpecItem
+                                label="DRIVER INFORMATION"
+                                value={vehicle.driverInformation}
+                            />
+                        </div>
+                    </div>
+
+                    <VehicleFinancialsSection
+                        vehicle={vehicle}
+                        totalExpenses={financeTotals.totalExpenses}
+                        totalPayments={financeTotals.totalPayments}
+                    />
+
+                    {/* Status / Availabilities */}
+                    <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-4">
+                        <div className="flex items-center space-x-3 pb-3 border-b border-gray-100">
+                            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                                <svg
+                                    className="w-5 h-5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                    />
+                                </svg>
+                            </div>
+                            <h3 className="text-base font-extrabold text-dark-purple">
+                                Status
+                            </h3>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="bg-slate-50/70 border border-slate-100 rounded-2xl p-4">
+                                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                    Financing status
+                                </span>
+                                <span
+                                    className="text-sm font-extrabold"
+                                    style={{
+                                        color:
+                                            vehicle.financingStatus ===
+                                            "Paid off"
+                                                ? "#0033A0"
+                                                : vehicle.financingStatus ===
+                                                    "Loan Active"
+                                                  ? "#7F1D1D"
+                                                  : "#3a3b45",
+                                    }}
+                                >
+                                    {vehicle.financingStatus || "—"}
+                                </span>
+                            </div>
+                            <AdminSpecItem
+                                label="Tax Responsibility"
+                                value={vehicle.taxResponsibility}
+                            />
+                        </div>
+                    </div>
+
+                    <VehicleFinanceHistory
+                        carId={String(vehicle.id)}
+                        onTotalsLoaded={setFinanceTotals}
+                    />
 
                     {/* Bottom Action Footer */}
                     <div className="bg-white px-6 py-4 rounded-3xl border border-gray-200 shadow-sm flex items-center justify-between">
