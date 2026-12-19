@@ -12,6 +12,7 @@ interface ShowProps {
 
 export default function Show({ id }: ShowProps) {
     const [vehicle, setVehicle] = useState<DetailedVehicle | null>(null);
+    const [purchasedCarDisplay, setPurchasedCarDisplay] = useState<string>("");
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
@@ -46,6 +47,23 @@ export default function Show({ id }: ShowProps) {
                 );
             } else {
                 setVehicle(found);
+                const rawPurchased = (found.purchasedCarName || "").trim();
+                if (rawPurchased) {
+                    const matchedCar = all.find(
+                        (v) =>
+                            v.id.trim().toLowerCase() ===
+                            rawPurchased.toLowerCase(),
+                    );
+                    if (matchedCar) {
+                        setPurchasedCarDisplay(
+                            `${matchedCar.id} : ${matchedCar.make} ${matchedCar.model} ${matchedCar.year}`.trim(),
+                        );
+                    } else {
+                        setPurchasedCarDisplay(rawPurchased);
+                    }
+                } else {
+                    setPurchasedCarDisplay("");
+                }
             }
         } catch (err: any) {
             console.error("Failed to load vehicle details:", err);
@@ -701,7 +719,7 @@ export default function Show({ id }: ShowProps) {
                         </div>
                     </div>
 
-                    {vehicle.sourceType && (
+                    {(vehicle.sourceType || vehicle.purchasedCarName) && (
                         <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-4">
                             <div className="flex items-center space-x-3 pb-3 border-b border-gray-100">
                                 <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -726,10 +744,18 @@ export default function Show({ id }: ShowProps) {
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                <AdminSpecItem
-                                    label="Source Type"
-                                    value={vehicle.sourceType}
-                                />
+                                {vehicle.sourceType && (
+                                    <AdminSpecItem
+                                        label="Source Type"
+                                        value={vehicle.sourceType}
+                                    />
+                                )}
+                                {vehicle.purchasedCarName && (
+                                    <AdminSpecItem
+                                        label="Purchased Car Name"
+                                        value={purchasedCarDisplay}
+                                    />
+                                )}
                                 {vehicle.sourceType === "Private/Partner" && (
                                     <>
                                         <AdminSpecItem
@@ -760,10 +786,6 @@ export default function Show({ id }: ShowProps) {
                                 )}
                                 {vehicle.sourceType === "Trade" && (
                                     <>
-                                        <AdminSpecItem
-                                            label="Purchased Car Name"
-                                            value={vehicle.purchasedCarName}
-                                        />
                                         <AdminSpecItem
                                             label="Trade/ Purchase Price"
                                             value={
