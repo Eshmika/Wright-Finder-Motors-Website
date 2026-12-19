@@ -1,0 +1,24 @@
+# Wright Finder Motors
+
+> Wright Finder Motors is an automotive dealership and service center in Dayton, OH offering certified pre-owned vehicles for sale, flexible car rentals, and trusted auto repair and maintenance services.
+
+## Core Services
+
+- [Home](https://wrightfindermotors.com/): Overview of vehicle sales, rentals, and auto repair services.
+- [Buy Certified Used Vehicles](https://wrightfindermotors.com/buy): Browse inspected pre-owned cars, SUVs, and trucks with transparent pricing.
+- [Rent Quality Vehicles](https://wrightfindermotors.com/rent): Reserve reliable rental vehicles at daily and weekly rates.
+- [Auto Repair & Maintenance](https://wrightfindermotors.com/repair): Schedule diagnostics, routine maintenance, and repairs with certified technicians, or request a repair estimate.
+- [Contact Us](https://wrightfindermotors.com/contact): Reach our sales, rental, and service teams in Dayton, OH.
+
+## Policies
+
+- [Privacy Policy](https://wrightfindermotors.com/privacy-policy): How Wright Finder Motors collects, uses, and protects customer information.
+- [Terms of Service](https://wrightfindermotors.com/terms-of-service): Terms governing vehicle purchases, rentals, repairs, and website use.
+- [Cookie Settings](https://wrightfindermotors.com/cookie-settings): Manage cookie and privacy preferences.
+
+## Business Details
+
+- Location: Dayton, OH, United States
+- Phone: +1-937-475-4737
+- Email: contact@wrightfindermotors.com
+- Sitemap: https://wrightfindermotors.com/sitemap.xml
