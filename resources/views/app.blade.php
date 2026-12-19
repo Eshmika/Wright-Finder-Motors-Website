@@ -4,7 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>{{ $seo['title'] ?? config('app.name', 'Wright Finder Motors') }}</title>
+        <meta name="description" content="{{ $seo['description'] ?? 'Wright Finder Motors — Buy certified used vehicles, rent quality cars, and book trusted auto repair and maintenance services.' }}" head-key="description">
+        <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}" head-key="canonical">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">

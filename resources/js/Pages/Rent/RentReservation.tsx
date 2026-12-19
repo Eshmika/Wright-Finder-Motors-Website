@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Head, Link } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
+import SeoHead from "@/Components/SeoHead";
 import Header from "@/Components/Header";
 import Footer from "@/Components/Footer";
 import { PageProps } from "@/types";
@@ -593,12 +594,21 @@ export default function RentReservation({ auth, id }: RentReservationProps) {
 
     return (
         <div className="min-h-screen flex flex-col bg-gray-200 text-gray-800 font-poppins selection:bg-vivid-red selection:text-white print:bg-white print:text-black">
-            <Head
+            <SeoHead
                 title={
                     vehicle
-                        ? `Book & Reserve: ${vehicle.make} ${vehicle.model} - Wright Finder Motors`
-                        : "Vehicle Reservation - Wright Finder Motors"
+                        ? `Book & Reserve: ${vehicle.make} ${vehicle.model} | Wright Finder Motors`
+                        : "Vehicle Reservation | Wright Finder Motors"
                 }
+                description={
+                    vehicle
+                        ? `Reserve the ${vehicle.year || ""} ${vehicle.make} ${vehicle.model} online with transparent pricing and flexible pickup options at Wright Finder Motors.`.replace(
+                              /\s+/g,
+                              " ",
+                          )
+                        : "Book and reserve your rental vehicle online with transparent pricing and flexible pickup options at Wright Finder Motors."
+                }
+                canonicalPath={`/rent/reserve/${id}`}
             />
 
             {/* Header */}

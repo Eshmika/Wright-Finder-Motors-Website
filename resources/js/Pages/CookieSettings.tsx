@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import Header from "@/Components/Header";
 import Footer from "@/Components/Footer";
 import { PageProps } from "@/types";
-import { Head } from "@inertiajs/react";
+import SeoHead from "@/Components/SeoHead";
 
 interface CookiePreferences {
     necessary: boolean;
@@ -96,7 +96,11 @@ export default function CookieSettings({ auth }: PageProps) {
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-gray-800 font-poppins selection:bg-vivid-red selection:text-white">
-            <Head title="Cookie Settings - Wright Finder Motors" />
+            <SeoHead
+                title="Cookie Settings | Wright Finder Motors"
+                description="Manage your cookie and privacy preferences on the Wright Finder Motors website."
+                canonicalPath="/cookie-settings"
+            />
 
             {/* Header */}
             <Header user={auth?.user} />

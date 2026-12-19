@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Head, Link, router } from "@inertiajs/react";
+import SeoHead from "@/Components/SeoHead";
+import { Link, router } from "@inertiajs/react";
 import Header from "@/Components/Header";
 import Footer from "@/Components/Footer";
 import CallToActionSection from "@/Pages/Home/CallToActionSection";
@@ -102,12 +103,21 @@ export default function VehicleDetail({ auth, id }: VehicleDetailProps) {
 
     return (
         <div className="min-h-screen flex flex-col bg-bggray text-gray-800 font-poppins selection:bg-vivid-red selection:text-white">
-            <Head
+            <SeoHead
                 title={
                     vehicle
-                        ? `${vehicle.make} ${vehicle.model} ${vehicle.year ? `(${vehicle.year})` : ""} - Wright Finder Motors`
-                        : "Vehicle Details - Wright Finder Motors"
+                        ? `${vehicle.make} ${vehicle.model} ${vehicle.year ? `(${vehicle.year})` : ""} | Wright Finder Motors`
+                        : "Vehicle Details | Wright Finder Motors"
                 }
+                description={
+                    vehicle
+                        ? `View full specifications, photos, and pricing for the ${vehicle.year || ""} ${vehicle.make} ${vehicle.model} (${vehicle.mileage || "low mileage"}) at Wright Finder Motors.`.replace(
+                              /\s+/g,
+                              " ",
+                          )
+                        : "Explore detailed vehicle specifications, photos, and pricing at Wright Finder Motors."
+                }
+                canonicalPath={`/vehicles/${id}`}
             />
 
             {/* Header */}
